@@ -1,43 +1,53 @@
 import { useSEO } from '../hooks/useSEO';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  User, Bell, Crown, LayoutGrid, MonitorPlay, History, Bookmark, Heart,
-  ChevronRight, ChevronDown, LogOut, Home, Tv2, Film, Smile, Clapperboard,
-  BookOpen, Globe, Users, Wallet,
+  Bell, Crown, LayoutGrid, MonitorPlay, History, Heart, ChevronRight, ChevronDown,
+  LogOut, Home, Tv2, Film, Smile, Clapperboard, BookOpen, Globe, Users, Wallet,
+  Flame, Pencil, Play, User,
 } from 'lucide-react';
 import { onAuthChange, getUserProfile, UserProfile, logout } from '../lib/auth';
 import { GENRES, COUNTRIES } from '../components/Header';
+import { getUserStats, getProfileExtras, levelOf, levelProgress, titleOf, UserStats, ProfileExtras } from '../lib/userStats';
+import { subscribeNotifications, countUnread } from '../lib/notifications';
+import { historyWatchLink, episodeLabel, readProgress, formatClock, HistoryItem } from '../lib/watchHistory';
+import PosterImg from '../components/PosterImg';
+
+const readList = (key: string): any[] => {
+  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+};
+
+const fmtWatch = (sec: number) => {
+  if (sec < 3600) return `${Math.max(0, Math.round(sec / 60))} phút`;
+  return `${(sec / 3600).toFixed(1)} giờ`;
+};
+
+type Tone = 'muted' | 'red' | 'amber' | 'green';
+const TONE: Record<Tone, string> = {
+  muted: 'text-slate-500', red: 'text-rose-400', amber: 'text-amber-300', green: 'text-emerald-400',
+};
 
 function Row({
-  icon: Icon, label, to, onClick, badge, chevron = true, iconColor = 'text-slate-400',
+  icon: Icon, label, to, onClick, value, tone = 'muted', badge, iconClass = 'text-slate-400',
 }: {
   icon: React.ElementType; label: string; to?: string; onClick?: () => void;
-  badge?: string; chevron?: boolean; iconColor?: string;
+  value?: string; tone?: Tone; badge?: string; iconClass?: string;
 }) {
   const content = (
-    <div className="flex items-center gap-3.5 px-4 py-4">
-      <Icon size={19} className={`${iconColor} shrink-0`} />
-      <span className="flex-1 text-[15px] font-medium text-slate-200">{label}</span>
-      {badge && (
-        <span className="text-[9px] font-black text-white px-1.5 py-0.5 rounded bg-green-600 shrink-0">{badge}</span>
-      )}
-      {chevron && <ChevronRight size={18} className="text-slate-600 shrink-0" />}
+    <div className="flex items-center gap-4 px-1 min-h-[64px]">
+      <Icon size={22} strokeWidth={1.7} className={`${iconClass} shrink-0`} />
+      <span className="flex-1 min-w-0 text-[16px] text-slate-100 leading-snug">{label}</span>
+      {badge && <span className="text-[10px] font-black text-white px-1.5 py-0.5 rounded bg-green-600 shrink-0">{badge}</span>}
+      {value && <span className={`text-[14px] shrink-0 ${TONE[tone]}`}>{value}</span>}
+      {(to || onClick) && <ChevronRight size={18} className="text-slate-600 shrink-0" />}
     </div>
   );
-  if (to) {
-    return (
-      <Link to={to} className="block hover:bg-slate-900/60 transition-colors border-b border-slate-800/60 last:border-0">
-        {content}
-      </Link>
-    );
-  }
-  return (
-    <button onClick={onClick} className="w-full text-left hover:bg-slate-900/60 transition-colors border-b border-slate-800/60 last:border-0">
-      {content}
-    </button>
-  );
+  const cls = 'block w-full text-left active:bg-white/[0.04] transition-colors rounded-xl';
+  if (to) return <Link to={to} className={cls}>{content}</Link>;
+  return <button type="button" onClick={onClick} className={cls}>{content}</button>;
 }
+
+const Divider = () => <div className="h-px bg-white/[0.07] my-1.5" />;
 
 function MenuPanel({ onClose }: { onClose: () => void }) {
   const [genreOpen, setGenreOpen] = useState(false);
@@ -121,29 +131,62 @@ export default function Account() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [stats, setStats] = useState<UserStats | null>(null);
+  const [extras, setExtras] = useState<ProfileExtras | null>(null);
+  const [unread, setUnread] = useState(0);
+  const [history] = useState<HistoryItem[]>(() => readList('watchHistory'));
+  const [favCount] = useState(() => readList('favorites').length);
 
   useSEO({ title: 'Tài khoản', description: 'Quản lý tài khoản Đảo Phim của bạn.', url: '/profile', noIndex: true });
 
   useEffect(() => {
+    let alive = true;
     const u = onAuthChange(async (user) => {
-      if (user) { const p = await getUserProfile(user.uid); setProfile(p); } else setProfile(null);
-      setAuthChecked(true);
+      if (user) {
+        const p = await getUserProfile(user.uid);
+        if (!alive) return;
+        setProfile(p);
+        const st = await getUserStats(user.uid);
+        if (!alive) return;
+        setStats(st);
+        getProfileExtras(user.uid, st.exp).then((e) => alive && setExtras(e));
+      } else { setProfile(null); setStats(null); setExtras(null); }
+      if (alive) setAuthChecked(true);
     });
-    return () => u();
+    return () => { alive = false; u(); };
   }, []);
 
-  const openWatchRoom = () => {
-    window.dispatchEvent(new Event('open-watch-room-modal'));
-  };
+  useEffect(() => subscribeNotifications((list) => setUnread(countUnread(list))), []);
+
+  const openWatchRoom = () => window.dispatchEvent(new Event('open-watch-room-modal'));
+
+  const isAdmin = profile?.role === 'admin';
+  const exp = stats?.exp ?? 0;
+  const title = titleOf(levelOf(exp), isAdmin);
+  const prog = levelProgress(exp);
+  const vipActive = !!profile?.vipTier && (profile.vipExpiry ?? 0) > Date.now();
+
+  const resume = useMemo(
+    () => history.slice(0, 6).map((h) => ({ item: h, pr: readProgress(h) })),
+    [history],
+  );
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 pb-10">
-      <div className="flex items-center gap-2 mb-5">
-        <User className="text-green-400" size={22} />
-        <h1 className="text-xl font-black text-white">Tài khoản</h1>
+    <div className="max-w-2xl mx-auto px-4 pt-3 pb-24">
+      {/* ── Tiêu đề + chuông ── */}
+      <div className="flex items-center justify-between h-12 mb-3">
+        <h1 className="text-[17px] font-bold text-white">Trung tâm Tài khoản</h1>
+        <Link to="/notifications" aria-label="Thông báo" className="relative w-10 h-10 -mr-2 flex items-center justify-center text-amber-300 active:scale-90 transition">
+          <Bell size={22} strokeWidth={1.8} />
+          {unread > 0 && (
+            <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold leading-[18px] text-center">
+              {unread > 9 ? '9+' : unread}
+            </span>
+          )}
+        </Link>
       </div>
 
-      {/* ── User card / Auth buttons ── */}
+      {/* ── Khách: nút đăng nhập ── */}
       {authChecked && !profile && (
         <div className="flex gap-3 mb-6">
           <Link to="/auth" className="flex-1 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-400 text-black font-black text-sm py-3.5 rounded-2xl transition-colors">
@@ -155,54 +198,129 @@ export default function Account() {
         </div>
       )}
 
+      {/* ── Thẻ thành viên ── */}
       {profile && (
-        <div className="bg-slate-900/70 border border-slate-800/60 rounded-2xl p-4 mb-6">
-          <div className="flex items-center gap-3 mb-3">
-            <img src={profile.avatar} alt={profile.username} className="w-14 h-14 rounded-full bg-slate-700 object-cover shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-base font-black text-white truncate">{profile.username}</p>
-              <p className="text-sm text-slate-500 truncate">{profile.email}</p>
-            </div>
-          </div>
-
-          {/* ── Số dư ví ── */}
-          <Link
-            to="/nap-tien"
-            className="flex items-center justify-between bg-green-500/10 border border-green-500/30 rounded-xl px-3.5 py-2.5 mb-3 hover:bg-green-500/15 transition-colors"
-          >
-            <div className="flex items-center gap-2">
-              <Wallet size={16} className="text-green-400 shrink-0" />
-              <span className="text-xs text-slate-300 font-medium">Số dư ví</span>
-            </div>
-            <span className="text-sm font-black text-green-400">
-              {(profile.balance || 0).toLocaleString('vi-VN')}đ
+        <section
+          className="rounded-[22px] p-[18px] mb-5 border border-white/25 shadow-[0_10px_30px_rgba(0,0,0,.35)]"
+          style={{ background: 'linear-gradient(135deg,#f2e4c9 0%,#dfbf88 52%,#c99f66 100%)', color: '#2b1e0d' }}
+        >
+          <div className="flex items-center gap-4">
+            <span
+              className="shrink-0 w-[74px] h-[74px] rounded-full p-[3px]"
+              style={{ background: isAdmin
+                ? 'conic-gradient(#f59e0b,#fde68a,#c084fc,#38bdf8,#f59e0b)'
+                : 'conic-gradient(#f472b6,#fbbf24,#38bdf8,#a78bfa,#f472b6)' }}
+            >
+              <img src={profile.avatar} alt="" className="w-full h-full rounded-full object-cover bg-[#2a2420] border-2 border-[#2a2420]" />
             </span>
-          </Link>
-
-          <div className="flex gap-2.5">
-            <Link to="/profile/edit" className="flex-1 text-center bg-transparent border border-green-500/50 text-green-400 font-bold text-sm py-2.5 rounded-xl hover:bg-green-500/10 transition-colors">
-              Hồ sơ
-            </Link>
-            <button onClick={() => logout()} className="flex-1 bg-transparent border border-slate-700 text-slate-300 font-bold text-sm py-2.5 rounded-xl hover:bg-slate-800 transition-colors">
-              Đăng xuất
-            </button>
+            <div className="min-w-0">
+              <p className="text-[24px] font-extrabold leading-tight truncate">{profile.username}</p>
+              <p className="text-[15px] font-semibold mt-0.5 truncate">{title.icon} {title.name} · Cấp {title.level}</p>
+            </div>
           </div>
+
+          <div className="h-px bg-black/15 my-4" />
+
+          <div className="flex items-end gap-3">
+            <div className="flex-1 min-w-0">
+              <div className="flex justify-between text-[14px] font-bold">
+                <span className="flex items-center gap-1">
+                  {exp} EXP · <Flame size={14} className="text-orange-700" /> Chuỗi {stats?.streak ?? 0} ngày
+                </span>
+                <span>{prog.cur}/{prog.max}</span>
+              </div>
+              <div className="mt-2 h-[6px] rounded-full bg-black/20 overflow-hidden">
+                <div className="h-full rounded-full bg-[#1c1308]" style={{ width: `${(prog.cur / prog.max) * 100}%` }} />
+              </div>
+            </div>
+            <Link to="/profile/edit" className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-green-600 text-white text-[15px] font-bold px-4 py-2.5 active:scale-95 transition">
+              <Pencil size={14} /> Hồ sơ
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* ── Số liệu ── */}
+      {profile && (
+        <div className="grid grid-cols-4 text-center pb-5 mb-1 border-b border-white/[0.07]">
+          <Stat value={String(exp)} label="Điểm EXP" color="text-amber-300" />
+          <Stat value={fmtWatch(stats?.watchSeconds ?? 0)} label={extras?.rank != null ? `Hạng #${extras.rank}` : 'Giờ xem'} color="text-emerald-400" />
+          <Stat value={String(stats?.slugs.length ?? 0)} label="Đã xem" color="text-sky-400" />
+          <Stat value={String(favCount)} label="Yêu thích" color="text-rose-400" />
         </div>
       )}
 
+      {/* ── Tiếp tục xem ── */}
+      {resume.length > 0 && (
+        <section className="py-4 border-b border-white/[0.07]">
+          <div className="flex items-center justify-between mb-3 px-1">
+            <h2 className="text-[17px] font-bold text-white">Tiếp tục xem ({history.length})</h2>
+            <Link to="/history" className="flex items-center text-[14px] text-slate-400">Tất cả <ChevronRight size={16} /></Link>
+          </div>
+          <div className="flex gap-4 overflow-x-auto snap-x -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {resume.map(({ item, pr }) => (
+              <Link key={item.slug + (item.episodeSlug || '')} to={historyWatchLink(item)} className="snap-start shrink-0 w-[250px] flex gap-3 items-center">
+                <span className="relative w-[60px] h-[80px] shrink-0 rounded-lg overflow-hidden bg-slate-800">
+                  <PosterImg src={item.thumb_url || item.poster_url || ''} fallbackSrc={item.poster_url} movieSlug={item.slug} alt="" className="w-full h-full object-cover" />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/25"><Play size={20} className="fill-white text-white" /></span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-bold text-white truncate">{item.name}</span>
+                  <span className="block text-[14px] text-slate-400 mt-0.5 truncate">
+                    {[episodeLabel(item), pr ? formatClock(pr.time) : ''].filter(Boolean).join(' · ')}
+                  </span>
+                  {pr && pr.pct > 0 && (
+                    <span className="block mt-2 h-[3px] rounded-full bg-white/10 overflow-hidden">
+                      <span className="block h-full bg-emerald-400 rounded-full" style={{ width: `${pr.pct}%` }} />
+                    </span>
+                  )}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ── Danh sách mục ── */}
-      <div className="bg-slate-900/40 border border-slate-800/60 rounded-2xl overflow-hidden mb-4">
-        <Row icon={Bell} label="Thông báo" to="/profile/edit" />
-        <Row icon={Crown} label="Nâng cấp VIP · Chặn QC" to="/mua-vip" iconColor="text-amber-400" />
-        <Row icon={Wallet} label="Nạp thẻ" to="/nap-tien" iconColor="text-green-400" />
-        <Row icon={LayoutGrid} label="Menu" onClick={() => setShowMenu(true)} />
-        <Row icon={Users} label="Xem chung" onClick={openWatchRoom} badge="NEW" iconColor="text-green-400" />
-        <Row icon={History} label="Đang xem" to="/history" />
-        <Row icon={Bookmark} label="Danh sách phim của tôi" to="/favorites" />
-        <Row icon={Heart} label="Yêu thích" to="/favorites" />
-      </div>
+      <nav className="pt-2">
+        <Row icon={History} label="Tủ phim & Lịch sử xem" to="/history" value={`${history.length} phim`} />
+        <Row icon={Heart} label="Danh sách phim yêu thích" to="/favorites" value={favCount ? `${favCount} phim` : undefined} />
+        <Row icon={Bell} label="Hộp thư & Thông báo" to="/notifications" value={unread ? `${unread} chưa đọc` : undefined} tone="red" />
+        <Divider />
+        <Row icon={Crown} label="Nâng cấp VIP · Chặn QC" to="/mua-vip" iconClass="text-amber-400" value={vipActive ? profile?.vipTier ?? undefined : undefined} tone="amber" />
+        {profile && (
+          <Row icon={Wallet} label="Nạp thẻ" to="/nap-tien" iconClass="text-emerald-400"
+            value={`${(profile.balance || 0).toLocaleString('vi-VN')}đ`} tone="green" />
+        )}
+        <Divider />
+        <Row icon={Clapperboard} label="Phòng Chiếu (Cinema)" to="/cinema" />
+        <Row icon={Users} label="Xem chung" onClick={openWatchRoom} badge="NEW" iconClass="text-emerald-400" />
+        <Row icon={LayoutGrid} label="Menu duyệt phim" onClick={() => setShowMenu(true)} />
+        {profile && (
+          <>
+            <Divider />
+            <button type="button" onClick={() => logout()} className="block w-full text-left active:bg-white/[0.04] rounded-xl">
+              <div className="flex items-center gap-4 px-1 min-h-[64px]">
+                <LogOut size={22} strokeWidth={1.7} className="text-rose-400 shrink-0" />
+                <span className="text-[16px] text-rose-400">Đăng xuất tài khoản</span>
+              </div>
+            </button>
+          </>
+        )}
+      </nav>
+
+      <p className="text-center text-[13px] tracking-wide text-slate-600 mt-8">ĐẢO PHIM</p>
 
       {showMenu && <MenuPanel onClose={() => setShowMenu(false)} />}
+    </div>
+  );
+}
+
+function Stat({ value, label, color }: { value: string; label: string; color: string }) {
+  return (
+    <div className="min-w-0 px-1">
+      <p className={`text-[24px] font-extrabold leading-none truncate ${color}`}>{value}</p>
+      <p className="text-[14px] text-slate-400 mt-2 truncate">{label}</p>
     </div>
   );
 }
