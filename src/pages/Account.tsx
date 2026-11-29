@@ -34,12 +34,12 @@ function Row({
   value?: string; tone?: Tone; badge?: string; iconClass?: string;
 }) {
   const content = (
-    <div className="flex items-center gap-4 px-1 min-h-[64px]">
-      <Icon size={22} strokeWidth={1.7} className={`${iconClass} shrink-0`} />
-      <span className="flex-1 min-w-0 text-[16px] text-slate-100 leading-snug">{label}</span>
-      {badge && <span className="text-[10px] font-black text-white px-1.5 py-0.5 rounded bg-green-600 shrink-0">{badge}</span>}
-      {value && <span className={`text-[14px] shrink-0 ${TONE[tone]}`}>{value}</span>}
-      {(to || onClick) && <ChevronRight size={18} className="text-slate-600 shrink-0" />}
+    <div className="flex items-center gap-3 px-1 min-h-[48px]">
+      <Icon size={18} strokeWidth={1.7} className={`${iconClass} shrink-0`} />
+      <span className="flex-1 min-w-0 text-[14px] text-slate-100 leading-snug">{label}</span>
+      {badge && <span className="text-[9px] font-black text-white px-1.5 py-0.5 rounded bg-green-600 shrink-0">{badge}</span>}
+      {value && <span className={`text-[12px] shrink-0 ${TONE[tone]}`}>{value}</span>}
+      {(to || onClick) && <ChevronRight size={16} className="text-slate-600 shrink-0" />}
     </div>
   );
   const cls = 'block w-full text-left active:bg-white/[0.04] transition-colors rounded-xl';
@@ -174,12 +174,12 @@ export default function Account() {
   return (
     <div className="max-w-2xl mx-auto px-4 pt-3 pb-24">
       {/* ── Tiêu đề + chuông ── */}
-      <div className="flex items-center justify-between h-12 mb-3">
-        <h1 className="text-[17px] font-bold text-white">Trung tâm Tài khoản</h1>
-        <Link to="/notifications" aria-label="Thông báo" className="relative w-10 h-10 -mr-2 flex items-center justify-center text-amber-300 active:scale-90 transition">
-          <Bell size={22} strokeWidth={1.8} />
+      <div className="flex items-center justify-between h-10 mb-2">
+        <h1 className="text-[15px] font-bold text-white">Trung tâm Tài khoản</h1>
+        <Link to="/notifications" aria-label="Thông báo" className="relative w-9 h-9 -mr-2 flex items-center justify-center text-amber-300 active:scale-90 transition">
+          <Bell size={19} strokeWidth={1.8} />
           {unread > 0 && (
-            <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold leading-[18px] text-center">
+            <span className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-[15px] text-center">
               {unread > 9 ? '9+' : unread}
             </span>
           )}
@@ -201,12 +201,12 @@ export default function Account() {
       {/* ── Thẻ thành viên ── */}
       {profile && (
         <section
-          className="rounded-[22px] p-[18px] mb-5 border border-white/25 shadow-[0_10px_30px_rgba(0,0,0,.35)]"
+          className="rounded-2xl p-3.5 mb-4 border border-white/25 shadow-[0_10px_30px_rgba(0,0,0,.35)]"
           style={{ background: 'linear-gradient(135deg,#f2e4c9 0%,#dfbf88 52%,#c99f66 100%)', color: '#2b1e0d' }}
         >
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <span
-              className="shrink-0 w-[74px] h-[74px] rounded-full p-[3px]"
+              className="shrink-0 w-[54px] h-[54px] rounded-full p-[3px]"
               style={{ background: isAdmin
                 ? 'conic-gradient(#f59e0b,#fde68a,#c084fc,#38bdf8,#f59e0b)'
                 : 'conic-gradient(#f472b6,#fbbf24,#38bdf8,#a78bfa,#f472b6)' }}
@@ -214,27 +214,27 @@ export default function Account() {
               <img src={profile.avatar} alt="" className="w-full h-full rounded-full object-cover bg-[#2a2420] border-2 border-[#2a2420]" />
             </span>
             <div className="min-w-0">
-              <p className="text-[24px] font-extrabold leading-tight truncate">{profile.username}</p>
-              <p className="text-[15px] font-semibold mt-0.5 truncate">{title.icon} {title.name} · Cấp {title.level}</p>
+              <p className="text-[18px] font-extrabold leading-tight truncate">{profile.username}</p>
+              <p className="text-[12px] font-semibold mt-0.5 truncate">{title.icon} {title.name} · Cấp {title.level}</p>
             </div>
           </div>
 
-          <div className="h-px bg-black/15 my-4" />
+          <div className="h-px bg-black/15 my-3" />
 
           <div className="flex items-end gap-3">
             <div className="flex-1 min-w-0">
-              <div className="flex justify-between text-[14px] font-bold">
+              <div className="flex justify-between gap-2 text-[11px] font-bold">
                 <span className="flex items-center gap-1">
-                  {exp} EXP · <Flame size={14} className="text-orange-700" /> Chuỗi {stats?.streak ?? 0} ngày
+                  {exp} EXP · <Flame size={12} className="text-orange-700" /> Chuỗi {stats?.streak ?? 0} ngày
                 </span>
                 <span>{prog.cur}/{prog.max}</span>
               </div>
-              <div className="mt-2 h-[6px] rounded-full bg-black/20 overflow-hidden">
+              <div className="mt-1.5 h-[5px] rounded-full bg-black/20 overflow-hidden">
                 <div className="h-full rounded-full bg-[#1c1308]" style={{ width: `${(prog.cur / prog.max) * 100}%` }} />
               </div>
             </div>
-            <Link to="/profile/edit" className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-green-600 text-white text-[15px] font-bold px-4 py-2.5 active:scale-95 transition">
-              <Pencil size={14} /> Hồ sơ
+            <Link to="/profile/edit" className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-green-600 text-white text-[12px] font-bold px-3 py-2 active:scale-95 transition">
+              <Pencil size={12} /> Hồ sơ
             </Link>
           </div>
         </section>
@@ -242,7 +242,7 @@ export default function Account() {
 
       {/* ── Số liệu ── */}
       {profile && (
-        <div className="grid grid-cols-4 text-center pb-5 mb-1 border-b border-white/[0.07]">
+        <div className="grid grid-cols-4 text-center pb-4 mb-1 border-b border-white/[0.07]">
           <Stat value={String(exp)} label="Điểm EXP" color="text-amber-300" />
           <Stat value={fmtWatch(stats?.watchSeconds ?? 0)} label={extras?.rank != null ? `Hạng #${extras.rank}` : 'Giờ xem'} color="text-emerald-400" />
           <Stat value={String(stats?.slugs.length ?? 0)} label="Đã xem" color="text-sky-400" />
@@ -252,25 +252,25 @@ export default function Account() {
 
       {/* ── Tiếp tục xem ── */}
       {resume.length > 0 && (
-        <section className="py-4 border-b border-white/[0.07]">
-          <div className="flex items-center justify-between mb-3 px-1">
-            <h2 className="text-[17px] font-bold text-white">Tiếp tục xem ({history.length})</h2>
-            <Link to="/history" className="flex items-center text-[14px] text-slate-400">Tất cả <ChevronRight size={16} /></Link>
+        <section className="py-3 border-b border-white/[0.07]">
+          <div className="flex items-center justify-between mb-2 px-1">
+            <h2 className="text-[14px] font-bold text-white">Tiếp tục xem ({history.length})</h2>
+            <Link to="/history" className="flex items-center text-[12px] text-slate-400">Tất cả <ChevronRight size={14} /></Link>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-3 overflow-x-auto snap-x -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {resume.map(({ item, pr }) => (
-              <Link key={item.slug + (item.episodeSlug || '')} to={historyWatchLink(item)} className="snap-start shrink-0 w-[250px] flex gap-3 items-center">
-                <span className="relative w-[60px] h-[80px] shrink-0 rounded-lg overflow-hidden bg-slate-800">
+              <Link key={item.slug + (item.episodeSlug || '')} to={historyWatchLink(item)} className="snap-start shrink-0 w-[200px] flex gap-2.5 items-center">
+                <span className="relative w-[44px] h-[60px] shrink-0 rounded-md overflow-hidden bg-slate-800">
                   <PosterImg src={item.thumb_url || item.poster_url || ''} fallbackSrc={item.poster_url} movieSlug={item.slug} alt="" className="w-full h-full object-cover" />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/25"><Play size={20} className="fill-white text-white" /></span>
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/25"><Play size={14} className="fill-white text-white" /></span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-bold text-white truncate">{item.name}</span>
-                  <span className="block text-[14px] text-slate-400 mt-0.5 truncate">
+                  <span className="block text-[13px] font-bold text-white truncate">{item.name}</span>
+                  <span className="block text-[11px] text-slate-400 mt-0.5 truncate">
                     {[episodeLabel(item), pr ? formatClock(pr.time) : ''].filter(Boolean).join(' · ')}
                   </span>
                   {pr && pr.pct > 0 && (
-                    <span className="block mt-2 h-[3px] rounded-full bg-white/10 overflow-hidden">
+                    <span className="block mt-1.5 h-[2px] rounded-full bg-white/10 overflow-hidden">
                       <span className="block h-full bg-emerald-400 rounded-full" style={{ width: `${pr.pct}%` }} />
                     </span>
                   )}
@@ -300,16 +300,16 @@ export default function Account() {
           <>
             <Divider />
             <button type="button" onClick={() => logout()} className="block w-full text-left active:bg-white/[0.04] rounded-xl">
-              <div className="flex items-center gap-4 px-1 min-h-[64px]">
-                <LogOut size={22} strokeWidth={1.7} className="text-rose-400 shrink-0" />
-                <span className="text-[16px] text-rose-400">Đăng xuất tài khoản</span>
+              <div className="flex items-center gap-3 px-1 min-h-[48px]">
+                <LogOut size={18} strokeWidth={1.7} className="text-rose-400 shrink-0" />
+                <span className="text-[14px] text-rose-400">Đăng xuất tài khoản</span>
               </div>
             </button>
           </>
         )}
       </nav>
 
-      <p className="text-center text-[13px] tracking-wide text-slate-600 mt-8">ĐẢO PHIM</p>
+      <p className="text-center text-[11px] tracking-wide text-slate-600 mt-6">ĐẢO PHIM</p>
 
       {showMenu && <MenuPanel onClose={() => setShowMenu(false)} />}
     </div>
@@ -319,8 +319,8 @@ export default function Account() {
 function Stat({ value, label, color }: { value: string; label: string; color: string }) {
   return (
     <div className="min-w-0 px-1">
-      <p className={`text-[24px] font-extrabold leading-none truncate ${color}`}>{value}</p>
-      <p className="text-[14px] text-slate-400 mt-2 truncate">{label}</p>
+      <p className={`text-[18px] font-extrabold leading-none truncate ${color}`}>{value}</p>
+      <p className="text-[11px] text-slate-400 mt-1.5 truncate">{label}</p>
     </div>
   );
 }
