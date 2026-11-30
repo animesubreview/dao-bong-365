@@ -1,0 +1,39 @@
+name: Build Native APK (app riêng)
+
+# Chạy thủ công: tab Actions -> "Build Native APK (app riêng)" -> Run workflow
+# Cần có file daophim-native.zip nằm ở thư mục gốc của kho.
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Giải nén dự án app
+        run: |
+          test -f daophim-native.zip || { echo "Thiếu file daophim-native.zip ở thư mục gốc"; exit 1; }
+          mkdir native
+          unzip -q daophim-native.zip -d native
+          ls native
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build APK bản phát hành (đã tối ưu)
+        working-directory: native
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DaoPhim-App-APK
+          path: native/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
