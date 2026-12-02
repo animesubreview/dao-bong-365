@@ -5,6 +5,9 @@ name: Build Native APK (app riêng)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -14,9 +17,22 @@ jobs:
 
       - name: Giải nén dự án app
         run: |
-          test -f daophim-native.zip || { echo "Thiếu file daophim-native.zip ở thư mục gốc"; exit 1; }
-          mkdir native
-          unzip -q daophim-native.zip -d native
+          ls -la
+          ZIP=$(ls daophim-native*.zip 2>/dev/null | head -1)
+          if [ -z "$ZIP" ]; then
+            echo "## Thiếu file daophim-native.zip ở thư mục gốc của kho" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          rm -rf native && mkdir native
+          if ! unzip -oq "$ZIP" -d native; then
+            echo "## File $ZIP bị hỏng, hãy tải lại và đẩy lên" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          # zip có thể chứa sẵn 1 thư mục con: đưa ra ngoài
+          if [ ! -f native/settings.gradle.kts ]; then
+            SUB=$(dirname "$(find native -name settings.gradle.kts | head -1)")
+            [ -n "$SUB" ] && [ "$SUB" != "." ] && cp -r "$SUB"/. native/
+          fi
           ls native
 
       - uses: actions/setup-java@v4
@@ -32,12 +48,13 @@ jobs:
         working-directory: native
         run: |
           set -o pipefail
-          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
+          gradle assembleRelease -PappVersion=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee ../build.log
 
       # Khi lỗi: gom các dòng lỗi quan trọng vào trang "Tóm tắt" để đọc ngay trên điện thoại
       - name: Tóm tắt lỗi
         if: failure()
         run: |
+          touch build.log
           {
             echo "## Lỗi biên dịch (Kotlin)"
             echo '```'
@@ -55,9 +72,20 @@ jobs:
         with:
           name: build-log
           path: build.log
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
           name: DaoPhim-App-APK
           path: native/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      # Đăng APK lên mục Releases: app cũ thấy bản mới sẽ tự hiện hộp thoại "Tải bản mới"
+      - name: Đăng bản phát hành
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v${{ github.run_number }}
+          name: Đảo Phim v1.0.${{ github.run_number }}
+          body: Bản cập nhật Đảo Phim. Tải về và cài đè lên bản cũ.
+          files: native/app/build/outputs/apk/release/app-release.apk
+          make_latest: true
