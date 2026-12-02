@@ -1,4 +1,5 @@
 import AdminBannerPins from '../components/AdminBannerPins';
+import { AppHomeAdmin, AppMoviesAdmin, AppNoticeAdmin } from './admin/AdminApp';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Settings, Upload, Film, Globe, Image, Type, Save, Eye, EyeOff, 
@@ -4651,6 +4652,11 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
             <MaintenanceSection />
           </div>
           )}
+
+          {/* ── APP ANDROID ── */}
+          {activeSection === 'app-home' && <AppHomeAdmin showToast={(m) => showToast(m)} />}
+          {activeSection === 'app-movies' && <AppMoviesAdmin showToast={(m) => showToast(m)} />}
+          {activeSection === 'app-notice' && <AppNoticeAdmin showToast={(m) => showToast(m)} />}
 
           {/* HƯỚNG DẪN */}
           {activeSection === 'section-manual-topup' && (

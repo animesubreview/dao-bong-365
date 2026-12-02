@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Activity, Film, Users, Menu as MenuIcon, X, LogOut, ExternalLink, Shield, Palette, Radio, Clock,
   Edit3, Pin, Languages, Tv, Megaphone, Bell, Crown, KeyRound, Globe, Wrench, CreditCard, Info,
-  AlertCircle, ChevronRight, LayoutGrid, Mic } from 'lucide-react';
+  AlertCircle, ChevronRight, LayoutGrid, Mic, Smartphone, Home as HomeIcon } from 'lucide-react';
 import type { FirestoreErrorEvent } from '../../lib/firebaseUtils';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -59,10 +59,23 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export const NAV_SECTIONS: NavItem[] = NAV_GROUPS.flatMap(g => g.items);
+// Nhóm riêng cho APP Android
+export const NAV_GROUPS_APP: NavGroup[] = [
+  {
+    title: 'Chỉnh cho app Android',
+    items: [
+      { id: 'app-home',   label: 'Trang chủ app', icon: HomeIcon,   desc: 'Banner đầu trang, ẩn/hiện các mục trong app' },
+      { id: 'app-movies', label: 'Sửa phim (app)', icon: Edit3,     desc: 'Sửa tên, ảnh, mô tả, ẩn phim — chỉ trong app' },
+      { id: 'app-notice', label: 'Thông báo app', icon: Megaphone,  desc: 'Thông báo khi mở app & chế độ bảo trì' },
+    ],
+  },
+];
+
+export const NAV_SECTIONS: NavItem[] = [...NAV_GROUPS, ...NAV_GROUPS_APP].flatMap(g => g.items);
 
 // 4 mục hay dùng nhất hiện ở thanh điều hướng dưới (mobile)
 const BOTTOM_TABS = ['section-realtime', 'section-movies', 'section-members', 'section-manual-topup'];
+const APP_TABS = ['app-home', 'app-movies', 'app-notice'];
 
 /* ─────────────────────────────────────────────────────────────────────────────
  *  Banner cảnh báo lỗi Firebase (hiện khi đọc/ghi Firestore bị từ chối / mất mạng)
@@ -110,6 +123,9 @@ interface ShellProps {
 export function AdminShell({ active, onNavigate, onLogout, headerRight, children }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const current = NAV_SECTIONS.find(s => s.id === active) || NAV_SECTIONS[0];
+  const isApp = active.startsWith('app-');
+  const groups = isApp ? NAV_GROUPS_APP : NAV_GROUPS;
+  const tabs = isApp ? APP_TABS : BOTTOM_TABS;
 
   const go = (id: string) => { setMenuOpen(false); onNavigate(id); };
 
@@ -134,7 +150,7 @@ export function AdminShell({ active, onNavigate, onLogout, headerRight, children
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-          {NAV_GROUPS.map(g => (
+          {groups.map(g => (
             <div key={g.title}>
               <p className="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">{g.title}</p>
               <div className="space-y-0.5">
@@ -185,7 +201,15 @@ export function AdminShell({ active, onNavigate, onLogout, headerRight, children
               <h1 className="text-[17px] lg:text-xl font-extrabold text-white truncate leading-tight">{current.label}</h1>
               <p className="hidden sm:block text-xs text-slate-500 truncate">{current.desc}</p>
             </div>
-            <div className="ml-auto flex items-center gap-2 shrink-0">{headerRight}</div>
+            <div className="ml-auto flex items-center gap-2 shrink-0">
+              <div className="flex rounded-xl bg-white/[.06] p-1 text-[12px] font-bold">
+                <button onClick={() => go('section-realtime')}
+                  className={`px-3 h-8 rounded-lg flex items-center gap-1 ${!isApp ? 'bg-green-500 text-slate-950' : 'text-slate-400'}`}><Globe size={13} /> Web</button>
+                <button onClick={() => go('app-home')}
+                  className={`px-3 h-8 rounded-lg flex items-center gap-1 ${isApp ? 'bg-green-500 text-slate-950' : 'text-slate-400'}`}><Smartphone size={13} /> App</button>
+              </div>
+              {!isApp && headerRight}
+            </div>
           </div>
         </header>
 
@@ -200,8 +224,8 @@ export function AdminShell({ active, onNavigate, onLogout, headerRight, children
       {/* ── Thanh điều hướng dưới (mobile) ───────────────────────────── */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0e121b]/95 backdrop-blur-xl border-t border-white/[.08]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="grid grid-cols-5">
-          {BOTTOM_TABS.map(id => {
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
+          {tabs.map(id => {
             const item = NAV_SECTIONS.find(s => s.id === id)!;
             const Icon = item.icon;
             const on = active === id;
@@ -214,7 +238,7 @@ export function AdminShell({ active, onNavigate, onLogout, headerRight, children
             );
           })}
           <button onClick={() => setMenuOpen(true)}
-            className={`flex flex-col items-center justify-center gap-1 h-16 text-[11px] font-semibold ${!BOTTOM_TABS.includes(active) ? 'text-green-400' : 'text-slate-500 active:text-slate-300'}`}>
+            className={`flex flex-col items-center justify-center gap-1 h-16 text-[11px] font-semibold ${!tabs.includes(active) ? 'text-green-400' : 'text-slate-500 active:text-slate-300'}`}>
             <LayoutGrid size={21} />
             <span>Tất cả</span>
           </button>
@@ -234,7 +258,7 @@ export function AdminShell({ active, onNavigate, onLogout, headerRight, children
                 className="w-9 h-9 rounded-xl bg-white/[.06] flex items-center justify-center text-slate-300"><X size={18} /></button>
             </div>
 
-            {NAV_GROUPS.map(g => (
+            {groups.map(g => (
               <div key={g.title} className="mt-4">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 px-1">{g.title}</p>
                 <div className="grid grid-cols-3 gap-2">
