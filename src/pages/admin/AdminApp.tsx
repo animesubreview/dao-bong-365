@@ -105,14 +105,6 @@ export function AppHomeAdmin({ showToast }: { showToast: Toast }) {
           );
         })}
       </div>
-      <div className={card}>
-        <p className={lbl}>Bắt buộc cập nhật</p>
-        <p className="text-[12px] text-slate-400">App có số phiên bản <b>nhỏ hơn</b> số dưới đây sẽ bị chặn và hiện nút "Tải bản mới". Số phiên bản = số trong tag Releases (VD: <code>app-v12</code> → 12). Đặt 0 để tắt.</p>
-        <input type="number" min={0} className="input-field text-sm" placeholder="Phiên bản tối thiểu (VD: 12)"
-          value={n.minVersion || ''} onChange={e => setN({ ...n, minVersion: Number(e.target.value) || 0 })} />
-        <input className="input-field text-sm" placeholder="Link tải APK (để trống = trang Releases mới nhất)"
-          value={n.updateUrl} onChange={e => setN({ ...n, updateUrl: e.target.value })} />
-      </div>
       <button onClick={save} disabled={saving} className="btn-primary flex items-center justify-center gap-2 py-3">
         {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu cho app
       </button>
