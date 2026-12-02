@@ -30,7 +30,31 @@ jobs:
 
       - name: Build APK bản phát hành (đã tối ưu)
         working-directory: native
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
+
+      # Khi lỗi: gom các dòng lỗi quan trọng vào trang "Tóm tắt" để đọc ngay trên điện thoại
+      - name: Tóm tắt lỗi
+        if: failure()
+        run: |
+          {
+            echo "## Lỗi biên dịch (Kotlin)"
+            echo '```'
+            grep -E "^e: " build.log | sed -E 's#file:///[^ ]*/native/##' | head -60 || true
+            echo '```'
+            echo "## Lý do Gradle báo"
+            echo '```'
+            grep -A8 "What went wrong" build.log | head -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lưu log lỗi
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - uses: actions/upload-artifact@v4
         with:
