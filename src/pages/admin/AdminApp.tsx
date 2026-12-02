@@ -105,6 +105,14 @@ export function AppHomeAdmin({ showToast }: { showToast: Toast }) {
           );
         })}
       </div>
+      <div className={card}>
+        <p className={lbl}>Bắt buộc cập nhật</p>
+        <p className="text-[12px] text-slate-400">App có số phiên bản <b>nhỏ hơn</b> số dưới đây sẽ bị chặn và hiện nút "Tải bản mới". Số phiên bản = số trong tag Releases (VD: <code>app-v12</code> → 12). Đặt 0 để tắt.</p>
+        <input type="number" min={0} className="input-field text-sm" placeholder="Phiên bản tối thiểu (VD: 12)"
+          value={n.minVersion || ''} onChange={e => setN({ ...n, minVersion: Number(e.target.value) || 0 })} />
+        <input className="input-field text-sm" placeholder="Link tải APK (để trống = trang Releases mới nhất)"
+          value={n.updateUrl} onChange={e => setN({ ...n, updateUrl: e.target.value })} />
+      </div>
       <button onClick={save} disabled={saving} className="btn-primary flex items-center justify-center gap-2 py-3">
         {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu cho app
       </button>
@@ -188,7 +196,7 @@ export function AppMoviesAdmin({ showToast }: { showToast: Toast }) {
 
 /* ───────── APP · Thông báo & bảo trì ───────── */
 export function AppNoticeAdmin({ showToast }: { showToast: Toast }) {
-  const [n, setN] = useState<AppNotice>({ enabled: false, title: '', message: '', maintenance: false, maintenanceMessage: '' });
+  const [n, setN] = useState<AppNotice>({ enabled: false, title: '', message: '', maintenance: false, maintenanceMessage: '', minVersion: 0, updateUrl: '' });
   const [saving, setSaving] = useState(false);
   useEffect(() => { getAppNotice().then(setN).catch(() => {}); }, []);
   const save = async () => {
@@ -214,6 +222,14 @@ export function AppNoticeAdmin({ showToast }: { showToast: Toast }) {
         <p className={lbl}>Bảo trì app</p>
         {sw(n.maintenance, () => setN({ ...n, maintenance: !n.maintenance }), 'Chế độ bảo trì (chặn dùng app)')}
         <textarea className="input-field text-sm min-h-[70px]" placeholder="Lời nhắn bảo trì" value={n.maintenanceMessage} onChange={e => setN({ ...n, maintenanceMessage: e.target.value })} />
+      </div>
+      <div className={card}>
+        <p className={lbl}>Bắt buộc cập nhật</p>
+        <p className="text-[12px] text-slate-400">App có số phiên bản <b>nhỏ hơn</b> số dưới đây sẽ bị chặn và hiện nút "Tải bản mới". Số phiên bản = số trong tag Releases (VD: <code>app-v12</code> → 12). Đặt 0 để tắt.</p>
+        <input type="number" min={0} className="input-field text-sm" placeholder="Phiên bản tối thiểu (VD: 12)"
+          value={n.minVersion || ''} onChange={e => setN({ ...n, minVersion: Number(e.target.value) || 0 })} />
+        <input className="input-field text-sm" placeholder="Link tải APK (để trống = trang Releases mới nhất)"
+          value={n.updateUrl} onChange={e => setN({ ...n, updateUrl: e.target.value })} />
       </div>
       <button onClick={save} disabled={saving} className="btn-primary flex items-center justify-center gap-2 py-3">
         {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu cho app

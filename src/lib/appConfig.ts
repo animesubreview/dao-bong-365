@@ -18,7 +18,7 @@ export interface AppBanner {
   slug: string; name: string; originName?: string; poster?: string; thumb?: string; year?: number; quality?: string;
 }
 export interface AppHome { banners: AppBanner[]; hiddenRows: string[] }
-export interface AppNotice { enabled: boolean; title: string; message: string; maintenance: boolean; maintenanceMessage: string }
+export interface AppNotice { enabled: boolean; title: string; message: string; maintenance: boolean; maintenanceMessage: string; minVersion: number; updateUrl: string }
 export interface AppOverride { slug: string; name?: string; originName?: string; poster?: string; content?: string; hidden?: boolean; updatedAt?: number }
 
 export async function getAppHome(): Promise<AppHome> {
@@ -36,6 +36,7 @@ export async function getAppNotice(): Promise<AppNotice> {
   return {
     enabled: !!d.enabled, title: d.title || '', message: d.message || '',
     maintenance: !!d.maintenance, maintenanceMessage: d.maintenanceMessage || '',
+    minVersion: Number(d.minVersion) || 0, updateUrl: d.updateUrl || '',
   };
 }
 export async function saveAppNotice(n: AppNotice) {
