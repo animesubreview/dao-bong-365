@@ -38,7 +38,6 @@ export async function deletePopupAd(id: string) {
 // ── Popup "Đối tác tài trợ" ──────────────────────────────────────────────────
 // Hiện 1 lần mỗi phiên khi mở web, đặt ở Header nên có mặt trên mọi trang.
 // Lấy các banner trong mục "Popup quảng cáo" (tối đa 2, hiện cùng lúc cạnh nhau).
-// Nếu chưa có popup nào đang bật thì dùng tạm 2 banner ở vị trí "Popup Đối tác tài trợ".
 const SEEN_KEY = 'dp_sponsor_popup_seen';
 let claimed = false; // chỉ 1 nơi trên trang được hiện popup (Header + trang phim không hiện đôi)
 
@@ -58,14 +57,9 @@ export default function PopupAd(_props: { movieKey?: string }) {
     if (!mine) return;
     try { if (sessionStorage.getItem(SEEN_KEY) === '1') return; } catch {}
     let cancelled = false;
-    Promise.all([
-      fetchCollectionCached<PopupAdData>(COL, COL, [orderBy('createdAt', 'desc')]).catch(() => [] as PopupAdData[]),
-      fetchCollectionCached<any>('ad_banners', 'ad_banners', [orderBy('createdAt', 'desc')]).catch(() => [] as any[]),
-    ]).then(([pops, banners]) => {
+    fetchCollectionCached<PopupAdData>(COL, COL, [orderBy('createdAt', 'desc')]).catch(() => [] as PopupAdData[]).then(pops => {
       if (cancelled) return;
-      const fromPopups = pops.filter(a => a.active);
-      const fromSticky = banners.filter((b: any) => b.active && b.position === 'sticky');
-      const list = (fromPopups.length ? fromPopups : fromSticky).slice(0, 2);
+      const list = pops.filter(a => a.active).slice(0, 2);
       if (!list.length) return;
       setItems(list);
       setTimeout(() => { if (!cancelled) setShow(true); }, 800);

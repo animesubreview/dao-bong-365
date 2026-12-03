@@ -61,6 +61,7 @@ export default function AdBanner({ position, className = '' }: AdBannerProps) {
   const [banners, setBanners] = useState<AdBannerData[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [error, setError] = useState(false);
+  const [allClosed, setAllClosed] = useState(false); // catfish: đóng toàn bộ khối
 
 
   useEffect(() => {
@@ -155,9 +156,41 @@ export default function AdBanner({ position, className = '' }: AdBannerProps) {
     );
   }
 
-  // 'sticky' không còn hiện thanh dính cuối màn hình: các banner này được hiện
-  // trong popup "Đối tác tài trợ" khi mở web (xem PopupAd.tsx).
-  if (position === 'sticky') return null;
+  // ── Banner catfish (sticky) dính cuối màn hình — mọi trang, cả PC lẫn Mobile.
+  if (position === 'sticky') {
+    if (allClosed) return null;
+    return (
+      <div className={`fixed inset-x-0 bottom-[64px] md:bottom-0 z-[45] flex justify-center px-2.5 pb-1 md:px-4 md:pb-3 pointer-events-none ${className}`}>
+        <div className="relative w-full md:w-[94%] md:max-w-[760px] pointer-events-auto">
+          <button
+            onClick={() => setAllClosed(true)}
+            className="absolute -top-3 right-1 md:-top-3.5 md:right-0 z-10 w-6 h-6 md:w-7 md:h-7 bg-black/80 hover:bg-black rounded-full flex items-center justify-center border border-slate-600/60 shadow-md"
+            title="Đóng tất cả quảng cáo"
+          >
+            <X size={14} className="text-white" />
+          </button>
+          <div className="flex flex-col w-full divide-y divide-slate-800 border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)]">
+            {visible.map(banner => (
+              <div key={banner.id} className="relative w-full bg-black/95 md:bg-black overflow-hidden">
+                <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="flex items-center justify-center w-full">
+                  {banner.mediaType === 'mp4' ? (
+                    <video src={banner.mediaUrl} autoPlay loop muted playsInline className="w-full h-auto max-h-16 sm:max-h-20 md:max-h-none object-contain cursor-pointer" />
+                  ) : (
+                    <img
+                      src={banner.mediaUrl}
+                      alt={banner.title || 'Quảng cáo'}
+                      className="w-full h-auto max-h-16 sm:max-h-20 md:max-h-none object-contain cursor-pointer"
+                      onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                    />
+                  )}
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // ── Banner trong trang (top/middle/bottom).
   // Điện thoại: xếp dọc như cũ. PC (≥768px): 2 banner nằm ngang cạnh nhau trên 1 hàng.
