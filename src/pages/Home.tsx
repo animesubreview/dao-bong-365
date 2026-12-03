@@ -16,6 +16,7 @@ import { onAuthChange } from '../lib/auth';
 import Banner from '../components/Banner';
 import CommunityPopup from '../components/CommunityPopup';
 import AdBanner from '../components/AdBanner';
+import { AppDownloadBanner } from '../components/AppDownloadButton';
 import LiveBanner from '../components/LiveBanner';
 import PosterImg from '../components/PosterImg';
 import { RecentCommentsSection, TrendingMoviesSection, FavoriteMoviesSection, HotGenresSection } from '../components/CommunityWidgets';
@@ -1040,6 +1041,9 @@ export default function Home() {
 
         {/* Popup nổi Phòng cộng đồng (admin bật/tắt + đặt poster trong Admin → Chat cộng đồng) */}
         <CommunityPopup />
+
+        {/* Mời tải app Android (admin bật + điền link trong Admin → App → Nút tải app) */}
+        <AppDownloadBanner />
 
         {/* Bạn đang quan tâm gì */}
         <section className="py-5">

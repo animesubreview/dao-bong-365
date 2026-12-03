@@ -67,6 +67,7 @@ export const NAV_GROUPS_APP: NavGroup[] = [
       { id: 'app-home',   label: 'Trang chủ app', icon: HomeIcon,   desc: 'Banner đầu trang, ẩn/hiện các mục trong app' },
       { id: 'app-movies', label: 'Sửa phim (app)', icon: Edit3,     desc: 'Sửa tên, ảnh, mô tả, ẩn phim — chỉ trong app' },
       { id: 'app-notice', label: 'Thông báo app', icon: Megaphone,  desc: 'Thông báo khi mở app & chế độ bảo trì' },
+      { id: 'app-download', label: 'Nút tải app', icon: Smartphone, desc: 'Link tải APK + nút "Tải app" hiện trên website' },
     ],
   },
 ];
@@ -75,7 +76,7 @@ export const NAV_SECTIONS: NavItem[] = [...NAV_GROUPS, ...NAV_GROUPS_APP].flatMa
 
 // 4 mục hay dùng nhất hiện ở thanh điều hướng dưới (mobile)
 const BOTTOM_TABS = ['section-realtime', 'section-movies', 'section-members', 'section-manual-topup'];
-const APP_TABS = ['app-home', 'app-movies', 'app-notice'];
+const APP_TABS = ['app-home', 'app-movies', 'app-notice', 'app-download'];
 
 /* ─────────────────────────────────────────────────────────────────────────────
  *  Banner cảnh báo lỗi Firebase (hiện khi đọc/ghi Firestore bị từ chối / mất mạng)

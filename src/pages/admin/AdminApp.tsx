@@ -5,6 +5,7 @@ import {
   APP_ROWS, AppBanner, AppHome, AppNotice, AppOverride,
   getAppHome, saveAppHome, getAppNotice, saveAppNotice,
   listAppOverrides, saveAppOverride, deleteAppOverride,
+  AppDownload, DEFAULT_DOWNLOAD, getAppDownload, saveAppDownload,
 } from '../../lib/appConfig';
 
 type Toast = (m: string) => void;
@@ -225,6 +226,50 @@ export function AppNoticeAdmin({ showToast }: { showToast: Toast }) {
       </div>
       <button onClick={save} disabled={saving} className="btn-primary flex items-center justify-center gap-2 py-3">
         {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu cho app
+      </button>
+    </div>
+  );
+}
+
+/* ───────── APP · Nút tải app trên website ───────── */
+export function AppDownloadAdmin({ showToast }: { showToast: Toast }) {
+  const [d, setD] = useState<AppDownload>(DEFAULT_DOWNLOAD);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { getAppDownload().then(setD).catch(() => {}); }, []);
+  const save = async () => {
+    if (d.enabled && !/^https?:\/\//.test(d.url.trim())) return showToast('Link tải phải bắt đầu bằng http:// hoặc https://');
+    setSaving(true);
+    try { await saveAppDownload({ ...d, url: d.url.trim() }); showToast('Đã lưu nút tải app'); }
+    catch (e: any) { showToast('Lỗi: ' + (e?.message || e)); }
+    setSaving(false);
+  };
+  const sw = (v: boolean, on: () => void, text: string) => (
+    <button onClick={on} className="flex items-center justify-between bg-slate-800/60 border border-slate-700/50 rounded-xl px-3 py-3 text-left">
+      <span className="text-sm text-white font-semibold">{text}</span>
+      <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${v ? 'bg-green-500/20 text-green-300' : 'bg-slate-700 text-slate-400'}`}>{v ? 'Bật' : 'Tắt'}</span>
+    </button>
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-slate-400">Hiện nút <b className="text-green-400">Tải app</b> trên website để người xem tải file APK. Dán link file APK (VD: link trong mục Releases của GitHub, Google Drive, MediaFire...).</p>
+      <div className={card}>
+        {sw(d.enabled, () => setD({ ...d, enabled: !d.enabled }), 'Hiện nút tải app trên web')}
+        <input className="input-field text-sm" placeholder="Link tải APK (https://...)" value={d.url} onChange={e => setD({ ...d, url: e.target.value })} />
+        <p className="text-[11px] text-slate-500">Mẹo: dùng <code>https://github.com/animesubreview/dao-bong-365/releases/latest</code> để luôn trỏ tới bản mới nhất.</p>
+        <input className="input-field text-sm" placeholder="Tiêu đề" value={d.title} onChange={e => setD({ ...d, title: e.target.value })} />
+        <textarea className="input-field text-sm min-h-[70px]" placeholder="Mô tả ngắn" value={d.note} onChange={e => setD({ ...d, note: e.target.value })} />
+        <input className="input-field text-sm" placeholder="Số phiên bản hiển thị (VD: 1.0.12) — không bắt buộc" value={d.version} onChange={e => setD({ ...d, version: e.target.value })} />
+      </div>
+      <div className={card}>
+        <p className={lbl}>Vị trí hiển thị</p>
+        {sw(d.showHeader, () => setD({ ...d, showHeader: !d.showHeader }), 'Nút nhỏ trên thanh menu (header)')}
+        {sw(d.showHome, () => setD({ ...d, showHome: !d.showHome }), 'Thẻ lớn ở trang chủ')}
+      </div>
+      {d.url && (
+        <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-green-400 underline">Thử mở link tải</a>
+      )}
+      <button onClick={save} disabled={saving} className="btn-primary flex items-center justify-center gap-2 py-3">
+        {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu
       </button>
     </div>
   );

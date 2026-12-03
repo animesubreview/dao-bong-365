@@ -54,3 +54,28 @@ export async function saveAppOverride(o: AppOverride) {
 export async function deleteAppOverride(slug: string) {
   await deleteDoc(doc(db, 'app_overrides', slug));
 }
+
+/* ───────── Nút "Tải app" hiện trên website (app_config/download) ───────── */
+export interface AppDownload { enabled: boolean; url: string; title: string; note: string; version: string; showHeader: boolean; showHome: boolean }
+export const DEFAULT_DOWNLOAD: AppDownload = {
+  enabled: false, url: '', title: 'Tải app Đảo Phim cho Android',
+  note: 'Xem phim mượt hơn, không quảng cáo chuyển trang, nhận thông báo tập mới.', version: '',
+  showHeader: true, showHome: true,
+};
+
+export async function getAppDownload(): Promise<AppDownload> {
+  const s = await getDoc(doc(db, 'app_config', 'download'));
+  const d: any = s.exists() ? s.data() : {};
+  return { ...DEFAULT_DOWNLOAD, ...d, enabled: !!d.enabled };
+}
+export async function saveAppDownload(d: AppDownload) {
+  await setDoc(doc(db, 'app_config', 'download'), { ...d, updatedAt: Date.now() });
+  _dlCache = null;
+}
+
+// Cache cho trang web (chỉ đọc 1 lần mỗi phiên)
+let _dlCache: Promise<AppDownload> | null = null;
+export function loadAppDownloadCached(): Promise<AppDownload> {
+  if (!_dlCache) _dlCache = getAppDownload().catch(() => DEFAULT_DOWNLOAD);
+  return _dlCache;
+}

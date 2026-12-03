@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '../lib/siteOrigin';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -18,6 +19,7 @@ import { useCommunityConfig } from '../lib/communityRoom';
 import { subscribeNotifications, countUnread, SiteNotification } from '../lib/notifications';
 import { subscribeSiteSettings } from '../lib/siteSettings';
 import AdBanner from './AdBanner';
+import { AppDownloadHeaderButton } from './AppDownloadButton';
 
 function useSiteSettings() {
   const [settings, setSettings] = useState<Record<string, any>>({ logoType: 'text', siteName: 'ĐẢO PHIM' });
@@ -433,6 +435,7 @@ export default function Header() {
             )}
           </div>
 
+          <AppDownloadHeaderButton />
           <LanguagePicker />
           <ThemeToggle />
 
@@ -643,10 +646,10 @@ export default function Header() {
 
                 <div className="rounded-2xl bg-white/5 border border-green-500/25 p-2.5 flex items-center gap-2">
                   <p className="flex-1 min-w-0 text-green-300 text-xs font-mono truncate pl-1">
-                    {window.location.origin}/watch-room/{createdRoomId}
+                    {SITE_ORIGIN}/watch-room/{createdRoomId}
                   </p>
                   <button onClick={() => {
-                    navigator.clipboard?.writeText(`${window.location.origin}/watch-room/${createdRoomId}`).catch(() => {});
+                    navigator.clipboard?.writeText(`${SITE_ORIGIN}/watch-room/${createdRoomId}`).catch(() => {});
                     setRoomLinkCopied(true);
                     setTimeout(() => setRoomLinkCopied(false), 2000);
                   }}
