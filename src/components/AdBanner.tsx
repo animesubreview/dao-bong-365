@@ -94,35 +94,56 @@ export default function AdBanner({ position, className = '' }: AdBannerProps) {
   // KHÔNG tự set `fixed` — chỉ là 1 thanh ngang chiều cao cố định để Header đo
   // và chừa khoảng trống tương ứng cho nội dung trang bên dưới.
   if (position === 'header') {
-    const banner = visible[0]; // chỉ hiện 1 banner đầu ở vị trí này cho gọn
-    if (!banner) return null;
+    const first = visible[0];
+    if (!first) return null;
+    const cols = Math.min(visible.length, 4);
+    const media = (banner: AdBannerData, cls: string) =>
+      banner.mediaType === 'mp4' ? (
+        <video src={banner.mediaUrl} autoPlay loop muted playsInline className={cls} />
+      ) : (
+        <img
+          src={banner.mediaUrl}
+          alt={banner.title || 'Quảng cáo'}
+          className={cls}
+          onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+        />
+      );
     return (
-      <div className={`relative w-full h-9 md:h-11 bg-black overflow-hidden ${className}`}>
-        <a
-          href={banner.linkUrl}
-          target="_blank"
-          rel="noopener"
-          title={banner.title}
-          className="flex items-center justify-center w-full h-full"
+      <div className={`relative w-full bg-black ${className}`}>
+        {/* Điện thoại: giữ nguyên 1 dải banner mỏng */}
+        <div className="md:hidden relative w-full h-9 overflow-hidden">
+          <a href={first.linkUrl} target="_blank" rel="noopener" title={first.title} className="flex items-center justify-center w-full h-full">
+            {media(first, 'w-full h-full object-cover cursor-pointer')}
+          </a>
+          <button
+            onClick={() => dismiss(first.id)}
+            className="absolute top-1/2 -translate-y-1/2 right-1.5 w-5 h-5 bg-black/70 hover:bg-black rounded-full flex items-center justify-center"
+            title="Đóng quảng cáo"
+          >
+            <X size={11} className="text-white" />
+          </button>
+        </div>
+
+        {/* PC: tất cả banner header xếp HÀNG NGANG trên cùng web */}
+        <div
+          className="hidden md:grid gap-1.5 px-1.5 py-1.5 max-w-[1920px] mx-auto"
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         >
-          {banner.mediaType === 'mp4' ? (
-            <video src={banner.mediaUrl} autoPlay loop muted playsInline className="w-full h-full object-cover cursor-pointer" />
-          ) : (
-            <img
-              src={banner.mediaUrl}
-              alt={banner.title || 'Quảng cáo'}
-              className="w-full h-full object-cover cursor-pointer"
-              onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-            />
-          )}
-        </a>
-        <button
-          onClick={() => dismiss(banner.id)}
-          className="absolute top-1/2 -translate-y-1/2 right-1.5 w-5 h-5 md:w-6 md:h-6 bg-black/70 hover:bg-black rounded-full flex items-center justify-center"
-          title="Đóng quảng cáo"
-        >
-          <X size={11} className="text-white" />
-        </button>
+          {visible.slice(0, 4).map(banner => (
+            <div key={banner.id} className="relative group overflow-hidden rounded-lg bg-black">
+              <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="block w-full">
+                {media(banner, 'w-full h-auto max-h-[100px] object-contain mx-auto cursor-pointer')}
+              </a>
+              <button
+                onClick={() => dismiss(banner.id)}
+                className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-black rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                title="Đóng quảng cáo"
+              >
+                <X size={11} className="text-white" />
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

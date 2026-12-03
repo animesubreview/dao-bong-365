@@ -28,6 +28,14 @@ const dec = (s?: string) =>
   (s || '').replace(/&#039;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 const vImg = (m: Movie) => m.poster_url || m.thumb_url;   // ảnh dọc
 const hImg = (m: Movie) => m.thumb_url || m.poster_url;   // ảnh ngang
+// Ảnh lấy thẳng từ CDN gốc phimimg.com (nhanh, không giới hạn như img.phimapi.com).
+// Lỗi thì PosterImg tự thử lại link cũ → wsrv.nl → ảnh TMDB.
+const cdn = (p?: string) => {
+  if (!p) return '';
+  if (/^(https?:)?\/\/img\.phimapi\.com\//.test(p)) return p.replace(/^(https?:)?\/\/img\.phimapi\.com\//, 'https://phimimg.com/');
+  if (/^https?:\/\//.test(p) || p.startsWith('//')) return movieApi.getImageUrl(p);
+  return 'https://phimimg.com/' + p.replace(/^\/+/, '').replace(/.*uploads\/movies\//, 'uploads/movies/');
+};
 const link = (m: Movie) => `/phim/${m.slug}`;
 
 /* ─── Nhãn ─── */
@@ -112,9 +120,9 @@ function Row({ children }: { children: React.ReactNode }) {
 /* ─── Kiểu thẻ ─── */
 function PosterCard({ m, color }: { m: Movie; color: string }) {
   return (
-    <Link to={link(m)} className="group shrink-0 snap-start w-[calc((100%-24px)/3)] md:w-[200px] lg:w-[220px]">
+    <Link to={link(m)} className="group shrink-0 snap-start w-[calc((100%-24px)/3)] md:w-[calc((100%-60px)/6)] xl:w-[calc((100%-84px)/8)]">
       <div className="relative rounded-2xl overflow-hidden bg-slate-800 border border-white/5" style={{ aspectRatio: '2/3' }}>
-        <PosterImg src={movieApi.getImageUrl(vImg(m))} fallbackSrc={vImg(m)} alt={dec(m.name)} movieSlug={m.slug}
+        <PosterImg src={cdn(vImg(m))} fallbackSrc={vImg(m)} alt={dec(m.name)} movieSlug={m.slug}
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         <EpTag m={m} />
         <LangTags m={m} />
@@ -130,9 +138,9 @@ function PosterCard({ m, color }: { m: Movie; color: string }) {
 
 function LandscapeCard({ m }: { m: Movie }) {
   return (
-    <Link to={link(m)} className="group shrink-0 snap-start w-[calc((100%-12px)/2)] md:w-[340px] lg:w-[380px]">
+    <Link to={link(m)} className="group shrink-0 snap-start w-[calc((100%-12px)/2)] md:w-[calc((100%-24px)/3)] xl:w-[calc((100%-36px)/4)]">
       <div className="relative rounded-2xl overflow-hidden bg-slate-800 border border-white/5" style={{ aspectRatio: '16/9' }}>
-        <PosterImg src={movieApi.getImageUrl(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
+        <PosterImg src={cdn(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         <EpTag m={m} />
         <LangTags m={m} />
@@ -146,15 +154,15 @@ function LandscapeCard({ m }: { m: Movie }) {
 function FeatureCard({ m }: { m: Movie }) {
   const meta = [dec(m.episode_current), m.year ? String(m.year) : '', m.time].filter(Boolean);
   return (
-    <Link to={link(m)} className="group shrink-0 snap-start w-[92%] md:w-[560px] lg:w-[620px] block">
+    <Link to={link(m)} className="group shrink-0 snap-start w-[92%] md:w-[calc((100%-12px)/2)] xl:w-[calc((100%-24px)/3)] block">
       <div className="relative rounded-2xl overflow-hidden bg-slate-800 border border-white/5" style={{ aspectRatio: '16/9' }}>
-        <PosterImg src={movieApi.getImageUrl(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
+        <PosterImg src={cdn(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
       </div>
       <div className="flex gap-3 -mt-[22%] md:-mt-24 pl-1 relative">
         <div className="relative w-[22%] md:w-[120px] shrink-0 rounded-xl overflow-hidden border-2 border-slate-900 shadow-xl bg-slate-800" style={{ aspectRatio: '2/3' }}>
-          <PosterImg src={movieApi.getImageUrl(vImg(m))} fallbackSrc={vImg(m)} alt="" movieSlug={m.slug} className="absolute inset-0 w-full h-full object-cover" />
+          <PosterImg src={cdn(vImg(m))} fallbackSrc={vImg(m)} alt="" movieSlug={m.slug} className="absolute inset-0 w-full h-full object-cover" />
         </div>
         <div className="min-w-0 self-end pb-1 pt-[24%] md:pt-28">
           <p className="font-bold text-[15px] md:text-lg text-white line-clamp-1 group-hover:text-green-400 transition-colors">{dec(m.name)}</p>
@@ -168,9 +176,9 @@ function FeatureCard({ m }: { m: Movie }) {
 
 function CinemaCard({ m }: { m: Movie }) {
   return (
-    <Link to={link(m)} className="group shrink-0 snap-start w-[92%] md:w-[620px] lg:w-[700px] block">
+    <Link to={link(m)} className="group shrink-0 snap-start w-[92%] md:w-[calc((100%-12px)/2)] xl:w-[calc((100%-24px)/3)] block">
       <div className="relative rounded-2xl overflow-hidden bg-slate-800 border border-white/5" style={{ aspectRatio: '16/9' }}>
-        <PosterImg src={movieApi.getImageUrl(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
+        <PosterImg src={cdn(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
         <EpTag m={m} />
@@ -186,9 +194,9 @@ function CinemaCard({ m }: { m: Movie }) {
 function RankedCard({ m, rank, color }: { m: Movie; rank: number; color: string }) {
   const tilt = rank % 2 === 1 ? 'polygon(0 6%, 100% 0, 100% 100%, 0 100%)' : 'polygon(0 0, 100% 6%, 100% 100%, 0 100%)';
   return (
-    <Link to={link(m)} className="group shrink-0 snap-start w-[calc((100%-12px)/2)] md:w-[240px] lg:w-[260px]">
+    <Link to={link(m)} className="group shrink-0 snap-start w-[calc((100%-12px)/2)] md:w-[calc((100%-36px)/4)] xl:w-[calc((100%-60px)/6)]">
       <div className="relative rounded-2xl overflow-hidden bg-slate-800" style={{ aspectRatio: '2/3', clipPath: tilt, borderRadius: 18 }}>
-        <PosterImg src={movieApi.getImageUrl(vImg(m))} fallbackSrc={vImg(m)} alt={dec(m.name)} movieSlug={m.slug}
+        <PosterImg src={cdn(vImg(m))} fallbackSrc={vImg(m)} alt={dec(m.name)} movieSlug={m.slug}
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         <LangTags m={m} />
       </div>
@@ -211,7 +219,7 @@ function FranchiseTile({ m, big }: { m: Movie; big?: boolean }) {
   return (
     <Link to={link(m)} className={`group relative block rounded-2xl overflow-hidden bg-slate-800 border border-white/5 ${big ? 'col-span-2' : ''}`}
       style={{ aspectRatio: big ? '16/9' : '16/9' }}>
-      <PosterImg src={movieApi.getImageUrl(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
+      <PosterImg src={cdn(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
       <div className="absolute top-2 left-2 md:top-3 md:left-3 flex flex-wrap gap-1.5">
@@ -256,8 +264,8 @@ function Franchise({ def, movies }: { def: SectionDef; movies: Movie[] }) {
       {list.length === 0 ? (
         <p className="text-sm text-slate-500 py-6 text-center">Chưa có phim ở mục này</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {list.slice(0, 7).map((m, i) => <FranchiseTile key={m._id || m.slug} m={m} big={i === 0} />)}
+        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3">
+          {list.slice(0, 11).map((m, i) => <FranchiseTile key={m._id || m.slug} m={m} big={i === 0} />)}
         </div>
       )}
     </>
@@ -298,7 +306,7 @@ export function SectionV2({ def }: { def: SectionDef }) {
   const skeleton = (
     <div className="flex gap-3 overflow-hidden">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="shrink-0 rounded-2xl bg-slate-800/50 animate-pulse w-[calc((100%-24px)/3)] md:w-[200px]" style={{ aspectRatio: '2/3' }} />
+        <div key={i} className="shrink-0 rounded-2xl bg-slate-800/50 animate-pulse w-[calc((100%-24px)/3)] md:w-[calc((100%-60px)/6)] xl:w-[calc((100%-84px)/8)]" style={{ aspectRatio: '2/3' }} />
       ))}
     </div>
   );
