@@ -35,120 +35,89 @@ export async function deletePopupAd(id: string) {
   invalidateCache(COL);
 }
 
-// ── Session tracking ──────────────────────────────────────────────────────────
-const SESSION_KEY = 'popup_ad_shown_movies';
+// ── Popup "Đối tác tài trợ" ──────────────────────────────────────────────────
+// Hiện 1 lần mỗi phiên khi mở web, đặt ở Header nên có mặt trên mọi trang.
+// Lấy các banner trong mục "Popup quảng cáo" (tối đa 2, hiện cùng lúc cạnh nhau).
+// Nếu chưa có popup nào đang bật thì dùng tạm 2 banner ở vị trí "Popup Đối tác tài trợ".
+const SEEN_KEY = 'dp_sponsor_popup_seen';
+let claimed = false; // chỉ 1 nơi trên trang được hiện popup (Header + trang phim không hiện đôi)
 
-function getShownSet(): Set<string> {
-  try {
-    const v = sessionStorage.getItem(SESSION_KEY);
-    return v ? new Set(JSON.parse(v)) : new Set();
-  } catch { return new Set(); }
-}
+type Item = { id: string; title: string; mediaUrl: string; mediaType: string; linkUrl: string };
 
-function markShown(movieKey: string) {
-  const s = getShownSet();
-  s.add(movieKey);
-  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify([...s])); } catch {}
-}
-
-// ── Hook ──────────────────────────────────────────────────────────────────────
-export function usePopupAd(movieKey: string) {
+export default function PopupAd(_props: { movieKey?: string }) {
+  const { isVip, loading: vipLoading } = useVipStatus();
+  const [items, setItems] = useState<Item[]>([]);
   const [show, setShow] = useState(false);
-  const [ads, setAds] = useState<PopupAdData[]>([]);
-  const [idx, setIdx] = useState(0);
+  const [mine] = useState(() => {
+    if (claimed) return false;
+    claimed = true;
+    return true;
+  });
 
   useEffect(() => {
+    if (!mine) return;
+    try { if (sessionStorage.getItem(SEEN_KEY) === '1') return; } catch {}
     let cancelled = false;
-    fetchCollectionCached<PopupAdData>(COL, COL, [orderBy('createdAt', 'desc')])
-      .then(all => {
-        if (cancelled) return;
-        // Lấy tối đa 2 popup đang bật: hiện popup 1, người dùng bấm Đóng/Bỏ qua thì hiện tiếp popup 2
-        setAds(all.filter(a => a.active).slice(0, 2));
-      })
-      .catch(e => console.error('[PopupAd] fetch error:', e));
+    Promise.all([
+      fetchCollectionCached<PopupAdData>(COL, COL, [orderBy('createdAt', 'desc')]).catch(() => [] as PopupAdData[]),
+      fetchCollectionCached<any>('ad_banners', 'ad_banners', [orderBy('createdAt', 'desc')]).catch(() => [] as any[]),
+    ]).then(([pops, banners]) => {
+      if (cancelled) return;
+      const fromPopups = pops.filter(a => a.active);
+      const fromSticky = banners.filter((b: any) => b.active && b.position === 'sticky');
+      const list = (fromPopups.length ? fromPopups : fromSticky).slice(0, 2);
+      if (!list.length) return;
+      setItems(list);
+      setTimeout(() => { if (!cancelled) setShow(true); }, 800);
+    });
     return () => { cancelled = true; };
-  }, []);
+  }, [mine]);
 
-  useEffect(() => {
-    if (!movieKey || ads.length === 0) return;
-    const shown = getShownSet();
-    if (shown.has(movieKey)) return;
-    const t = setTimeout(() => {
-      setShow(true);
-      markShown(movieKey);
-    }, 800);
-    return () => clearTimeout(t);
-  }, [movieKey, ads]);
-
-  // Đóng popup hiện tại; nếu còn popup tiếp theo thì hiện luôn, hết thì ẩn
   const close = () => {
-    if (idx + 1 < ads.length) setIdx(idx + 1);
-    else setShow(false);
+    setShow(false);
+    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch {}
   };
 
-  return { show, ad: ads[idx] ?? null, idx, close, closeAll: () => setShow(false) };
-}
-
-// ── Component ─────────────────────────────────────────────────────────────────
-export default function PopupAd({ movieKey }: { movieKey: string }) {
-  const { show: rawShow, ad, idx, close, closeAll } = usePopupAd(movieKey);
-  const { isVip, loading: vipLoading } = useVipStatus();
-  const show = rawShow && !isVip && !vipLoading; // VIP: không hiện popup QC
-  const [countdown, setCountdown] = useState(5);
-
-  useEffect(() => {
-    if (!show) return;
-    setCountdown(5);
-    const iv = setInterval(() => {
-      setCountdown(prev => {
-        if (prev <= 1) { clearInterval(iv); return 0; }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(iv);
-  }, [show, idx]);
-
-  if (!show || !ad) return null;
+  if (!mine || !show || isVip || vipLoading || !items.length) return null;
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-        onClick={countdown === 0 ? close : undefined}
-      />
-      <div className="relative z-10 w-full max-w-sm mx-auto rounded-2xl overflow-hidden shadow-2xl shadow-black/80 border border-slate-700/50">
-        <a href={ad.linkUrl} target="_blank" rel="noopener" className="block" onClick={closeAll}>
-          {ad.mediaType === 'mp4' ? (
-            <video
-              src={ad.mediaUrl} autoPlay loop muted playsInline
-              className="w-full h-auto max-h-[340px] object-contain bg-black cursor-pointer"
-            />
-          ) : (
-            <img
-              src={ad.mediaUrl} alt={ad.title || 'Quảng cáo'}
-              className="w-full h-auto max-h-[340px] object-contain bg-black cursor-pointer"
-              onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-            />
-          )}
-        </a>
-        <div className="bg-slate-900 px-4 py-3 flex items-center justify-between gap-3">
-          <span />
-          {countdown > 0 ? (
-            <span className="shrink-0 text-xs text-slate-500 font-bold bg-slate-800 px-3 py-1.5 rounded-lg">
-              Đóng sau {countdown}s
-            </span>
-          ) : (
-            <button
-              onClick={close}
-              className="shrink-0 flex items-center gap-1.5 text-xs text-white font-bold bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition-colors"
-            >
-              <X size={13} /> Đóng
-            </button>
-          )}
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" onClick={close} />
+      <div className="relative w-full max-w-[460px] rounded-3xl bg-[#1c1f2b] border border-white/10 shadow-2xl shadow-black/70 overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+          <h3 className="text-white text-lg font-bold">Đối tác tài trợ</h3>
+          <button
+            onClick={close}
+            title="Đóng"
+            className="w-10 h-10 shrink-0 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors"
+          >
+            <X size={20} className="text-white" />
+          </button>
         </div>
-        <span className="absolute top-2 left-2 text-[9px] font-black bg-black/60 text-slate-400 px-1.5 py-0.5 rounded pointer-events-none">
-          QC
-        </span>
+        <div className={`grid gap-3 px-5 pb-5 ${items.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {items.map(ad => (
+            <a
+              key={ad.id}
+              href={ad.linkUrl}
+              target="_blank"
+              rel="noopener"
+              title={ad.title}
+              onClick={close}
+              className="block overflow-hidden rounded-2xl bg-black/30 active:scale-[0.98] transition-transform"
+            >
+              {ad.mediaType === 'mp4' ? (
+                <video src={ad.mediaUrl} autoPlay loop muted playsInline className="w-full aspect-square object-cover" />
+              ) : (
+                <img
+                  src={ad.mediaUrl}
+                  alt={ad.title || 'Quảng cáo'}
+                  className="w-full aspect-square object-cover"
+                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                />
+              )}
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   );

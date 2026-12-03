@@ -21,7 +21,6 @@ export interface AdBannerData {
 }
 
 const COL = 'ad_banners';
-const POPUP_SEEN_KEY = 'dp_sponsor_popup_seen';
 
 // ── Firestore CRUD ────────────────────────────────────────────────────────────
 export async function getAdBanners(): Promise<AdBannerData[]> {
@@ -62,11 +61,7 @@ export default function AdBanner({ position, className = '' }: AdBannerProps) {
   const [banners, setBanners] = useState<AdBannerData[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [error, setError] = useState(false);
-  // position="sticky" giờ là popup "Đối tác tài trợ": đã đóng trong phiên này thì không hiện lại
-  const [allClosed, setAllClosed] = useState(() => {
-    if (position !== 'sticky') return false;
-    try { return sessionStorage.getItem(POPUP_SEEN_KEY) === '1'; } catch { return false; }
-  });
+
 
   useEffect(() => {
     let cancelled = false;
@@ -160,96 +155,51 @@ export default function AdBanner({ position, className = '' }: AdBannerProps) {
     );
   }
 
-  if (position === 'sticky') {
-    if (allClosed) return null;
-    const closeAll = () => {
-      setAllClosed(true);
-      try { sessionStorage.setItem(POPUP_SEEN_KEY, '1'); } catch {}
-    };
-    return (
-      <div className={`fixed inset-0 z-[9998] flex items-center justify-center p-4 ${className}`}>
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" onClick={closeAll} />
-        <div className="relative w-full max-w-[460px] max-h-[86vh] flex flex-col rounded-3xl bg-[#1c1f2b] border border-white/10 shadow-2xl shadow-black/70 overflow-hidden">
-          <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
-            <h3 className="text-white text-lg font-bold">Đối tác tài trợ</h3>
-            <button
-              onClick={closeAll}
-              title="Đóng"
-              className="w-10 h-10 shrink-0 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors"
-            >
-              <X size={20} className="text-white" />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-3 px-5 pb-5 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
-            {visible.map(banner => (
-              <a
-                key={banner.id}
-                href={banner.linkUrl}
-                target="_blank"
-                rel="noopener"
-                title={banner.title}
-                onClick={closeAll}
-                className={`block overflow-hidden rounded-2xl bg-black/30 active:scale-[0.98] transition-transform ${visible.length === 1 ? 'col-span-2' : ''}`}
-              >
-                {banner.mediaType === 'mp4' ? (
-                  <video src={banner.mediaUrl} autoPlay loop muted playsInline className="w-full h-full aspect-square object-cover" />
-                ) : (
-                  <img
-                    src={banner.mediaUrl}
-                    alt={banner.title || 'Quảng cáo'}
-                    className="w-full h-full aspect-square object-cover"
-                    onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                  />
-                )}
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // 'sticky' không còn hiện thanh dính cuối màn hình: các banner này được hiện
+  // trong popup "Đối tác tài trợ" khi mở web (xem PopupAd.tsx).
+  if (position === 'sticky') return null;
 
-  // ── Banner trong trang (top/middle/bottom): xếp HÀNG NGANG.
-  // PC: chia đều các cột cạnh nhau. Mobile: một hàng vuốt ngang, mỗi banner ~88% màn hình.
-  const cols = Math.min(visible.length, 3);
+  // ── Banner trong trang (top/middle/bottom).
+  // Điện thoại: xếp dọc như cũ. PC (≥768px): 2 banner nằm ngang cạnh nhau trên 1 hàng.
   return (
-    <div className={`w-full md:max-w-[1400px] md:mx-auto ${className}`}>
-      <div
-        className={`flex md:grid gap-2 md:gap-3 overflow-x-auto md:overflow-visible snap-x snap-mandatory ${cols === 1 ? 'md:grid-cols-1 md:max-w-[760px] md:mx-auto' : cols === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}
-        style={{ scrollbarWidth: 'none' }}
-      >
-        {visible.map(banner => (
-          <div
-            key={banner.id}
-            className={`relative group shrink-0 snap-start overflow-hidden rounded-xl border border-slate-700/50 bg-black/20 ${visible.length > 1 ? 'w-[88%] md:w-auto' : 'w-full'}`}
+    <div className={`grid grid-cols-1 gap-2 w-full ${visible.length > 1 ? 'md:grid-cols-2 md:gap-3 md:max-w-[1400px]' : 'md:max-w-[760px]'} md:mx-auto ${className}`}>
+      {visible.map(banner => (
+        <div key={banner.id} className="relative w-full group overflow-hidden rounded-xl md:border md:border-slate-700/60">
+          <a
+            href={banner.linkUrl}
+            target="_blank"
+            rel="noopener"
+            className="block w-full"
+            title={banner.title}
           >
-            <a href={banner.linkUrl} target="_blank" rel="noopener" className="block w-full" title={banner.title}>
-              {banner.mediaType === 'mp4' ? (
-                <video src={banner.mediaUrl} autoPlay loop muted playsInline className="w-full h-auto object-contain block cursor-pointer" />
-              ) : (
-                <img
-                  src={banner.mediaUrl}
-                  alt={banner.title || 'Quảng cáo'}
-                  loading="lazy"
-                  className="w-full h-auto object-contain block cursor-pointer"
-                  onError={e => {
-                    const t = e.target as HTMLImageElement;
-                    t.style.display = 'none';
-                    console.error('[AdBanner] Image failed to load:', banner.mediaUrl);
-                  }}
-                />
-              )}
-            </a>
-            <button
-              onClick={() => dismiss(banner.id)}
-              className="absolute top-1.5 right-1.5 w-6 h-6 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 transition-opacity"
-              title="Đóng quảng cáo"
-            >
-              <X size={12} className="text-white" />
-            </button>
-          </div>
-        ))}
-      </div>
+            {banner.mediaType === 'mp4' ? (
+              <video
+                src={banner.mediaUrl}
+                autoPlay loop muted playsInline
+                className="w-full h-auto max-h-20 sm:max-h-24 md:max-h-none object-contain rounded-xl md:rounded-none cursor-pointer bg-black/20"
+              />
+            ) : (
+              <img
+                src={banner.mediaUrl}
+                alt={banner.title || 'Quảng cáo'}
+                className="w-full h-auto max-h-20 sm:max-h-24 md:max-h-none object-contain rounded-xl md:rounded-none cursor-pointer bg-black/20"
+                onError={e => {
+                  const t = e.target as HTMLImageElement;
+                  t.style.display = 'none';
+                  console.error('[AdBanner] Image failed to load:', banner.mediaUrl);
+                }}
+              />
+            )}
+          </a>
+          <button
+            onClick={() => dismiss(banner.id)}
+            className="absolute top-1.5 right-1.5 w-6 h-6 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+            title="Đóng quảng cáo"
+          >
+            <X size={12} className="text-white" />
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
