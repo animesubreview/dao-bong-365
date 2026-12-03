@@ -1,7 +1,7 @@
 import { useSEO } from '../hooks/useSEO';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Play, ChevronRight, ChevronLeft, Heart, SkipForward, List, Server, Mic, BookmarkPlus, Image as ImageIcon, Users, Copy, Check, X, Loader2, ArrowRightCircle } from 'lucide-react';
+import { Play, ChevronRight, ChevronLeft, Heart, SkipForward, List, Server, BookmarkPlus, Image as ImageIcon, Users, Copy, Check, X, Loader2, ArrowRightCircle } from 'lucide-react';
 import { movieApi, getNguonCDetail, mergeNguonCEpisodes, nguonCToMovie, getOPhimDetail, mergeOPhimEpisodes, getXinkDetail, mergeXinkEpisodes, getExtraServers, mergeExtraEpisodes, dedupeEpisodes } from '../services/api';
 import { Movie, Episode } from '../types';
 import { cn, usePageTitle, withTimeout } from '../lib/utils';
@@ -353,12 +353,12 @@ export default function Watch() {
 
         {/* ── Movie info card (KhoiPhim style) ── */}
         <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-          className="dp-glass rounded-3xl p-4">
+          className="bg-[#181818] rounded-xl p-4 xl:rounded-2xl xl:bg-white/[0.05] xl:backdrop-blur-xl xl:border xl:border-white/10 xl:shadow-xl xl:shadow-black/30">
 
           {/* Title + nav arrows */}
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="flex-1 min-w-0">
-              <h1 className="text-white font-black text-lg md:text-xl leading-snug line-clamp-2">
+              <h1 className="text-white font-bold text-base leading-snug line-clamp-2">
                 {movie.name}
               </h1>
               <p className="text-green-400 text-sm font-medium mt-0.5">
@@ -369,14 +369,14 @@ export default function Watch() {
               <button
                 onClick={() => prevEpisode && navigate(`/watch/${movie.slug}/${prevEpisode.slug}?server=${encodeURIComponent(prevEpisode.server_name)}`)}
                 disabled={!prevEpisode}
-                className="w-10 h-10 rounded-full dp-tile flex items-center justify-center text-slate-200 disabled:opacity-30 transition-colors"
+                className="w-9 h-9 rounded-lg bg-[#2a2a2a] flex items-center justify-center text-slate-300 disabled:opacity-30 hover:bg-[#333] transition-colors"
               >
                 <ChevronLeft size={18} />
               </button>
               <button
                 onClick={() => nextEpisode && navigate(`/watch/${movie.slug}/${nextEpisode.slug}?server=${encodeURIComponent(nextEpisode.server_name)}`)}
                 disabled={!nextEpisode}
-                className="w-10 h-10 rounded-full dp-tile flex items-center justify-center text-slate-200 disabled:opacity-30 transition-colors"
+                className="w-9 h-9 rounded-lg bg-[#2a2a2a] flex items-center justify-center text-slate-300 disabled:opacity-30 hover:bg-[#333] transition-colors"
               >
                 <ChevronRight size={18} />
               </button>
@@ -422,14 +422,14 @@ export default function Watch() {
         {/* ── Nhắc đăng nhập để lưu lịch sử/tiến độ xem (chỉ hiện khi chưa đăng nhập) ── */}
         {!currentUser && (
           <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.06 }}
-            className="flex items-center gap-3 dp-glass rounded-2xl px-4 py-3">
+            className="flex items-center gap-3 bg-green-500/10 border border-green-500/30 rounded-xl px-4 py-3">
             <BookmarkPlus size={20} className="text-green-400 shrink-0" />
             <p className="text-xs sm:text-sm text-slate-200 flex-1">
               Đăng nhập để lưu <b className="text-white">lịch sử xem</b> và tự động nhớ tập bạn đang xem dở.
             </p>
             <Link
               to="/auth"
-              className="shrink-0 dp-btn-shine text-xs font-black px-4 py-2 rounded-full"
+              className="shrink-0 bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
             >
               Đăng nhập
             </Link>
@@ -462,7 +462,7 @@ export default function Watch() {
 
         {/* ── Movie detail mini card ── */}
         <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.05 }}
-          className="dp-glass rounded-3xl p-4 flex gap-3">
+          className="bg-[#181818] rounded-xl p-4 flex gap-3 xl:rounded-2xl xl:bg-white/[0.05] xl:backdrop-blur-xl xl:border xl:border-white/10 xl:shadow-xl xl:shadow-black/30">
           {movie.thumb_url && (
             <img
               src={movieApi.getImageUrl(movie.thumb_url)}
@@ -496,7 +496,7 @@ export default function Watch() {
 
         {movie.content && (
           <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.06 }}
-            className="dp-glass rounded-3xl p-4">
+            className="bg-[#181818] rounded-xl p-4">
             <p className="text-slate-400 text-xs leading-relaxed line-clamp-4">{movie.content}</p>
             <Link to={`/phim/${movie.slug}`} className="text-green-400 hover:text-green-300 text-xs font-semibold mt-2 inline-block">
               Thông tin phim ›
@@ -508,31 +508,28 @@ export default function Watch() {
         {/* ── Danh sách tập ── */}
         {currentServer && (
           <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.08 }}
-            className="dp-glass rounded-3xl overflow-hidden xl:flex xl:flex-col xl:min-h-0">
+            className="bg-[#181818] rounded-xl overflow-hidden xl:flex xl:flex-col xl:min-h-0 xl:rounded-2xl xl:bg-white/[0.05] xl:backdrop-blur-xl xl:border xl:border-white/10 xl:shadow-xl xl:shadow-black/30">
 
             {/* Section header */}
-            <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-              <List size={18} className="text-green-400" />
-              <span className="text-white font-black text-[15px] uppercase tracking-wide">Danh sách tập</span>
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-white/5">
+              <List size={15} className="text-slate-400" />
+              <span className="text-white font-bold text-sm uppercase tracking-wide">Danh sách tập</span>
             </div>
 
             {/* Movie name row with back btn */}
-            <div className="flex items-center gap-3 px-4 py-2.5">
-              <Link to={`/phim/${movie.slug}`} className="w-10 h-10 shrink-0 rounded-full border border-white/20 bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
-                <ChevronLeft size={18} className="text-white" />
+            <div className="flex items-center gap-2 px-4 py-2.5 bg-[#1e1e1e]">
+              <Link to={`/phim/${movie.slug}`} className="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center hover:bg-slate-600 transition-colors">
+                <ChevronLeft size={14} className="text-white" />
               </Link>
-              <div className="min-w-0">
-                <p className="text-white text-[17px] font-black leading-tight line-clamp-1">{movie.name}</p>
-                {movie.origin_name && <p className="text-slate-400 text-[13px] line-clamp-1">{movie.origin_name}</p>}
-              </div>
+              <span className="text-slate-300 text-sm font-semibold line-clamp-1">{movie.name}</span>
             </div>
 
             {/* Server tabs */}
             {episodes.length > 1 && (
-              <div className="px-4 py-3 border-b border-white/10">
-                <div className="flex items-center gap-2 mb-3">
-                  <Server size={18} className="text-green-400" />
-                  <span className="text-white text-[14px] font-black uppercase tracking-wide">Máy chủ :</span>
+              <div className="px-4 py-3 border-b border-white/5">
+                <div className="flex items-center gap-2 mb-2">
+                  <Server size={12} className="text-slate-500" />
+                  <span className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Máy chủ:</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   {episodes.map((server, idx) => (
@@ -540,15 +537,13 @@ export default function Watch() {
                       key={idx}
                       onClick={() => handleServerChange(idx)}
                       className={cn(
-                        'flex items-center gap-2 px-3 py-3 rounded-2xl text-[13px] font-bold transition-all text-left',
-                        activeServerIdx === idx ? 'dp-tile-on' : 'dp-tile text-slate-300 hover:text-white'
+                        'px-3 py-3 rounded-xl text-[12.5px] font-bold transition-all border text-center',
+                        activeServerIdx === idx
+                          ? 'bg-green-500/15 border-green-500/60 text-green-400'
+                          : 'bg-[#2a2a2a] border-slate-700/70 text-slate-300 hover:border-slate-500 hover:text-white'
                       )}
                     >
-                      <Mic size={16} className={activeServerIdx === idx ? 'text-green-300 shrink-0' : 'text-slate-500 shrink-0'} />
-                      <span className="flex-1 min-w-0 truncate">{movieApi.cleanServerName(server.server_name)}</span>
-                      <span className={cn('shrink-0 text-[12px] font-black px-2 py-0.5 rounded-lg', activeServerIdx === idx ? 'bg-white text-slate-900' : 'bg-white/10 text-slate-300')}>
-                        {server.server_data.length}
-                      </span>
+                      #{movieApi.cleanServerName(server.server_name)} <span className="opacity-70">| {server.server_data.length} tập</span>
                     </button>
                   ))}
                 </div>
@@ -562,9 +557,8 @@ export default function Watch() {
                   Phụ đề
                 </button>
               </div>
-              <span className="text-slate-300 text-sm font-bold">
-                Danh sách tập <span className="text-slate-500">(</span> {currentServer.server_data.length} <span className="text-slate-500">/</span>{' '}
-                <span className="text-green-400">{Math.max(...episodes.map(e => e.server_data.length))}</span> <span className="text-slate-500">)</span>
+              <span className="text-slate-500 text-xs">
+                Danh sách tập ({currentServer.server_data.length} / {currentServer.server_data.length})
               </span>
             </div>
 
@@ -574,7 +568,7 @@ export default function Watch() {
                 onClick={() => setShowThumbs(v => !v)}
                 className={cn(
                   'w-9 h-5 rounded-full transition-colors relative',
-                  showThumbs ? 'bg-green-500' : 'bg-white/15'
+                  showThumbs ? 'bg-green-500' : 'bg-slate-700'
                 )}
               >
                 <span className={cn(
@@ -590,7 +584,7 @@ export default function Watch() {
             <div className="px-4 pb-4">
               <div className={cn(
                 'gap-2.5 max-h-[420px] xl:max-h-none xl:flex-1 overflow-y-auto pr-1',
-                showThumbs ? 'grid grid-cols-2' : 'grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-3'
+                showThumbs ? 'grid grid-cols-2' : 'grid grid-cols-4 sm:grid-cols-6'
               )}>
                 {currentServer.server_data.map((ep, idx) => {
                   const label = /^tập\s/i.test(ep.name) ? ep.name : `Tập ${ep.name}`;
@@ -633,12 +627,13 @@ export default function Watch() {
                       key={idx}
                       to={`/watch/${movie.slug}/${ep.slug}?server=${encodeURIComponent(currentServer.server_name)}`}
                       className={cn(
-                        'transition-all rounded-2xl text-center text-[13px] font-semibold py-3 flex items-center justify-center gap-1.5',
-                        active ? 'dp-tile-on' : 'dp-tile text-slate-200 hover:text-green-300'
+                        'transition-all rounded-lg border text-center text-xs font-bold py-2.5',
+                        active
+                          ? 'bg-green-500/20 border-green-500/60 text-green-400'
+                          : 'bg-[#2a2a2a] border-slate-700/50 text-slate-400 hover:border-green-500/40 hover:text-green-300'
                       )}
                     >
-                      <Play size={12} className="fill-current shrink-0" />
-                      <span className="truncate">{label}</span>
+                      <span>{label}</span>
                     </Link>
                   );
                 })}

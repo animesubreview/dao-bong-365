@@ -16,7 +16,6 @@ import { onAuthChange } from '../lib/auth';
 import Banner from '../components/Banner';
 import CommunityPopup from '../components/CommunityPopup';
 import AdBanner from '../components/AdBanner';
-import HomeSectionsV2, { SectionV2, SectionHeaderV2 } from '../components/HomeSectionsV2';
 import { AppDownloadBanner } from '../components/AppDownloadButton';
 import LiveBanner from '../components/LiveBanner';
 import PosterImg from '../components/PosterImg';
@@ -1076,20 +1075,15 @@ export default function Home() {
 
         {/* Phim Hot Hôm Nay — phim mới cập nhật gần nhất, đua song song phimapi.com + vsmov.com/api
             (NguonC không có endpoint danh sách nên không tham gia được, xem ghi chú ở apiFetch). */}
-        <SectionV2 def={{
-          title: 'Phim Hot', accent: 'Hôm Nay', color: '#fca5a5', sub: 'Mới cập nhật · Xem nhiều nhất hôm nay',
-          to: '/lich-chieu', variant: 'poster', fetch: () => movieApi.getNewUpdates(1).then(r => r.items),
-        }} />
+        <SectionDivider />
+        <LazySection title="🔥 Phim Hot Hôm Nay" to="/lich-chieu" label="Xem thêm" color="text-red-400"
+          fetch={() => movieApi.getNewUpdates(1).then(r => r.items)} />
 
         {/* Phim Độc Quyền Đảo Phim — CHỈ hiện phim thêm thủ công (admin tự up), không lấy phim từ API.
             Ẩn hẳn mục này nếu chưa có phim thủ công nào. */}
         {manualMovies.length > 0 && (
           <section>
-            <div className="h-px mb-5 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-            <SectionHeaderV2 def={{
-              title: 'Độc', accent: 'Quyền Đảo Phim', color: '#fde68a', sub: 'Đảo Phim Originals · Độc quyền',
-              to: '/type/phim-le', variant: 'poster', fetch: async () => [],
-            }} />
+            <SecHeader title="Phim Độc Quyền Đảo Phim" to="/type/phim-le" label="Xem thêm" color="text-yellow-400" />
             <div className="flex gap-3 overflow-x-auto -mx-4 md:-mx-0 px-4 md:px-0 pb-1 snap-x snap-mandatory"
               style={{ scrollbarWidth:'none', msOverflowStyle:'none' }}>
               {manualMovies.slice(0, 8).map((m: ManualMovie) => (
@@ -1114,8 +1108,13 @@ export default function Home() {
           </section>
         )}
 
-        {/* Các mục phim kiểu mới: tiêu đề 2 màu, nhiều kiểu thẻ (dọc, ngang, nổi bật, chiếu rạp, xếp hạng, series) */}
-        <HomeSectionsV2 />
+        {/* Các mục phim theo series nổi tiếng & quốc gia — tự tải khi cuộn tới, có dải phân cách giữa các mục */}
+        {HOME_SECTIONS.map((s, i) => (
+          <React.Fragment key={s.title}>
+            {i > 0 && <SectionDivider />}
+            <LazySection title={s.title} to={s.to} fetch={s.fetch} label="Xem thêm" variant={s.variant} color={s.color} />
+          </React.Fragment>
+        ))}
 
       </main>
       <AdBanner position="bottom" className="max-w-2xl md:max-w-5xl lg:max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 mt-4" />
