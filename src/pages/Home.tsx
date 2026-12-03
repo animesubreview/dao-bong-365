@@ -16,6 +16,7 @@ import { onAuthChange } from '../lib/auth';
 import Banner from '../components/Banner';
 import CommunityPopup from '../components/CommunityPopup';
 import AdBanner from '../components/AdBanner';
+import HomeSectionsV2 from '../components/HomeSectionsV2';
 import { AppDownloadBanner } from '../components/AppDownloadButton';
 import LiveBanner from '../components/LiveBanner';
 import PosterImg from '../components/PosterImg';
@@ -1108,13 +1109,8 @@ export default function Home() {
           </section>
         )}
 
-        {/* Các mục phim theo series nổi tiếng & quốc gia — tự tải khi cuộn tới, có dải phân cách giữa các mục */}
-        {HOME_SECTIONS.map((s, i) => (
-          <React.Fragment key={s.title}>
-            {i > 0 && <SectionDivider />}
-            <LazySection title={s.title} to={s.to} fetch={s.fetch} label="Xem thêm" variant={s.variant} color={s.color} />
-          </React.Fragment>
-        ))}
+        {/* Các mục phim kiểu mới: tiêu đề 2 màu, nhiều kiểu thẻ (dọc, ngang, nổi bật, chiếu rạp, xếp hạng, series) */}
+        <HomeSectionsV2 />
 
       </main>
       <AdBanner position="bottom" className="max-w-2xl md:max-w-5xl lg:max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 mt-4" />
