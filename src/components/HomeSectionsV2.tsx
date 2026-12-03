@@ -74,7 +74,7 @@ function LangTags({ m, className = 'absolute bottom-2 left-2' }: { m: Movie; cla
 }
 
 /* ─── Tiêu đề mục ─── */
-function Header({ def, extra }: { def: SectionDef; extra?: React.ReactNode }) {
+export function SectionHeaderV2({ def, extra }: { def: SectionDef; extra?: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3 mb-3">
       <div className="min-w-0">
@@ -265,7 +265,7 @@ function Franchise({ def, movies }: { def: SectionDef; movies: Movie[] }) {
 }
 
 /* ─── Một mục: tự tải khi cuộn tới ─── */
-function Section({ def }: { def: SectionDef }) {
+export function SectionV2({ def }: { def: SectionDef }) {
   const [movies, setMovies] = useState<Movie[] | null>(null);
   const ref = useRef<HTMLElement>(null);
   const started = useRef(false);
@@ -307,10 +307,10 @@ function Section({ def }: { def: SectionDef }) {
     <section ref={ref} className="pt-2" style={{ minHeight: 260 }}>
       <div className="h-px mb-5 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       {def.variant === 'franchise' ? (
-        movies ? <Franchise def={def} movies={movies} /> : <><Header def={def} />{skeleton}</>
+        movies ? <Franchise def={def} movies={movies} /> : <><SectionHeaderV2 def={def} />{skeleton}</>
       ) : (
         <>
-          <Header def={def} />
+          <SectionHeaderV2 def={def} />
           {!movies ? skeleton : (
             <Row>
               {def.variant === 'poster' && movies.slice(0, 18).map(m => <PosterCard key={m.slug} m={m} color={def.color} />)}
@@ -365,7 +365,7 @@ export const HOME_SECTIONS_V2: SectionDef[] = [
 export default function HomeSectionsV2() {
   return (
     <>
-      {HOME_SECTIONS_V2.map(def => <Section key={def.title + (def.accent || '')} def={def} />)}
+      {HOME_SECTIONS_V2.map(def => <SectionV2 key={def.title + (def.accent || '')} def={def} />)}
     </>
   );
 }
