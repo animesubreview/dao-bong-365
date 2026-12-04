@@ -1207,7 +1207,7 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
     top: '⬆️ Trên trang',
     bottom: '⬇️ Dưới trang',
     middle: '↕️ Giữa trang',
-    sticky: '🪟 Popup "Đối tác tài trợ" khi vào web',
+    sticky: '📌 Catfish cố định cuối màn hình (PC & Mobile)',
     header: '🔝 Trên cùng (dính Header)',
     left: '◀️ Sidebar trái',
     right: '▶️ Sidebar phải',
@@ -1367,7 +1367,7 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
           </div>
 
           <div className="bg-orange-600/5 border border-orange-600/20 rounded-xl px-4 py-3 text-[12px] text-orange-300/80">
-            🪟 Chọn vị trí <strong>"Popup Đối tác tài trợ"</strong>: khi vào web sẽ hiện 1 khung giữa màn hình, các banner xếp lưới 2 cột. Nên dùng <strong>ảnh vuông 1:1</strong> (VD 600×600). Mỗi người chỉ thấy 1 lần/phiên, bấm X hoặc ra ngoài để đóng.
+            🪟 Popup <strong>"Đối tác tài trợ"</strong> hiện khi mở web (1 lần/phiên), lấy <strong>2 banner</strong> trong mục <strong>Popup quảng cáo</strong> bên dưới, hiện cùng lúc cạnh nhau. Nên dùng <strong>ảnh vuông 1:1</strong> (VD 600×600). Banner ở vị trí <strong>Catfish</strong> vẫn dính cuối màn hình như cũ.
           </div>
           <div className="bg-orange-600/5 border border-orange-600/20 rounded-xl px-4 py-3 text-[12px] text-orange-300/80">
             🔝 Vị trí <strong>"Trên cùng, dính phía trên Header"</strong> là 1 thanh mỏng (~36–44px) nằm ngay phía trên logo/menu, hiện trên <strong>mọi trang</strong>. Chỉ hiện <strong>1 banner</strong> ở vị trí này (nếu bật nhiều cái cùng lúc, cái mới nhất được ưu tiên). Nên dùng ảnh dạng thanh ngang dài, chữ to rõ vì chiều cao rất mỏng.
@@ -1401,7 +1401,7 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
                     <option value="top">⬆️ Trên trang (mọi trang: ngay dưới logo/header, trước cả nội dung phim)</option>
                     <option value="middle">↕️ Giữa trang (giữa các section)</option>
                     <option value="bottom">⬇️ Dưới trang (Trang chủ: sau danh sách phim · Chi tiết phim & Xem phim: cuối trang)</option>
-                    <option value="sticky">🪟 Popup &quot;Đối tác tài trợ&quot; khi vào web (ảnh vuông 1:1)</option>
+                    <option value="sticky">📌 Catfish cố định cuối màn hình (PC &amp; Mobile)</option>
                     <option value="left">◀️ Sidebar TRÁI (cố định hai bên màn hình, cả Mobile & PC)</option>
                     <option value="right">▶️ Sidebar PHẢI (cố định hai bên màn hình, cả Mobile & PC)</option>
                   </select>

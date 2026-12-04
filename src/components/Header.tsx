@@ -19,6 +19,7 @@ import { useCommunityConfig } from '../lib/communityRoom';
 import { subscribeNotifications, countUnread, SiteNotification } from '../lib/notifications';
 import { subscribeSiteSettings } from '../lib/siteSettings';
 import AdBanner from './AdBanner';
+import PopupAd from './PopupAd';
 import { AppDownloadHeaderButton } from './AppDownloadButton';
 
 function useSiteSettings() {
@@ -279,6 +280,8 @@ export default function Header() {
       {/* ── Wrapper fixed chung: banner QC trên cùng (nếu có) + thanh header ── */}
       <div ref={headerWrapRef} className="fixed top-0 left-0 right-0 z-50">
         <AdBanner position="header" />
+        <AdBanner position="top" inHeader className="bg-[#0b0d12]/85 backdrop-blur-md" />
+        <PopupAd />
         {/* ── HEADER BAR ── */}
         <header className="relative bg-transparent backdrop-blur-0 border-b border-transparent transition-all duration-300" id="main-header" style={{ background: 'transparent', backdropFilter: 'none' }}>
         <div className="w-full px-3 md:px-[4.5%] h-[72px] flex items-center gap-2 md:gap-3">
