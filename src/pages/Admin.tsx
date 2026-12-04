@@ -1208,6 +1208,7 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
     bottom: '⬇️ Dưới trang',
     middle: '↕️ Giữa trang',
     sticky: '📌 Catfish cố định cuối màn hình (PC & Mobile)',
+    under_video: '🎬 Dưới video (trang xem phim)',
     header: '🔝 Trên cùng (dính Header)',
     left: '◀️ Sidebar trái',
     right: '▶️ Sidebar phải',
@@ -1401,6 +1402,7 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
                     <option value="top">⬆️ Trên trang (mọi trang: ngay dưới logo/header, trước cả nội dung phim)</option>
                     <option value="middle">↕️ Giữa trang (giữa các section)</option>
                     <option value="bottom">⬇️ Dưới trang (Trang chủ: sau danh sách phim · Chi tiết phim & Xem phim: cuối trang)</option>
+                    <option value="under_video">🎬 Dưới video (trang xem phim, ngay dưới khung phát)</option>
                     <option value="sticky">📌 Catfish cố định cuối màn hình (PC &amp; Mobile)</option>
                     <option value="left">◀️ Sidebar TRÁI (cố định hai bên màn hình, cả Mobile & PC)</option>
                     <option value="right">▶️ Sidebar PHẢI (cố định hai bên màn hình, cả Mobile & PC)</option>

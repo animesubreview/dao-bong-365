@@ -348,6 +348,11 @@ export default function Watch() {
       />
       </div>
 
+      {/* ── Banner dưới video (admin: vị trí "Dưới video") ── */}
+      <div className="xl:col-start-1 px-3 xl:px-0 pt-3">
+        <AdBanner position="under_video" />
+      </div>
+
       {/* ── Content area ── */}
       <div className="max-w-2xl xl:max-w-none mx-auto xl:mx-0 px-3 xl:px-0 pt-3 xl:pt-0 flex flex-col gap-3 xl:col-start-1">
 

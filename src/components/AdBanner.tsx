@@ -15,7 +15,7 @@ export interface AdBannerData {
   // 'sticky' = banner cố định (fixed) ở cuối màn hình, hiển thị trên mọi trang, cả PC lẫn Mobile
   // 'left' / 'right' = banner dọc cố định ở 2 bên sidebar trái/phải, hiện cả mobile (thanh hẹp) lẫn PC (rộng ≥1660px)
   // 'header' = banner mỏng dính ngay trên cùng, phía trên thanh header, hiển thị trên MỌI trang
-  position: 'top' | 'bottom' | 'middle' | 'sticky' | 'header' | 'left' | 'right';
+  position: 'top' | 'bottom' | 'middle' | 'sticky' | 'header' | 'left' | 'right' | 'under_video';
   active: boolean;
   createdAt: number;
 }
@@ -52,7 +52,7 @@ export async function deleteAdBanner(id: string) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 interface AdBannerProps {
-  position: 'top' | 'bottom' | 'middle' | 'sticky' | 'header' | 'left' | 'right';
+  position: 'top' | 'bottom' | 'middle' | 'sticky' | 'header' | 'left' | 'right' | 'under_video';
   className?: string;
   /** Dùng trong thanh header cố định (PC): banner vị trí "top" dính trên cùng khi cuộn */
   inHeader?: boolean;
@@ -238,7 +238,7 @@ export default function AdBanner({ position, className = '', inHeader = false }:
     );
   }
 
-  // ── Banner trong trang (top/middle/bottom).
+  // ── Banner trong trang (top/middle/bottom/under_video).
   // Điện thoại: xếp dọc như cũ. PC (≥768px): banner "top" đã chuyển lên header nên ẩn ở đây,
   // các vị trí khác: 2 banner nằm ngang cạnh nhau trên 1 hàng.
   const hideOnPc = position === 'top' ? 'md:hidden' : '';
