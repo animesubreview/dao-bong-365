@@ -218,26 +218,21 @@ export default function AdBanner({ position, className = '', inHeader = false }:
   // ── Banner "top" trên PC: nằm trong thanh header cố định → luôn ở trên cùng web, cuộn vẫn đi theo.
   if (position === 'top' && inHeader) {
     const cols = Math.min(visible.length, 4);
+    // Hàng banner trong suốt: không nền đen, không viền, không nút X — ảnh lấp kín ô
     return (
-      <div className={`hidden md:grid gap-2 px-3 py-1.5 max-w-[1400px] mx-auto ${className}`}
+      <div className={`hidden md:grid gap-3 px-3 pt-2 max-w-[1400px] mx-auto ${className}`}
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {visible.slice(0, 4).map(banner => (
-          <div key={banner.id} className="relative group overflow-hidden rounded-lg border border-slate-700/60 bg-black/40">
-            <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="block w-full">
-              {banner.mediaType === 'mp4' ? (
-                <video src={banner.mediaUrl} autoPlay loop muted playsInline className="w-full h-auto max-h-[70px] object-contain mx-auto cursor-pointer" />
-              ) : (
-                <img src={banner.mediaUrl} alt={banner.title || 'Quảng cáo'}
-                  className="w-full h-auto max-h-[70px] object-contain mx-auto cursor-pointer"
-                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-              )}
-            </a>
-            <button onClick={() => dismiss(banner.id)}
-              className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-black rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-              title="Đóng quảng cáo">
-              <X size={11} className="text-white" />
-            </button>
-          </div>
+          <a key={banner.id} href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title}
+            className="block w-full overflow-hidden rounded-lg">
+            {banner.mediaType === 'mp4' ? (
+              <video src={banner.mediaUrl} autoPlay loop muted playsInline className="block w-full h-auto cursor-pointer" />
+            ) : (
+              <img src={banner.mediaUrl} alt={banner.title || 'Quảng cáo'}
+                className="block w-full h-auto cursor-pointer"
+                onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+            )}
+          </a>
         ))}
       </div>
     );
