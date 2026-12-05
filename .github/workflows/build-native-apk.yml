@@ -44,11 +44,15 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Build APK bản phát hành (đã tối ưu)
+      - name: Build APK điện thoại + APK TV
         working-directory: native
         run: |
           set -o pipefail
-          gradle assembleRelease -PappVersion=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee ../build.log
+          gradle assemblePhoneRelease assembleTvRelease -PappVersion=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee ../build.log
+          mkdir -p ../dist
+          cp app/build/outputs/apk/phone/release/app-phone-release.apk ../dist/DaoPhim.apk
+          cp app/build/outputs/apk/tv/release/app-tv-release.apk ../dist/DaoPhim-TV.apk
+          ls -la ../dist
 
       # Khi lỗi: gom các dòng lỗi quan trọng vào trang "Tóm tắt" để đọc ngay trên điện thoại
       - name: Tóm tắt lỗi
@@ -76,16 +80,26 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DaoPhim-App-APK
-          path: native/app/build/outputs/apk/release/app-release.apk
+          name: DaoPhim-APK-dien-thoai-va-TV
+          path: dist/*.apk
           if-no-files-found: error
 
-      # Đăng APK lên mục Releases: app cũ thấy bản mới sẽ tự hiện hộp thoại "Tải bản mới"
-      - name: Đăng bản phát hành
+      # App TV: bản phát hành riêng (tag tv-v…), app TV tự kiểm tra bản mới ở đây
+      - name: Đăng bản TV
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tv-v${{ github.run_number }}
+          name: Đảo Phim TV v1.0.${{ github.run_number }}
+          body: Bản cập nhật Đảo Phim TV (Android TV / TV box). Tải về và cài đè lên bản cũ.
+          files: dist/DaoPhim-TV.apk
+          make_latest: false
+
+      # App điện thoại: bản "latest" như trước, app cũ thấy bản mới sẽ tự hiện hộp thoại "Tải bản mới"
+      - name: Đăng bản điện thoại
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-v${{ github.run_number }}
           name: Đảo Phim v1.0.${{ github.run_number }}
           body: Bản cập nhật Đảo Phim. Tải về và cài đè lên bản cũ.
-          files: native/app/build/outputs/apk/release/app-release.apk
+          files: dist/DaoPhim.apk
           make_latest: true
