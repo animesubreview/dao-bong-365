@@ -292,34 +292,27 @@ export default function ChatTong() {
       {/* Thanh "đang hoạt động": chấm xanh + quả cầu nguyên tử + số người online.
           Bấm để mở Chat Tổng · Giữ và kéo để di chuyển, thả ra sẽ tự bám vào mép trái/phải gần nhất (nhớ vị trí). */}
       {!open && !hidden && (() => {
-        const H = 54;
+        const H = 84; // kích thước quả cầu
         const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-        const placed = drag || pillPos;
-        const side = drag ? null : pillPos?.side ?? 'right';
         const style: React.CSSProperties = {
-          background: 'linear-gradient(135deg, rgba(30,41,59,.92), rgba(15,23,42,.94))',
-          border: '1px solid rgba(148,163,184,.28)',
-          boxShadow: '0 10px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08)',
-          backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+          width: H, height: H,
           touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', cursor: drag ? 'grabbing' : 'grab',
+          WebkitTapHighlightColor: 'transparent',
         };
         if (drag) Object.assign(style, { left: drag.x, top: drag.y, right: 'auto', bottom: 'auto' });
         else if (pillPos) Object.assign(style, pillPos.side === 'right'
-          ? { right: 0, left: 'auto', top: Math.min(Math.max(pillPos.y, 8), vh - H - 8), bottom: 'auto', borderRightWidth: 0 }
-          : { left: 0, right: 'auto', top: Math.min(Math.max(pillPos.y, 8), vh - H - 8), bottom: 'auto', borderLeftWidth: 0 });
-        else style.borderRightWidth = 0;
-        const shape = drag ? 'rounded-full' : side === 'left' ? 'rounded-r-full' : 'rounded-l-full';
-        const where = placed ? '' : 'right-0 bottom-[216px] lg:right-[176px] min-[1800px]:right-[216px] lg:bottom-6 lg:rounded-full';
+          ? { right: 6, left: 'auto', top: Math.min(Math.max(pillPos.y, 8), vh - H - 8), bottom: 'auto' }
+          : { left: 6, right: 'auto', top: Math.min(Math.max(pillPos.y, 8), vh - H - 8), bottom: 'auto' });
+        const where = drag || pillPos ? '' : 'right-1.5 bottom-[200px] lg:right-[172px] min-[1800px]:right-[212px] lg:bottom-6';
         return (
           <button ref={pillRef} aria-label={`${counts ? counts.total : ''} người đang hoạt động · Mở Kênh Chat Tổng`}
             onPointerDown={onPillDown} onPointerMove={onPillMove} onPointerUp={onPillUp} onPointerCancel={onPillUp}
             onClick={e => { if (e.detail === 0) setOpen(true); /* phím Enter/Space */ }}
             onContextMenu={e => e.preventDefault()}
-            className={`${drag ? '' : 'ct-pill'} fixed z-[45] ${where} ${shape} h-[54px] pl-4 pr-4 lg:pr-5 flex items-center gap-2.5 ${drag ? 'scale-105' : 'transition-transform active:scale-95'}`}
+            className={`${drag ? 'scale-110' : 'ct-orb active:scale-95'} fixed z-[45] ${where} rounded-full flex items-center justify-center transition-transform`}
             style={style}>
-            <span className="ct-dot w-2.5 h-2.5 rounded-full bg-green-400 shrink-0" />
-            <AtomOrb size={38} />
-            <span className="text-[19px] font-black tabular-nums" style={{ color: '#86efac' }}>{counts ? counts.total : '·'}</span>
+            <AtomOrb size={H}>{counts ? counts.total : '·'}</AtomOrb>
+            <span className="ct-dot absolute top-[10px] right-[10px] w-3 h-3 rounded-full bg-green-400 border-2 border-slate-950" />
           </button>
         );
       })()}
@@ -525,36 +518,48 @@ export default function ChatTong() {
 export function AtomOrb({ size = 40, children }: { size?: number; children?: React.ReactNode }) {
   return (
     <span className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0 overflow-visible" aria-hidden>
+      <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0 overflow-visible pointer-events-none" aria-hidden>
         <defs>
-          <radialGradient id="ctAtomCore" cx="38%" cy="32%" r="70%">
-            <stop offset="0%" stopColor="#e2e8f0" stopOpacity=".95" />
-            <stop offset="35%" stopColor="#64748b" stopOpacity=".85" />
-            <stop offset="100%" stopColor="#0f172a" stopOpacity=".95" />
-          </radialGradient>
-          <radialGradient id="ctAtomGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="55%" stopColor="#fde68a" stopOpacity=".28" />
+          <radialGradient id="ctAtomHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="40%" stopColor="#fef9c3" stopOpacity=".38" />
+            <stop offset="72%" stopColor="#fde68a" stopOpacity=".14" />
             <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="ctAtomCore" cx="36%" cy="30%" r="75%">
+            <stop offset="0%" stopColor="#f1f5f9" stopOpacity=".9" />
+            <stop offset="28%" stopColor="#94a3b8" stopOpacity=".75" />
+            <stop offset="65%" stopColor="#334155" stopOpacity=".92" />
+            <stop offset="100%" stopColor="#0b1020" stopOpacity=".98" />
+          </radialGradient>
           <linearGradient id="ctAtomBlue" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" stopColor="#7dd3fc" stopOpacity=".2" />
-            <stop offset="50%" stopColor="#bae6fd" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity=".3" />
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="45%" stopColor="#bae6fd" />
+            <stop offset="75%" stopColor="#ffffff" stopOpacity=".15" />
+            <stop offset="100%" stopColor="#7dd3fc" stopOpacity=".7" />
+          </linearGradient>
+          <linearGradient id="ctAtomWhite" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity=".15" />
+            <stop offset="55%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#e2e8f0" stopOpacity=".5" />
           </linearGradient>
           <linearGradient id="ctAtomGold" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity=".2" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity=".1" />
+            <stop offset="60%" stopColor="#fde68a" />
             <stop offset="100%" stopColor="#facc15" />
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="50" fill="url(#ctAtomGlow)" />
-        <circle cx="50" cy="50" r="27" fill="url(#ctAtomCore)" stroke="rgba(226,232,240,.35)" strokeWidth="1.2" />
-        <g className="ct-atom-a"><ellipse cx="50" cy="50" rx="44" ry="15" fill="none" stroke="url(#ctAtomBlue)" strokeWidth="3.2" transform="rotate(-18 50 50)" /></g>
-        <g className="ct-atom-b"><ellipse cx="50" cy="50" rx="42" ry="14" fill="none" stroke="#f8fafc" strokeOpacity=".85" strokeWidth="2.6" transform="rotate(62 50 50)" /></g>
-        <g className="ct-atom-c"><ellipse cx="50" cy="50" rx="41" ry="13" fill="none" stroke="url(#ctAtomGold)" strokeWidth="2.8" transform="rotate(118 50 50)" /><circle cx="91" cy="50" r="3.2" fill="#f8fafc" /></g>
-        <circle cx="84" cy="14" r="3.4" fill="#f8fafc" />
-        <circle cx="14" cy="80" r="2.6" fill="#7dd3fc" />
+        <circle cx="50" cy="50" r="50" fill="url(#ctAtomHalo)" />
+        <circle cx="50" cy="50" r="25" fill="url(#ctAtomCore)" stroke="rgba(226,232,240,.45)" strokeWidth="1" />
+        <ellipse cx="44" cy="40" rx="9" ry="5" fill="#fff" opacity=".18" transform="rotate(-30 44 40)" />
+        <g className="ct-atom-a"><ellipse cx="50" cy="50" rx="40" ry="13" fill="none" stroke="url(#ctAtomBlue)" strokeWidth="2.6" strokeLinecap="round" transform="rotate(-20 50 50)" /></g>
+        <g className="ct-atom-b"><ellipse cx="50" cy="50" rx="38" ry="12" fill="none" stroke="url(#ctAtomWhite)" strokeWidth="2.4" transform="rotate(64 50 50)" /></g>
+        <g className="ct-atom-c"><ellipse cx="50" cy="50" rx="37" ry="11" fill="none" stroke="url(#ctAtomGold)" strokeWidth="2.4" transform="rotate(116 50 50)" /><circle cx="87" cy="50" r="2.6" fill="#ffffff" /></g>
+        <circle cx="84" cy="16" r="3.2" fill="#ffffff" />
+        <circle cx="17" cy="78" r="2.4" fill="#7dd3fc" />
       </svg>
-      {children && <span className="relative z-[1] text-white font-black drop-shadow-[0_1px_4px_rgba(0,0,0,.9)]" style={{ fontSize: size * 0.32 }}>{children}</span>}
+      {children !== undefined && children !== null && (
+        <span className="relative z-[1] text-white font-black tabular-nums leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,.95)]" style={{ fontSize: Math.round(size * 0.3) }}>{children}</span>
+      )}
     </span>
   );
 }
