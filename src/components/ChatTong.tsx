@@ -99,6 +99,7 @@ export default function ChatTong() {
   });
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
+  const justDragged = useRef(false);
   const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean; x: number; y: number } | null>(null);
 
   const onPillDown = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -123,7 +124,10 @@ export default function ChatTong() {
     dragRef.current = null;
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* bỏ qua */ }
     if (!d) return;
-    if (!d.moved) { if (e.type === 'pointerup') setOpen(true); return; }
+    // Chạm nhẹ: để sự kiện click mở chat (mở ngay ở đây thì cú click ngay sau sẽ rơi vào nền tối và đóng lại)
+    if (!d.moved) return;
+    justDragged.current = true;
+    setTimeout(() => { justDragged.current = false; }, 400);
     const w = pillRef.current?.offsetWidth || 120;
     const np = { side: (d.x + w / 2 < window.innerWidth / 2 ? 'left' : 'right') as 'left' | 'right', y: Math.round(d.y) };
     setPillPos(np);
@@ -307,7 +311,7 @@ export default function ChatTong() {
         return (
           <button ref={pillRef} aria-label={`${counts ? counts.total : ''} người đang hoạt động · Mở Kênh Chat Tổng`}
             onPointerDown={onPillDown} onPointerMove={onPillMove} onPointerUp={onPillUp} onPointerCancel={onPillUp}
-            onClick={e => { if (e.detail === 0) setOpen(true); /* phím Enter/Space */ }}
+            onClick={() => { if (justDragged.current) { justDragged.current = false; return; } setOpen(true); }}
             onContextMenu={e => e.preventDefault()}
             className={`${drag ? 'scale-110' : 'ct-orb active:scale-95'} fixed z-[45] ${where} rounded-full flex items-center justify-center transition-transform`}
             style={style}>
