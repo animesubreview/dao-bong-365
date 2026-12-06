@@ -88,9 +88,48 @@ export default function ChatTong() {
     let alive = true;
     const load = () => { if (document.visibilityState === 'hidden') return; fetchOnlineCounts().then(c => { if (alive) setCounts(c); }).catch(() => {}); };
     load();
-    const t = setInterval(load, 180_000);
+    const t = setInterval(load, 60_000);
     return () => { alive = false; clearInterval(t); };
   }, []);
+
+  // ── Kéo thả thanh online ──
+  const PILL_KEY = 'ct_pill_pos';
+  const [pillPos, setPillPos] = useState<{ side: 'left' | 'right'; y: number } | null>(() => {
+    try { return JSON.parse(localStorage.getItem(PILL_KEY) || 'null'); } catch { return null; }
+  });
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const pillRef = useRef<HTMLButtonElement>(null);
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean; x: number; y: number } | null>(null);
+
+  const onPillDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false, x: r.left, y: r.top };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+  };
+  const onPillMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8) return;
+    d.moved = true;
+    const el = pillRef.current;
+    const w = el?.offsetWidth || 120, h = el?.offsetHeight || 54;
+    d.x = Math.min(Math.max(e.clientX - d.ox, 0), window.innerWidth - w);
+    d.y = Math.min(Math.max(e.clientY - d.oy, 8), window.innerHeight - h - 8);
+    setDrag({ x: d.x, y: d.y });
+  };
+  const onPillUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+    if (!d) return;
+    if (!d.moved) { if (e.type === 'pointerup') setOpen(true); return; }
+    const w = pillRef.current?.offsetWidth || 120;
+    const np = { side: (d.x + w / 2 < window.innerWidth / 2 ? 'left' : 'right') as 'left' | 'right', y: Math.round(d.y) };
+    setPillPos(np);
+    setDrag(null);
+    try { localStorage.setItem(PILL_KEY, JSON.stringify(np)); } catch { /* bỏ qua */ }
+  };
 
   useEffect(() => {
     const h = () => setOpen(true);
@@ -217,7 +256,7 @@ export default function ChatTong() {
         @keyframes ct-pop-in { from { opacity: 0; transform: translateY(6px) scale(.94) } }
         .ct-pop { animation: ct-pop-in .28s cubic-bezier(.3,1.45,.5,1) both; transform-origin: 20px 100% }
         .ct-soft { -webkit-mask-image: radial-gradient(closest-side,#000 0,rgba(0,0,0,.55) 45%,transparent 100%); mask-image: radial-gradient(closest-side,#000 0,rgba(0,0,0,.55) 45%,transparent 100%) }
-        ${lite ? '.ct-orb,.ct-ring,.ct-ring2,.ct-wave,.ct-blob1,.ct-blob2,.ct-gold,.ct-dot { animation: none !important }' : ''}
+        ${lite ? '.ct-orb,.ct-pill,.ct-atom-a,.ct-atom-b,.ct-atom-c,.ct-ring,.ct-ring2,.ct-wave,.ct-blob1,.ct-blob2,.ct-gold,.ct-dot { animation: none !important }' : ''}
         ${card ? '.ct-back *, .ct-orb, .ct-orb * { animation-play-state: paused !important }' : ''}
         @keyframes ct-rx-pop { 0% { transform: scale(0) } 60% { transform: scale(1.18) } 100% { transform: none } }
         .ct-rx { animation: ct-rx-pop .5s cubic-bezier(.34,1.9,.5,1) both }
@@ -233,6 +272,10 @@ export default function ChatTong() {
         @keyframes ct-dot { 0%,100% { box-shadow: 0 0 0 0 rgba(74,222,128,.7) } 50% { box-shadow: 0 0 0 6px rgba(74,222,128,0) } }
         @keyframes ct-shine { from { background-position: 0 0 } to { background-position: 200% 0 } }
         .ct-orb { animation: ct-float 3.2s ease-in-out infinite }
+        .ct-pill { animation: ct-float 3.6s ease-in-out infinite }
+        .ct-atom-a { transform-origin: 50% 50%; animation: ct-spin 9s linear infinite }
+        .ct-atom-b { transform-origin: 50% 50%; animation: ct-spin-r 12s linear infinite }
+        .ct-atom-c { transform-origin: 50% 50%; animation: ct-spin 15s linear infinite }
         .ct-ring { animation: ct-spin 5s linear infinite }
         .ct-ring2 { animation: ct-spin-r 8s linear infinite }
         .ct-wave { animation: ct-wave 2.6s ease-out infinite }
@@ -243,20 +286,43 @@ export default function ChatTong() {
         .ct-blob2 { animation: ct-blob2 15s ease-in-out infinite }
         .ct-dot { animation: ct-dot 1.8s ease-out infinite }
         .ct-gold { background: linear-gradient(110deg,#f59e0b,#fde68a,#f59e0b,#fde68a); background-size: 200% 100%; animation: ct-shine 3s linear infinite }
-        @media (prefers-reduced-motion: reduce) { .ct-orb,.ct-ring,.ct-ring2,.ct-wave,.ct-blob1,.ct-blob2,.ct-dot,.ct-gold { animation: none } }
+        @media (prefers-reduced-motion: reduce) { .ct-orb,.ct-pill,.ct-atom-a,.ct-atom-b,.ct-atom-c,.ct-ring,.ct-ring2,.ct-wave,.ct-blob1,.ct-blob2,.ct-dot,.ct-gold { animation: none } }
       `}</style>
 
-      {/* Quả cầu nổi */}
-      {!open && !hidden && (
-        <button onClick={() => setOpen(true)} aria-label="Mở Kênh Chat Tổng"
-          className="ct-orb fixed z-[45] right-3 bottom-[216px] lg:right-[176px] min-[1800px]:right-[216px] lg:bottom-6 w-[60px] h-[60px] rounded-full flex items-center justify-center active:scale-95 transition-transform">
-          <span className="ct-wave absolute inset-0 rounded-full" style={{ background: 'var(--primary)' }} />
-          <span className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), var(--primary-light) 38%, #0b1020 80%)', boxShadow: '0 0 24px color-mix(in srgb, var(--primary) 65%, transparent), inset 0 0 12px rgba(0,0,0,.45)' }} />
-          <span className="ct-ring absolute -inset-1.5 rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0 40%, rgba(255,255,255,.9) 62%, rgba(250,204,21,.85) 80%, transparent 100%)', WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))', mask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))' }} />
-          <span className="relative text-white font-black text-[15px] drop-shadow-[0_1px_3px_rgba(0,0,0,.8)]">{counts ? counts.total : '·'}</span>
-          <span className="ct-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-green-400 border-2 border-slate-950" />
-        </button>
-      )}
+      {/* Thanh "đang hoạt động": chấm xanh + quả cầu nguyên tử + số người online.
+          Bấm để mở Chat Tổng · Giữ và kéo để di chuyển, thả ra sẽ tự bám vào mép trái/phải gần nhất (nhớ vị trí). */}
+      {!open && !hidden && (() => {
+        const H = 54;
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+        const placed = drag || pillPos;
+        const side = drag ? null : pillPos?.side ?? 'right';
+        const style: React.CSSProperties = {
+          background: 'linear-gradient(135deg, rgba(30,41,59,.92), rgba(15,23,42,.94))',
+          border: '1px solid rgba(148,163,184,.28)',
+          boxShadow: '0 10px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08)',
+          backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+          touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', cursor: drag ? 'grabbing' : 'grab',
+        };
+        if (drag) Object.assign(style, { left: drag.x, top: drag.y, right: 'auto', bottom: 'auto' });
+        else if (pillPos) Object.assign(style, pillPos.side === 'right'
+          ? { right: 0, left: 'auto', top: Math.min(Math.max(pillPos.y, 8), vh - H - 8), bottom: 'auto', borderRightWidth: 0 }
+          : { left: 0, right: 'auto', top: Math.min(Math.max(pillPos.y, 8), vh - H - 8), bottom: 'auto', borderLeftWidth: 0 });
+        else style.borderRightWidth = 0;
+        const shape = drag ? 'rounded-full' : side === 'left' ? 'rounded-r-full' : 'rounded-l-full';
+        const where = placed ? '' : 'right-0 bottom-[216px] lg:right-[176px] min-[1800px]:right-[216px] lg:bottom-6 lg:rounded-full';
+        return (
+          <button ref={pillRef} aria-label={`${counts ? counts.total : ''} người đang hoạt động · Mở Kênh Chat Tổng`}
+            onPointerDown={onPillDown} onPointerMove={onPillMove} onPointerUp={onPillUp} onPointerCancel={onPillUp}
+            onClick={e => { if (e.detail === 0) setOpen(true); /* phím Enter/Space */ }}
+            onContextMenu={e => e.preventDefault()}
+            className={`${drag ? '' : 'ct-pill'} fixed z-[45] ${where} ${shape} h-[54px] pl-4 pr-4 lg:pr-5 flex items-center gap-2.5 ${drag ? 'scale-105' : 'transition-transform active:scale-95'}`}
+            style={style}>
+            <span className="ct-dot w-2.5 h-2.5 rounded-full bg-green-400 shrink-0" />
+            <AtomOrb size={38} />
+            <span className="text-[19px] font-black tabular-nums" style={{ color: '#86efac' }}>{counts ? counts.total : '·'}</span>
+          </button>
+        );
+      })()}
 
       {open && (
         <div className="ct-back fixed inset-0 z-[9990] bg-black/65" onClick={() => setOpen(false)}>
@@ -450,5 +516,45 @@ export default function ChatTong() {
           onMention={n => { setText(t => (t.includes(`@${n} `) ? t : `@${n} ${t}`).slice(0, 300)); }} />
       )}
     </>
+  );
+}
+
+
+/** Quả cầu "nguyên tử": khối cầu phát sáng + 3 quỹ đạo elip xoay (trắng, xanh, vàng) + các hạt nhỏ.
+ *  Có thể đặt số ở giữa (children). */
+export function AtomOrb({ size = 40, children }: { size?: number; children?: React.ReactNode }) {
+  return (
+    <span className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0 overflow-visible" aria-hidden>
+        <defs>
+          <radialGradient id="ctAtomCore" cx="38%" cy="32%" r="70%">
+            <stop offset="0%" stopColor="#e2e8f0" stopOpacity=".95" />
+            <stop offset="35%" stopColor="#64748b" stopOpacity=".85" />
+            <stop offset="100%" stopColor="#0f172a" stopOpacity=".95" />
+          </radialGradient>
+          <radialGradient id="ctAtomGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="55%" stopColor="#fde68a" stopOpacity=".28" />
+            <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="ctAtomBlue" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stopColor="#7dd3fc" stopOpacity=".2" />
+            <stop offset="50%" stopColor="#bae6fd" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity=".3" />
+          </linearGradient>
+          <linearGradient id="ctAtomGold" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity=".2" />
+            <stop offset="100%" stopColor="#facc15" />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="url(#ctAtomGlow)" />
+        <circle cx="50" cy="50" r="27" fill="url(#ctAtomCore)" stroke="rgba(226,232,240,.35)" strokeWidth="1.2" />
+        <g className="ct-atom-a"><ellipse cx="50" cy="50" rx="44" ry="15" fill="none" stroke="url(#ctAtomBlue)" strokeWidth="3.2" transform="rotate(-18 50 50)" /></g>
+        <g className="ct-atom-b"><ellipse cx="50" cy="50" rx="42" ry="14" fill="none" stroke="#f8fafc" strokeOpacity=".85" strokeWidth="2.6" transform="rotate(62 50 50)" /></g>
+        <g className="ct-atom-c"><ellipse cx="50" cy="50" rx="41" ry="13" fill="none" stroke="url(#ctAtomGold)" strokeWidth="2.8" transform="rotate(118 50 50)" /><circle cx="91" cy="50" r="3.2" fill="#f8fafc" /></g>
+        <circle cx="84" cy="14" r="3.4" fill="#f8fafc" />
+        <circle cx="14" cy="80" r="2.6" fill="#7dd3fc" />
+      </svg>
+      {children && <span className="relative z-[1] text-white font-black drop-shadow-[0_1px_4px_rgba(0,0,0,.9)]" style={{ fontSize: size * 0.32 }}>{children}</span>}
+    </span>
   );
 }

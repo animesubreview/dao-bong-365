@@ -196,3 +196,8 @@ html[data-theme="light"] body {
 }
 @keyframes dpShine { 0% { left: -60%; } 55%, 100% { left: 130%; } }
 @media (prefers-reduced-motion: reduce) { .dp-btn-shine::after { animation: none; } }
+
+/* Hiện dần khi đổi phim (mục Spotlight) */
+.dp-fadein { animation: dpFadeIn .55s ease both; }
+@keyframes dpFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dp-fadein { animation: none; } }

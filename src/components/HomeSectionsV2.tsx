@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Heart, Info, Play } from 'lucide-react';
 import { movieApi } from '../services/api';
 import { Movie } from '../types';
 import PosterImg from './PosterImg';
@@ -12,7 +12,7 @@ import PosterImg from './PosterImg';
    cinema (ảnh lớn + tên đè) · ranked (poster nghiêng có số) · franchise (tab + lưới)
    ════════════════════════════════════════════════════════════════════ */
 
-type Variant = 'poster' | 'landscape' | 'feature' | 'cinema' | 'ranked' | 'franchise';
+type Variant = 'poster' | 'landscape' | 'feature' | 'cinema' | 'ranked' | 'franchise' | 'spotlight';
 
 export interface SectionDef {
   title: string;      // phần đầu tiêu đề (màu trắng)
@@ -272,6 +272,141 @@ function Franchise({ def, movies }: { def: SectionDef; movies: Movie[] }) {
   );
 }
 
+
+/* ─── Spotlight: 1 phim lớn (ảnh nền, tag, thể loại, mô tả, nút phát) + dải poster để đổi phim ─── */
+const stripHtml = (s?: string) => dec((s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')).replace(/\s+/g, ' ').trim();
+
+function readFavs(): any[] { try { return JSON.parse(localStorage.getItem('favorites') || '[]'); } catch { return []; } }
+
+function Spotlight({ def, movies }: { def: SectionDef; movies: Movie[] }) {
+  const list = movies.slice(0, 10);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [info, setInfo] = useState<{ slug: string; content: string; cats: string[]; ep?: string } | null>(null);
+  const [fav, setFav] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const m = list[Math.min(i, list.length - 1)];
+
+  // Lấy mô tả + thể loại + tập đầu của phim đang chọn
+  useEffect(() => {
+    if (!m) return;
+    let alive = true;
+    setFav(readFavs().some((f: any) => f.slug === m.slug));
+    movieApi.getMovieDetail(m.slug).then(r => {
+      if (!alive) return;
+      const first = r.episodes?.find(e => e.server_data?.length)?.server_data[0]?.slug;
+      setInfo({
+        slug: m.slug,
+        content: stripHtml(r.movie?.content),
+        cats: (r.movie?.category || m.category || []).map(c => c.name).slice(0, 3),
+        ep: first,
+      });
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [m?.slug]);
+
+  // Tự đổi phim mỗi 8 giây khi đang nhìn thấy và chưa bấm chọn
+  useEffect(() => {
+    if (paused || list.length < 2) return;
+    let visible = false;
+    const obs = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.4 });
+    if (boxRef.current) obs.observe(boxRef.current);
+    const t = setInterval(() => {
+      if (visible && document.visibilityState === 'visible') setI(x => (x + 1) % list.length);
+    }, 8000);
+    return () => { clearInterval(t); obs.disconnect(); };
+  }, [paused, list.length]);
+
+  // Cuộn dải poster tới phim đang chọn (chỉ cuộn ngang, không kéo trang)
+  useEffect(() => {
+    const box = stripRef.current;
+    const el = box?.children[i] as HTMLElement | undefined;
+    if (box && el) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' });
+  }, [i]);
+
+  if (!m) return null;
+  const detail = info && info.slug === m.slug ? info : null;
+  const playTo = detail?.ep ? `/watch/${m.slug}/${detail.ep}` : link(m);
+  const cats = detail?.cats.length ? detail.cats : (m.category || []).map(c => c.name).slice(0, 3);
+  const ep = epText(m.episode_current);
+
+  const toggleFav = () => {
+    const favs = readFavs();
+    if (fav) localStorage.setItem('favorites', JSON.stringify(favs.filter((f: any) => f.slug !== m.slug)));
+    else {
+      favs.push({ id: m._id, name: m.name, slug: m.slug, thumb_url: m.thumb_url, poster_url: m.poster_url, year: m.year, quality: m.quality, lang: m.lang });
+      localStorage.setItem('favorites', JSON.stringify(favs));
+    }
+    setFav(!fav);
+  };
+
+  return (
+    <div ref={boxRef} className="relative rounded-[26px] md:rounded-[32px] overflow-hidden border border-white/10 bg-[#0a0b11] isolate">
+      {/* Ảnh nền */}
+      <div className="relative md:absolute md:inset-y-0 md:right-0 md:w-[66%] aspect-[16/11] md:aspect-auto">
+        <PosterImg key={m.slug} src={cdn(hImg(m))} fallbackSrc={hImg(m)} alt={dec(m.name)} movieSlug={m.slug}
+          className="dp-fadein absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0b11] via-[#0a0b11]/30 to-transparent md:hidden" />
+        <div className="absolute inset-0 hidden md:block bg-gradient-to-r from-[#0a0b11] via-[#0a0b11]/55 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 hidden md:block bg-gradient-to-t from-[#0a0b11] to-transparent" />
+      </div>
+
+      {/* Thông tin */}
+      <div key={m.slug} className="dp-fadein relative z-[1] px-5 md:px-10 -mt-20 md:mt-0 md:pt-12 md:w-[52%] md:min-h-[400px] lg:min-h-[440px] flex flex-col justify-end">
+        <h3 className="text-[30px] md:text-5xl font-black text-white leading-[1.1] tracking-tight line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">{dec(m.name)}</h3>
+        {m.origin_name && <p className="mt-1.5 text-[17px] md:text-xl font-medium line-clamp-1" style={{ color: def.color }}>{dec(m.origin_name)}</p>}
+
+        <div className="flex flex-wrap items-center gap-2 mt-4">
+          {m.quality && <span className="px-3 py-1 rounded-lg bg-white text-black text-[14px] md:text-[15px] font-black">{m.quality}</span>}
+          {m.year ? <span className="px-3 py-1 rounded-lg border border-white/35 text-white text-[14px] md:text-[15px] font-semibold">{m.year}</span> : null}
+          {ep && <span className="px-3 py-1 rounded-lg border border-white/35 text-white text-[14px] md:text-[15px] font-semibold">{ep}</span>}
+          {langTags(m.lang).map(x => <span key={x.t} className={`px-2.5 py-1 rounded-lg text-[12px] font-bold ${x.cls}`}>{x.t}</span>)}
+        </div>
+
+        {cats.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-3">
+            {cats.map(c => <span key={c} className="px-4 py-1.5 rounded-xl bg-white/[0.08] text-slate-200 text-[14px] md:text-[15px]">{c}</span>)}
+          </div>
+        )}
+
+        <p className="mt-4 text-[15px] md:text-base leading-relaxed text-slate-300 line-clamp-3 min-h-[4.5em]">
+          {detail?.content || (detail ? 'Đang cập nhật nội dung phim.' : ' ')}
+        </p>
+
+        <div className="flex items-center gap-3 md:gap-4 mt-5">
+          <Link to={playTo} aria-label="Xem phim"
+            className="w-[64px] h-[64px] md:w-[72px] md:h-[72px] rounded-full flex items-center justify-center text-black hover:scale-105 active:scale-95 transition-transform"
+            style={{ background: def.color, boxShadow: `0 10px 34px ${def.color}66` }}>
+            <Play size={28} fill="currentColor" className="ml-1" />
+          </Link>
+          <div className="flex items-center h-[52px] md:h-[56px] rounded-full border border-white/25 bg-black/20 backdrop-blur-sm">
+            <button onClick={toggleFav} aria-label="Yêu thích" className="h-full px-5 flex items-center text-white hover:text-pink-300 transition-colors">
+              <Heart size={22} fill={fav ? '#f472b6' : 'none'} className={fav ? 'text-pink-400' : ''} />
+            </button>
+            <span className="w-px h-1/2 bg-white/25" />
+            <Link to={link(m)} aria-label="Thông tin phim" className="h-full px-5 flex items-center text-white hover:text-sky-300 transition-colors">
+              <Info size={22} />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Dải poster chọn phim */}
+      <div ref={stripRef} className="relative z-[1] flex gap-3 overflow-x-auto px-5 md:px-10 pt-6 pb-5 md:pb-8 scroll-smooth" style={{ scrollbarWidth: 'none' }}>
+        {list.map((x, k) => (
+          <button key={x.slug} onClick={() => { setI(k); setPaused(true); }} aria-label={dec(x.name)}
+            className={`relative shrink-0 w-[68px] md:w-[92px] rounded-xl overflow-hidden transition-all duration-300 ${k === i ? 'ring-2 ring-white scale-[1.04] opacity-100' : 'opacity-55 hover:opacity-90'}`}
+            style={{ aspectRatio: '2/3' }}>
+            <PosterImg src={cdn(vImg(x))} fallbackSrc={vImg(x)} alt={dec(x.name)} movieSlug={x.slug}
+              className="absolute inset-0 w-full h-full object-cover" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ─── Một mục: tự tải khi cuộn tới ─── */
 export function SectionV2({ def }: { def: SectionDef }) {
   const [movies, setMovies] = useState<Movie[] | null>(null);
@@ -316,6 +451,12 @@ export function SectionV2({ def }: { def: SectionDef }) {
       <div className="h-px mb-5 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       {def.variant === 'franchise' ? (
         movies ? <Franchise def={def} movies={movies} /> : <><SectionHeaderV2 def={def} />{skeleton}</>
+      ) : def.variant === 'spotlight' ? (
+        <>
+          <SectionHeaderV2 def={def} />
+          {movies ? <Spotlight def={def} movies={movies} />
+            : <div className="rounded-[26px] md:rounded-[32px] bg-slate-800/40 animate-pulse h-[520px] md:h-[480px]" />}
+        </>
       ) : (
         <>
           <SectionHeaderV2 def={def} />
@@ -348,7 +489,7 @@ export const HOME_SECTIONS_V2: SectionDef[] = [
   { title: 'Phim', accent: 'Trung Quốc', color: '#fde68a', sub: 'C-Drama · Cổ trang & Hiện đại', to: '/type/phim-bo?country=trung-quoc', variant: 'landscape', fetch: byFilter('phim-bo', 'trung-quoc') },
   { title: 'Phim', accent: 'Thái Lan', color: '#bfdbfe', sub: 'T-Drama · Tâm lý & Tình cảm', to: '/type/phim-bo?country=thai-lan', variant: 'poster', fetch: byFilter('phim-bo', 'thai-lan') },
   { title: 'Phim', accent: 'Việt Nam', color: '#bbf7d0', sub: 'Điện ảnh & Phim bộ Việt', to: '/type/phim-bo?country=viet-nam', variant: 'poster', fetch: byFilter('phim-bo', 'viet-nam') },
-  { title: 'Phim', accent: 'Chiếu Rạp', color: '#a7f3d0', sub: 'Rạp chiếu · Bom tấn chọn lọc', to: '/type/phim-chieu-rap', variant: 'cinema', fetch: byType('phim-chieu-rap') },
+  { title: 'Phim Chiếu Rạp', accent: 'Mới Nhất', color: '#a5b4fc', sub: 'Rạp chiếu · Bom tấn chọn lọc', to: '/type/phim-chieu-rap', variant: 'spotlight', fetch: byType('phim-chieu-rap') },
   { title: 'Naruto', color: '#fef3c7', sub: 'Anime · Tuyển tập kinh điển', to: q('Naruto'), variant: 'feature', fetch: bySearch('Naruto') },
   { title: 'Doraemon', color: '#e9d5ff', sub: 'Hoạt hình · Tuổi thơ & Phiêu lưu', to: q('Doraemon'), variant: 'poster', fetch: bySearch('Doraemon') },
   { title: 'One', accent: 'Piece', color: '#fecdd3', sub: 'Hành trình Đại Hải Trình', to: q('One Piece'), variant: 'ranked', fetch: bySearch('One Piece') },
