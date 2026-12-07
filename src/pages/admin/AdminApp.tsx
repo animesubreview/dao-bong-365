@@ -5,7 +5,7 @@ import {
   APP_ROWS, AppBanner, AppHome, AppNotice, AppOverride,
   getAppHome, saveAppHome, getAppNotice, saveAppNotice,
   listAppOverrides, saveAppOverride, deleteAppOverride,
-  AppDownload, DEFAULT_DOWNLOAD, getAppDownload, saveAppDownload,
+  AppDownload, DEFAULT_DOWNLOAD, getAppDownload, saveAppDownload, TV_SHORT_LINK,
 } from '../../lib/appConfig';
 
 type Toast = (m: string) => void;
@@ -238,8 +238,9 @@ export function AppDownloadAdmin({ showToast }: { showToast: Toast }) {
   useEffect(() => { getAppDownload().then(setD).catch(() => {}); }, []);
   const save = async () => {
     if (d.enabled && !/^https?:\/\//.test(d.url.trim())) return showToast('Link tải phải bắt đầu bằng http:// hoặc https://');
+    if (d.tvUrl.trim() && !/^https?:\/\//.test(d.tvUrl.trim())) return showToast('Link tải app TV phải bắt đầu bằng http:// hoặc https://');
     setSaving(true);
-    try { await saveAppDownload({ ...d, url: d.url.trim() }); showToast('Đã lưu nút tải app'); }
+    try { await saveAppDownload({ ...d, url: d.url.trim(), tvUrl: d.tvUrl.trim(), tvCode: d.tvCode.trim() }); showToast('Đã lưu nút tải app'); }
     catch (e: any) { showToast('Lỗi: ' + (e?.message || e)); }
     setSaving(false);
   };
@@ -268,6 +269,23 @@ export function AppDownloadAdmin({ showToast }: { showToast: Toast }) {
       {d.url && (
         <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-green-400 underline">Thử mở link tải</a>
       )}
+
+      {/* ── App TV ── */}
+      <div className={card}>
+        <p className={lbl}>📺 App TV (Android TV / TV box)</p>
+        {sw(d.tvEnabled, () => setD({ ...d, tvEnabled: !d.tvEnabled }), 'Hiện link tải app TV trên web')}
+        <input className="input-field text-sm" placeholder="Link tải APK app TV — để trống = tự lấy bản TV mới nhất trên GitHub" value={d.tvUrl} onChange={e => setD({ ...d, tvUrl: e.target.value })} />
+        <div className="rounded-xl bg-slate-950/60 border border-slate-700/50 px-3 py-2.5">
+          <p className="text-[11px] text-slate-400">Link ngắn để gõ trên TV (app Downloader), luôn tải bản mới nhất:</p>
+          <p className="text-sm text-sky-300 font-mono break-all mt-0.5">{TV_SHORT_LINK}</p>
+        </div>
+        <input className="input-field text-sm" placeholder="Mã Downloader (VD: 1234567) — không bắt buộc" value={d.tvCode} onChange={e => setD({ ...d, tvCode: e.target.value })} />
+        <p className="text-[11px] text-slate-500">Mã Downloader: vào aftv.news trên máy tính, dán link ngắn ở trên để lấy mã số; người dùng chỉ cần gõ mã này trong app Downloader trên TV.</p>
+        <input className="input-field text-sm" placeholder="Tiêu đề" value={d.tvTitle} onChange={e => setD({ ...d, tvTitle: e.target.value })} />
+        <textarea className="input-field text-sm min-h-[60px]" placeholder="Mô tả ngắn" value={d.tvNote} onChange={e => setD({ ...d, tvNote: e.target.value })} />
+        <input className="input-field text-sm" placeholder="Số phiên bản hiển thị — để trống = tự lấy từ GitHub" value={d.tvVersion} onChange={e => setD({ ...d, tvVersion: e.target.value })} />
+        <a href={d.tvUrl.trim() || TV_SHORT_LINK} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-sky-300 underline">Thử mở link tải app TV</a>
+      </div>
       <button onClick={save} disabled={saving} className="btn-primary flex items-center justify-center gap-2 py-3">
         {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu
       </button>

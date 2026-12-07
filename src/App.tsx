@@ -2,6 +2,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import { AppTvPage } from './components/AppDownloadButton';
 import MobileBottomNav from './components/MobileBottomNav';
 import LiveNotice from './components/LiveNotice';
 import NotificationDisplay from './components/NotificationDisplay';
@@ -243,6 +244,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
             <Route path="/tv-truc-tuyen" element={<TVTrucTuyen />} />
             <Route path="/site-map" element={<HtmlSitemap />} />
             <Route path="/info/:type" element={<InfoPage />} />
+            <Route path="/app-tv" element={<AppTvPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
 </Suspense>

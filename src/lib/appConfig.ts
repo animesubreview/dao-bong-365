@@ -56,17 +56,45 @@ export async function deleteAppOverride(slug: string) {
 }
 
 /* ───────── Nút "Tải app" hiện trên website (app_config/download) ───────── */
-export interface AppDownload { enabled: boolean; url: string; title: string; note: string; version: string; showHeader: boolean; showHome: boolean }
+export interface AppDownload {
+  enabled: boolean; url: string; title: string; note: string; version: string; showHeader: boolean; showHome: boolean;
+  // App TV (Android TV / TV box) — để trống tvUrl = tự lấy bản TV mới nhất trên GitHub
+  tvEnabled: boolean; tvUrl: string; tvTitle: string; tvNote: string; tvVersion: string; tvCode: string;
+}
 export const DEFAULT_DOWNLOAD: AppDownload = {
   enabled: false, url: '', title: 'Tải app Đảo Phim cho Android',
   note: 'Xem phim mượt hơn, không quảng cáo chuyển trang, nhận thông báo tập mới.', version: '',
   showHeader: true, showHome: true,
+  tvEnabled: false, tvUrl: '', tvTitle: 'Tải app Đảo Phim TV cho TV box',
+  tvNote: 'Giao diện riêng cho TV, điều khiển bằng remote, xem phim màn hình lớn.', tvVersion: '', tvCode: '',
 };
+
+/** Link ngắn để gõ trên TV (app Downloader): tự chuyển tới file APK TV mới nhất. */
+export const TV_SHORT_LINK = 'https://www.daophim.online/app-tv';
+const RELEASES_API = 'https://api.github.com/repos/animesubreview/dao-bong-365/releases?per_page=30';
+
+/** Tìm file APK của bản TV mới nhất (tag tv-v…) trên GitHub Releases. */
+export async function latestTvApk(): Promise<{ url: string; version: string } | null> {
+  try {
+    const r = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return null;
+    const arr: any[] = await r.json();
+    let best: { url: string; version: string; n: number } | null = null;
+    for (const rel of arr) {
+      const tag = String(rel?.tag_name || '');
+      if (!tag.startsWith('tv-v')) continue;
+      const n = parseInt(tag.replace(/\D/g, ''), 10) || 0;
+      const apk = (rel.assets || []).find((a: any) => String(a?.name || '').endsWith('.apk'));
+      if (apk && (!best || n > best.n)) best = { url: apk.browser_download_url, version: `1.0.${n}`, n };
+    }
+    return best ? { url: best.url, version: best.version } : null;
+  } catch { return null; }
+}
 
 export async function getAppDownload(): Promise<AppDownload> {
   const s = await getDoc(doc(db, 'app_config', 'download'));
   const d: any = s.exists() ? s.data() : {};
-  return { ...DEFAULT_DOWNLOAD, ...d, enabled: !!d.enabled };
+  return { ...DEFAULT_DOWNLOAD, ...d, enabled: !!d.enabled, tvEnabled: !!d.tvEnabled };
 }
 export async function saveAppDownload(d: AppDownload) {
   await setDoc(doc(db, 'app_config', 'download'), { ...d, updatedAt: Date.now() });
