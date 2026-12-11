@@ -30,8 +30,8 @@ export default function GeoBlockPage() {
           100% { transform: scale(1)   rotate(0deg);  opacity: 1; }
         }
         @keyframes gb-pulse {
-          0%, 100% { box-shadow: 0 0 28px rgba(34,197,94,0.2); }
-          50%       { box-shadow: 0 0 52px rgba(34,197,94,0.45); }
+          0%, 100% { box-shadow: 0 0 28px rgba(var(--accent-rgb),0.2); }
+          50%       { box-shadow: 0 0 52px rgba(var(--accent-rgb),0.45); }
         }
         .gb-card  { animation: gb-fade-in 0.65s cubic-bezier(.22,1,.36,1) both; }
         .gb-flag  { animation: gb-flag-pop 0.75s cubic-bezier(.22,1,.36,1) 0.15s both; }
@@ -47,7 +47,7 @@ export default function GeoBlockPage() {
           maxWidth: 480,
           width: '100%',
           background: 'linear-gradient(145deg, #111827 0%, #0f172a 100%)',
-          border: '1px solid rgba(34,197,94,0.18)',
+          border: '1px solid rgba(var(--accent-rgb),0.18)',
           borderRadius: 24,
           padding: '40px 32px 36px',
           textAlign: 'center',
@@ -61,7 +61,7 @@ export default function GeoBlockPage() {
             style={{
               width: 108, height: 108, borderRadius: '50%',
               background: 'linear-gradient(145deg, #1e293b 0%, #0f172a 100%)',
-              border: '2px solid rgba(34,197,94,0.3)',
+              border: '2px solid rgba(var(--accent-rgb),0.3)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               position: 'relative',
             }}
@@ -104,7 +104,7 @@ export default function GeoBlockPage() {
           marginBottom: 12, letterSpacing: '-0.5px', lineHeight: 1.2,
         }}>
           Chỉ dành cho{' '}
-          <span style={{ color: '#22c55e' }}>IP Việt Nam</span>
+          <span style={{ color: 'var(--primary)' }}>IP Việt Nam</span>
         </div>
 
         {/* Body */}
@@ -124,11 +124,11 @@ export default function GeoBlockPage() {
 
         {/* Tips */}
         <div className="gb-hint" style={{
-          background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.18)',
+          background: 'rgba(var(--accent-rgb),0.07)', border: '1px solid rgba(var(--accent-rgb),0.18)',
           borderRadius: 12, padding: '14px 18px', textAlign: 'left',
         }}>
           <div style={{
-            fontSize: 12, fontWeight: 800, color: '#4ade80',
+            fontSize: 12, fontWeight: 800, color: 'var(--primary-light)',
             letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10,
           }}>
             💡 Gợi ý
@@ -142,7 +142,7 @@ export default function GeoBlockPage() {
               display: 'flex', alignItems: 'flex-start', gap: 8,
               marginBottom: i < 2 ? 6 : 0, fontSize: 13.5, color: 'rgba(255,255,255,0.6)',
             }}>
-              <span style={{ color: '#22c55e', flexShrink: 0, marginTop: 1 }}>✓</span>
+              <span style={{ color: 'var(--primary)', flexShrink: 0, marginTop: 1 }}>✓</span>
               {tip}
             </div>
           ))}
@@ -156,12 +156,12 @@ export default function GeoBlockPage() {
           }}
           style={{
             marginTop: 22, width: '100%', padding: '13px 0', borderRadius: 12,
-            border: '1.5px solid rgba(34,197,94,0.4)', background: 'transparent',
-            color: '#4ade80', fontSize: 15, fontWeight: 700, cursor: 'pointer',
+            border: '1.5px solid rgba(var(--accent-rgb),0.4)', background: 'transparent',
+            color: 'var(--primary-light)', fontSize: 15, fontWeight: 700, cursor: 'pointer',
             transition: 'background 0.2s, color 0.2s',
             fontFamily: "'Nunito', system-ui, sans-serif",
           }}
-          onMouseEnter={e => { (e.target as HTMLButtonElement).style.background = 'rgba(34,197,94,0.12)'; }}
+          onMouseEnter={e => { (e.target as HTMLButtonElement).style.background = 'rgba(var(--accent-rgb),0.12)'; }}
           onMouseLeave={e => { (e.target as HTMLButtonElement).style.background = 'transparent'; }}
         >
           🔄 Thử lại sau khi bật VPN

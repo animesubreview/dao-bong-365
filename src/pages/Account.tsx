@@ -1,13 +1,10 @@
 import { useSEO } from '../hooks/useSEO';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Bell, Crown, LayoutGrid, MonitorPlay, History, Heart, ChevronRight, ChevronDown,
-  LogOut, Home, Tv2, Film, Smile, Clapperboard, BookOpen, Globe, Users, Wallet,
-  Flame, Pencil, Play, User,
-} from 'lucide-react';
+import { Bell, Crown, LayoutGrid, MonitorPlay, History, Heart, ChevronRight, ChevronDown, LogOut, Home, Tv2, Film, Smile, Clapperboard, BookOpen, Globe, Users, Wallet, Flame, Pencil, Play, User, MessageCircle, UserPlus, Palette } from 'lucide-react';
 import { onAuthChange, getUserProfile, UserProfile, logout } from '../lib/auth';
-import { GENRES, COUNTRIES } from '../components/Header';
+import { COUNTRIES } from '../components/Header';
+import { GENRE_LIST } from '../lib/taxonomy';
 import { getUserStats, getProfileExtras, levelOf, levelProgress, titleOf, UserStats, ProfileExtras } from '../lib/userStats';
 import { subscribeNotifications, countUnread } from '../lib/notifications';
 import { historyWatchLink, episodeLabel, readProgress, formatClock, HistoryItem } from '../lib/watchHistory';
@@ -55,8 +52,9 @@ function MenuPanel({ onClose }: { onClose: () => void }) {
 
   const browseLinks = [
     { to: '/', label: 'Trang Chủ', icon: Home },
-    { to: '/type/phim-bo', label: 'Phim Hàn Quốc', icon: Tv2 },
-    { to: '/type/phim-bo', label: 'Phim Trung Quốc', icon: Film },
+    { to: '/loc-phim', label: 'Khám Phá / Lọc Phim', icon: Globe },
+    { to: '/quoc-gia/han-quoc', label: 'Phim Hàn Quốc', icon: Tv2 },
+    { to: '/quoc-gia/trung-quoc', label: 'Phim Trung Quốc', icon: Film },
     { to: '/type/phim-le', label: 'Phim Lẻ', icon: MonitorPlay },
     { to: '/type/tv-shows', label: 'TV Shows', icon: Tv2 },
     { to: '/type/hoat-hinh', label: 'Hoạt Hình', icon: Smile },
@@ -64,7 +62,7 @@ function MenuPanel({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col bg-[#0a0a0a]">
+    <div className="fixed inset-0 z-[200] flex flex-col bg-slate-950">
       <div className="h-14 flex items-center gap-3 px-4 border-b border-slate-800/60 shrink-0">
         <button onClick={onClose} className="text-slate-400 hover:text-white p-1.5 -ml-1.5 rounded-lg hover:bg-slate-800 transition-all rotate-180">
           <ChevronRight size={20} />
@@ -98,10 +96,10 @@ function MenuPanel({ onClose }: { onClose: () => void }) {
           </button>
           {genreOpen && (
             <div className="ml-8 flex flex-col gap-0.5">
-              {GENRES.map((g) => (
-                <span key={g} className="text-sm text-slate-400 hover:text-white py-2 px-3 rounded-lg hover:bg-slate-800/60 transition-colors cursor-pointer">
-                  {g}
-                </span>
+              {GENRE_LIST.map((g) => (
+                <Link key={g.value} to={`/the-loai/${g.value}`} onClick={onClose} className="text-sm text-slate-400 hover:text-white py-2 px-3 rounded-lg hover:bg-slate-800/60 transition-colors">
+                  {g.label}
+                </Link>
               ))}
             </div>
           )}
@@ -115,9 +113,9 @@ function MenuPanel({ onClose }: { onClose: () => void }) {
           {countryOpen && (
             <div className="ml-8 flex flex-col gap-0.5">
               {COUNTRIES.map((c) => (
-                <span key={c.slug} className="text-sm text-slate-400 hover:text-white py-2 px-3 rounded-lg hover:bg-slate-800/60 transition-colors cursor-pointer">
+                <Link key={c.slug} to={`/quoc-gia/${c.slug}`} onClick={onClose} className="text-sm text-slate-400 hover:text-white py-2 px-3 rounded-lg hover:bg-slate-800/60 transition-colors">
                   {c.name}
-                </span>
+                </Link>
               ))}
             </div>
           )}
@@ -293,6 +291,9 @@ export default function Account() {
             value={`${(profile.balance || 0).toLocaleString('vi-VN')}đ`} tone="green" />
         )}
         <Divider />
+        <Row icon={MessageCircle} label="Đoạn chat (tin nhắn riêng)" to="/tin-nhan" iconClass="text-sky-400" badge="NEW" />
+        <Row icon={UserPlus} label="Bạn bè & lời mời kết bạn" to="/ban-be" iconClass="text-pink-400" />
+        <Row icon={Palette} label="Tuỳ chỉnh giao diện" to="/giao-dien" iconClass="text-violet-400" />
         <Row icon={Clapperboard} label="Phòng Chiếu (Cinema)" to="/cinema" />
         <Row icon={Users} label="Xem chung" onClick={openWatchRoom} badge="NEW" iconClass="text-emerald-400" />
         <Row icon={LayoutGrid} label="Menu duyệt phim" onClick={() => setShowMenu(true)} />

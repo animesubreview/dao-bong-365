@@ -4,8 +4,11 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, History, Heart, X, Loader2, LogIn, LogOut,
   ChevronDown, UserCog,
-  Bell, Users, Check, Copy,
+  Bell, Users, Check, Copy, Palette, Compass,
 } from 'lucide-react';
+import MessengerButton from './social/MessengerButton';
+import { openThemeStudio } from './ThemeStudio';
+import { GENRE_LIST } from '../lib/taxonomy';
 import { cn } from '../lib/utils';
 import { movieApi } from '../services/api';
 import { Movie } from '../types';
@@ -158,9 +161,9 @@ export default function Header() {
     if (!header) return;
     const onScroll = () => {
       if (window.scrollY > 60) {
-        header.style.background = 'rgba(10,10,10,0.97)';
+        header.style.background = 'var(--header-solid)';
         header.style.backdropFilter = 'blur(20px)';
-        header.style.borderBottomColor = 'rgba(255,255,255,0.06)';
+        header.style.borderBottomColor = 'var(--border)';
       } else {
         header.style.background = 'transparent';
         header.style.backdropFilter = 'none';
@@ -228,34 +231,6 @@ export default function Header() {
     navigate(`/phim/${movie.slug}`);
   };
 
-  const handleNapThe = async () => {
-    if (!session) { setNapMsg({ text: 'Bạn cần đăng nhập!', ok: false }); return; }
-    if (!napSerial.trim() || !napCode.trim()) { setNapMsg({ text: 'Nhập đầy đủ serial và mã thẻ!', ok: false }); return; }
-    setNapLoading(true); setNapMsg(null);
-    const result = await submitManualTopup(session.uid, session.username, napTelco, napSerial, napCode, napAmount);
-    setNapLoading(false);
-    if (result.ok) {
-      setNapMsg({ text: '✅ Gửi thành công! Admin sẽ duyệt sớm.', ok: true });
-      setNapSerial(''); setNapCode('');
-    } else {
-      setNapMsg({ text: result.error || 'Gửi thất bại!', ok: false });
-    }
-  };
-
-  const handleBuyVip = async (tier: VipTier) => {
-    if (!session) return;
-    setVipLoading(true); setVipMsg(null);
-    const result = await purchaseVip(session.uid, tier);
-    setVipLoading(false);
-    if (result.ok) {
-      setVipMsg({ text: '🎉 Mua VIP thành công!', ok: true });
-      const fresh = await getUserProfile(session.uid);
-      if (fresh) setSession(fresh);
-    } else {
-      setVipMsg({ text: result.error || 'Mua thất bại!', ok: false });
-    }
-  };
-
   const openWatchRoomModal = () => {
     setShowWatchRoomModal(true);
     setCreatedRoomId(null);
@@ -290,17 +265,18 @@ export default function Header() {
           <Link to="/" className="shrink-0"><Logo settings={settings} /></Link>
 
           {/* Desktop nav links */}
-          <nav ref={navMenuRef} className="hidden lg:flex items-center gap-1 ml-8 shrink-0">
+          <nav ref={navMenuRef} className="hidden xl:flex items-center gap-0.5 ml-4 2xl:ml-8 shrink-0">
             {[
               { to: '/', label: t('home') },
               { to: '/type/phim-bo', label: t('series') },
               { to: '/type/phim-le', label: t('movies') },
               { to: '/type/hoat-hinh', label: t('anime') },
-              { to: '/type/phim-chieu-rap', label: t('cinema') },
-              { to: '/tv-truc-tuyen', label: t('tv') },
-            ].map(l => (
+              { to: '/loc-phim', label: 'Khám phá' },
+              { to: '/type/phim-chieu-rap', label: t('cinema'), wide: true },
+              { to: '/tv-truc-tuyen', label: t('tv'), wide: true },
+            ].map((l: { to: string; label: string; wide?: boolean }) => (
               <Link key={l.to} to={l.to}
-                className={cn('px-3 py-1.5 text-[15px] font-bold transition-colors whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,.7)]',
+                className={cn(l.wide && 'hidden 2xl:inline-block', 'px-2 2xl:px-3 py-1.5 text-[14.5px] 2xl:text-[15px] font-bold transition-colors whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,.7)]',
                   location.pathname === l.to ? 'text-green-400' : 'text-white/70 hover:text-white')}>
                 {l.label}
               </Link>
@@ -316,8 +292,13 @@ export default function Header() {
                 <div className="absolute top-full left-0 mt-2 w-[440px] bg-slate-900 border border-slate-700/60 rounded-2xl shadow-2xl z-50 p-3 max-h-[70vh] overflow-y-auto">
                   <div className="flex flex-wrap gap-1 pb-2 mb-2 border-b border-slate-800">
                     {[
+                      { to: '/type/phim-chieu-rap', label: t('cinema') },
+                      { to: '/tv-truc-tuyen', label: t('tv') },
                       { to: '/type/song-ngu', label: t('bilingual') },
                       { to: '/chat', label: 'Chat Cộng Đồng' },
+                      { to: '/tin-nhan', label: 'Tin Nhắn' },
+                      { to: '/ban-be', label: 'Bạn Bè' },
+                      { to: '/giao-dien', label: 'Giao Diện' },
                       { to: '/lich-chieu', label: 'Lịch Chiếu' },
                       { to: '/truyen-tranh', label: 'Truyện Tranh' },
                     ].map(l => (
@@ -329,9 +310,9 @@ export default function Header() {
                   </div>
                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider px-1 mb-1">{t('genres')}</p>
                   <div className="grid grid-cols-3 gap-1 mb-3">
-                    {GENRES.map(g => (
-                      <Link key={g} to={`/type/${g}`} onClick={() => setOpenNavMenu(null)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors truncate">{g}</Link>
+                    {GENRE_LIST.map(g => (
+                      <Link key={g.value} to={`/the-loai/${g.value}`} onClick={() => setOpenNavMenu(null)}
+                        className="px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors truncate">{g.label}</Link>
                     ))}
                   </div>
                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider px-1 mb-1">{t('countries')}</p>
@@ -351,7 +332,7 @@ export default function Header() {
           {/* Tìm kiếm — icon riêng cho mobile, mở thẳng trang /search */}
           <Link
             to="/search"
-            className="md:hidden p-1.5 text-slate-300 hover:text-white transition-colors shrink-0"
+            className="hidden sm:block md:hidden p-1.5 text-slate-300 hover:text-white transition-colors shrink-0"
             aria-label="Tìm kiếm phim"
           >
             <Search size={19} />
@@ -441,6 +422,17 @@ export default function Header() {
           <AppDownloadHeaderButton />
           <LanguagePicker />
           <ThemeToggle />
+
+          {/* Tuỳ chỉnh toàn bộ giao diện (màu, phông, hiệu ứng...) */}
+          <button onClick={openThemeStudio} className="hidden sm:block p-1.5 text-slate-300 hover:text-white transition-colors shrink-0" aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
+            <Palette size={19} />
+          </button>
+          <Link to="/loc-phim" className="hidden md:block xl:hidden p-1.5 text-slate-300 hover:text-white transition-colors shrink-0" aria-label="Lọc phim" title="Lọc phim">
+            <Compass size={19} />
+          </Link>
+
+          {/* Messenger: tin nhắn riêng + lời mời kết bạn */}
+          <MessengerButton />
 
           {/* Chuông thông báo — thay cho icon tài khoản cũ trên mobile */}
           <Link

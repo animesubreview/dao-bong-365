@@ -8,9 +8,9 @@ const CSS = `
 .pg-ar:active:not(:disabled){transform:scale(.9)}
 .pg-ar:disabled{opacity:.3;cursor:default}
 .pg-ar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pg-nav button:focus-visible{outline:2px solid #22c55e;outline-offset:1px}
+.pg-nav button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 .pg-sl{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:32px;gap:2px}
-.pg-pill{position:absolute;left:0;top:0;width:32px;height:36px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 6px 16px -6px rgba(34,197,94,.6);transform:translateX(var(--x,0px));transition:transform .55s cubic-bezier(.34,1.45,.64,1)}
+.pg-pill{position:absolute;left:0;top:0;width:32px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));box-shadow:0 6px 16px -6px rgba(var(--accent-rgb),.6);transform:translateX(var(--x,0px));transition:transform .55s cubic-bezier(.34,1.45,.64,1)}
 .pg-pill.sq{animation:pg-sq .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes pg-sq{35%{scale:1.22 .9}}
 .pg-n{position:relative;width:32px;height:36px;padding:0;border:0;border-radius:10px;background:none;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-muted,#9ca3af);overflow:hidden;cursor:pointer;transition:color .3s,background .2s}

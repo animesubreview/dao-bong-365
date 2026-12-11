@@ -227,7 +227,7 @@ export default function Banner({ movies }: BannerProps) {
 
         <div className="flex items-center gap-3">
           <Link to={detailPath(movie)} aria-label="Xem phim"
-            className="w-14 h-14 rounded-full bg-[var(--primary)] text-slate-950 flex items-center justify-center shadow-[0_0_34px_-2px_rgba(34,197,94,.7)] hover:scale-105 active:scale-95 transition-transform" style={{ textShadow: 'none' }}>
+            className="w-14 h-14 rounded-full bg-[var(--primary)] text-slate-950 flex items-center justify-center shadow-[0_0_34px_-2px_rgba(var(--accent-rgb),.7)] hover:scale-105 active:scale-95 transition-transform" style={{ textShadow: 'none' }}>
             <Play size={22} className="fill-current ml-0.5" />
           </Link>
           <button type="button" aria-label="Yêu thích" onClick={() => toggleFavorite(movie)}
@@ -334,7 +334,7 @@ export default function Banner({ movies }: BannerProps) {
                 willChange: 'transform, opacity',
                 borderColor: isCenter ? 'rgba(255,255,255,0.9)' : undefined,
                 borderWidth: isCenter ? 2 : 1,
-                boxShadow: isCenter ? '0 28px 60px -14px rgba(0,0,0,.75), 0 0 46px -8px rgba(34,197,94,.4)' : undefined,
+                boxShadow: isCenter ? '0 28px 60px -14px rgba(0,0,0,.75), 0 0 46px -8px rgba(var(--accent-rgb),.4)' : undefined,
               }}
             >
               <PosterImg

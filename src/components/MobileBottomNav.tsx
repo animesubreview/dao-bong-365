@@ -32,6 +32,8 @@ export default function MobileBottomNav() {
   }, []);
 
   // Trang không thuộc 5 mục (vd. chi tiết phim) → giữ giọt nước ở mục gần nhất
+  // Đang mở 1 cuộc trò chuyện → nhường chỗ cho ô soạn tin (giống Messenger)
+  if (pathname.startsWith('/tin-nhan/')) return null;
   const found = ROUTES.findIndex((r) => r.match(pathname));
   if (found >= 0) lastActive.current = found;
   const active = lastActive.current;

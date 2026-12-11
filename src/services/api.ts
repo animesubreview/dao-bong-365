@@ -849,6 +849,37 @@ export const movieApi = {
     };
   },
 
+  /**
+   * Khám phá / Lọc phim nâng cao (trang /loc-phim). Chọn endpoint phù hợp nhất của KKPhim:
+   *  có loại phim → /v1/api/danh-sach/{loai} · chỉ thể loại → /v1/api/the-loai/{slug}
+   *  chỉ quốc gia → /v1/api/quoc-gia/{slug} · chỉ năm → /v1/api/nam/{year} · không lọc → phim-moi-cap-nhat
+   */
+  discover: async (params: {
+    type?: string; category?: string; country?: string; year?: string;
+    lang?: string; sortField?: string; sortType?: 'asc' | 'desc'; page?: number; limit?: number;
+  }): Promise<APIResponse<Movie>> => {
+    const { type = '', category = '', country = '', year = '', lang = '', sortField = 'modified.time', sortType = 'desc', page = 1, limit = 24 } = params;
+    const q = new URLSearchParams({ page: String(page), limit: String(limit), sort_field: sortField, sort_type: sortType });
+    let base: string;
+    if (type) { base = `/v1/api/danh-sach/${type}`; if (category) q.set('category', category); if (country) q.set('country', country); if (year) q.set('year', year); }
+    else if (category) { base = `/v1/api/the-loai/${category}`; if (country) q.set('country', country); if (year) q.set('year', year); }
+    else if (country) { base = `/v1/api/quoc-gia/${country}`; if (year) q.set('year', year); }
+    else if (year) { base = `/v1/api/nam/${year}`; }
+    else if (lang) { base = `/v1/api/danh-sach/${lang === 'thuyet-minh' ? 'phim-thuyet-minh' : lang === 'long-tieng' ? 'phim-long-tieng' : 'phim-vietsub'}`; }
+    else { try { return await movieApi.getNewUpdates(page); } catch { base = `/v1/api/danh-sach/phim-bo`; } }
+    if (lang) q.set('sort_lang', lang);
+    const empty = { status: true, items: [] as Movie[], pagination: { totalItems: 0, totalItemsPerPage: limit, currentPage: page, totalPages: 1 } };
+    try {
+      const response = await apiFetch(`${base}?${q.toString()}`);
+      const data = await response.json();
+      return {
+        status: data.status,
+        items: data.data?.items || [],
+        pagination: data.data?.params?.pagination || empty.pagination,
+      };
+    } catch { return empty; }
+  },
+
   getImageUrl: (path: any) => {
     if (!path) return '';
 

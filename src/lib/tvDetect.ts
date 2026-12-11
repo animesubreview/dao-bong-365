@@ -72,15 +72,15 @@ export function injectTVStyles(): void {
 
     /* Focus ring nổi bật cho remote control */
     *:focus {
-      outline: 3px solid #22c55e !important;
+      outline: 3px solid var(--primary) !important;
       outline-offset: 4px !important;
-      box-shadow: 0 0 0 6px rgba(34,197,94,0.2) !important;
+      box-shadow: 0 0 0 6px rgba(var(--accent-rgb),0.2) !important;
     }
     *:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
     *:focus-visible {
-      outline: 3px solid #22c55e !important;
+      outline: 3px solid var(--primary) !important;
       outline-offset: 4px !important;
-      box-shadow: 0 0 0 6px rgba(34,197,94,0.2) !important;
+      box-shadow: 0 0 0 6px rgba(var(--accent-rgb),0.2) !important;
     }
 
     /* Nút & link lớn hơn cho remote */
@@ -129,9 +129,9 @@ export function injectTVStyles(): void {
       position: fixed;
       bottom: 16px;
       right: 16px;
-      background: rgba(34,197,94,0.15);
-      border: 1px solid rgba(34,197,94,0.4);
-      color: #4ade80;
+      background: rgba(var(--accent-rgb),0.15);
+      border: 1px solid rgba(var(--accent-rgb),0.4);
+      color: var(--primary-light);
       font-size: 11px;
       font-weight: 800;
       padding: 6px 12px;

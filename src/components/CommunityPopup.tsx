@@ -64,7 +64,7 @@ export default function CommunityPopup() {
         @keyframes cp-overlay-out { from { opacity: 1 } to { opacity: 0 } }
         @keyframes cp-card-in { from { opacity: 0; transform: translateY(28px) scale(.9) } to { opacity: 1; transform: none } }
         @keyframes cp-card-out { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(12px) scale(.94) } }
-        @keyframes cp-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.55) } 50% { box-shadow: 0 0 0 10px rgba(34,197,94,0) } }
+        @keyframes cp-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),.55) } 50% { box-shadow: 0 0 0 10px rgba(var(--accent-rgb),0) } }
         @keyframes cp-shine { 0% { transform: translateX(-120%) skewX(-20deg) } 60%,100% { transform: translateX(260%) skewX(-20deg) } }
         .cp-overlay { animation: ${closing ? 'cp-overlay-out' : 'cp-overlay-in'} .22s ease forwards }
         .cp-card { animation: ${closing ? 'cp-card-out' : 'cp-card-in'} .32s cubic-bezier(.17,.67,.35,1.12) forwards }

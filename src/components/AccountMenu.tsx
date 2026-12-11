@@ -8,10 +8,10 @@ const CSS = `
 .am-av{position:relative;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#1e293b;overflow:hidden;cursor:pointer;box-shadow:0 0 0 0 transparent;transition:box-shadow .3s,transform .45s cubic-bezier(.34,1.45,.64,1)}
 .am-av:hover{transform:scale(1.06)}
 .am-av:active{transform:scale(.94);transition-duration:.3s,.1s}
-.am-av[aria-expanded="true"]{box-shadow:0 0 0 3px var(--bg,#0a0c12),0 0 0 5px #22c55e}
-.am-av:focus-visible{outline:2px solid #22c55e;outline-offset:3px}
+.am-av[aria-expanded="true"]{box-shadow:0 0 0 3px var(--bg,#0a0c12),0 0 0 5px var(--primary)}
+.am-av:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .am-av img{display:block;width:100%;height:100%;object-fit:cover}
-.am-dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2.5px var(--bg,#0a0c12);pointer-events:none}
+.am-dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2.5px var(--bg,#0a0c12);pointer-events:none}
 .am-m{position:absolute;right:0;top:calc(100% + 12px);width:230px;padding:6px;border-radius:16px;background:var(--surface,#10131c);box-shadow:inset 0 0 0 1px var(--border,rgba(255,255,255,.1)),0 22px 44px -18px rgba(0,0,0,.7),0 4px 12px -6px rgba(0,0,0,.4);transform-origin:calc(100% - 19px) -12px;transform:scale(.16);opacity:0;visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .28s;z-index:60}
 .am-m::before{content:"";position:absolute;right:15px;top:-5px;width:10px;height:10px;border-radius:2px;background:var(--surface,#10131c);box-shadow:-1px -1px 0 0 var(--border,rgba(255,255,255,.1));transform:rotate(45deg)}
 .am.open .am-m{transform:none;opacity:1;visibility:visible;transition:transform .55s cubic-bezier(.34,1.45,.64,1),opacity .15s,visibility 0s}

@@ -1,4 +1,5 @@
 import AdminBannerPins from '../components/AdminBannerPins';
+import { PRESETS as THEME_PRESETS } from '../lib/themeEngine';
 import { AppHomeAdmin, AppMoviesAdmin, AppNoticeAdmin, AppDownloadAdmin } from './admin/AdminApp';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
@@ -96,6 +97,7 @@ const DEFAULT_SETTINGS = {
   manualCopyWarning: 'Video thuộc bản quyền độc quyền của Đảo Phim. Nghiêm cấm sao chép, re-upload dưới mọi hình thức khi chưa được cho phép.',
   manualCopyWarningEnabled: true,
   apiBaseUrl: '',
+  themePreset: '',
   authorName: 'Đức Tài',
   accentColor: 'indigo',
   adminPassword: '',
@@ -3682,6 +3684,18 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   className="input-field font-mono text-sm"
                   placeholder="https://phimapi.com"
                 />
+              </InputRow>
+
+              <InputRow label="Giao diện mặc định của website" hint="Áp dụng cho khách chưa tự chỉnh giao diện. Người xem vẫn đổi được trong nút bảng màu trên thanh menu (hoặc trang /giao-dien).">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[{ id: '', name: 'Đảo Phim (gốc)', accent: '#22c55e' }, ...THEME_PRESETS.filter(p => p.id !== 'dao-phim').map(p => ({ id: p.id, name: p.name, accent: p.prefs.accent || '#22c55e' }))].map(p => (
+                    <button key={p.id || 'default'} type="button" onClick={() => setSettings(s => ({ ...s, themePreset: p.id }))}
+                      className={cn('flex items-center gap-2 px-3 py-2 rounded-xl border text-left text-sm font-bold transition-all',
+                        (settings.themePreset || '') === p.id ? 'border-[var(--primary)] bg-[rgba(var(--accent-rgb),.12)] text-white' : 'border-slate-700 text-slate-300 hover:border-slate-500')}>
+                      <span className="w-4 h-4 rounded-full shrink-0" style={{ background: p.accent }} />{p.name}
+                    </button>
+                  ))}
+                </div>
               </InputRow>
             </div>
             </SectionCard>

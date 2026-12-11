@@ -279,9 +279,10 @@ export default function MovieDetail() {
                 <Heart size={26} className={cn(isFavorite ? 'fill-current text-red-500' : 'fill-current text-white')} />
                 <span className="text-[13px] font-semibold">Yêu thích</span>
               </button>
-              <button onClick={toggleFavorite} className={iconBtn}>
-                {isFavorite ? <Check size={26} className="text-green-400" /> : <Plus size={26} />}
-                <span className="text-[13px] font-semibold">{isFavorite ? 'Đã thêm' : 'Thêm vào'}</span>
+              {/* Gửi phim cho bạn bè qua Đoạn chat (thay nút "Thêm vào" trùng chức năng Yêu thích) */}
+              <button onClick={() => navigate(`/tin-nhan?${new URLSearchParams({ share: movie.slug, name: movie.name, poster: movieApi.getImageUrl(movie.thumb_url || movie.poster_url), ...(movie.year ? { year: String(movie.year) } : {}) })}`)} className={iconBtn}>
+                <MessageCircle size={25} />
+                <span className="text-[13px] font-semibold">Gửi bạn bè</span>
               </button>
               <button onClick={share} className={iconBtn}>
                 {shared ? <Check size={24} className="text-green-400" /> : <Share2 size={24} />}

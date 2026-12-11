@@ -130,7 +130,7 @@ function PosterCard({ m, color }: { m: Movie; color: string }) {
       <p className="mt-2 font-bold text-[13px] md:text-[15px] text-slate-100 line-clamp-2 leading-snug group-hover:text-green-400 transition-colors">{dec(m.name)}</p>
       <div className="flex items-center justify-between gap-2 text-[11px] md:text-[13px] mt-0.5">
         <span className="text-slate-500 truncate">{dec(m.origin_name)}</span>
-        {m.year ? <span className="shrink-0 font-semibold" style={{ color: '#4ade80' }}>{m.year}</span> : null}
+        {m.year ? <span className="shrink-0 font-semibold" style={{ color: 'var(--primary-light)' }}>{m.year}</span> : null}
       </div>
     </Link>
   );

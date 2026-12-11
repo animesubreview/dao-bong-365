@@ -43,6 +43,21 @@ export default defineConfig(() => {
     build: {
       // Target Chrome 56+ để hỗ trợ Samsung TV Tizen 5
       target: ['chrome56', 'safari11', 'firefox78'],
+      chunkSizeWarningLimit: 700,
+      rollupOptions: {
+        output: {
+          // Tách thư viện lớn ra file riêng: trình duyệt cache lâu dài, đổi code site không phải tải lại thư viện
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('hls.js')) return 'vendor-hls';
+            if (id.includes('@supabase')) return 'vendor-supabase';
+            if (/[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
+            if (id.includes('motion') || id.includes('framer')) return 'vendor-motion';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            return undefined;
+          },
+        },
+      },
     },
   };
 });

@@ -4,6 +4,8 @@ import { AtSign, Calendar, Clock, Film, Flame, MessageSquare, Trophy, X } from '
 import { getUserProfile, UserProfile } from '../lib/auth';
 import { getProfileExtras, getUserStats, levelOf, levelProgress, titleOf, ProfileExtras, UserStats } from '../lib/userStats';
 import ProfileBanner from './ProfileBanner';
+import FriendButton from './social/FriendButton';
+import { Link } from 'react-router-dom';
 
 interface Props { uid: string; fallbackName: string; fallbackAvatar: string; onClose: () => void; onMention: (name: string) => void }
 
@@ -152,6 +154,11 @@ export default function ProfileCard({ uid, fallbackName, fallbackAvatar, onClose
               <i className="pc-shim absolute inset-y-0 w-1/4 bg-gradient-to-r from-transparent via-white/50 to-transparent -skew-x-12" />
               <AtSign size={19} className="relative" /><span className="relative">Nhắc tên / Phản hồi</span>
             </button>
+            {/* Kết bạn / nhắn tin riêng */}
+            <div className="mt-3 flex items-center justify-center gap-2 flex-wrap" onClick={e => { if ((e.target as HTMLElement).closest('a,button[data-nav]')) onClose(); }}>
+              <FriendButton uid={uid} size="sm" />
+              <Link to={`/u/${uid}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white/[0.07] text-slate-200 border border-white/10 hover:bg-white/[0.12]">Trang cá nhân</Link>
+            </div>
           </div>
         </div>
       </div>

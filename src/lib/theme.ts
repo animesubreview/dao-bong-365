@@ -1,19 +1,20 @@
-// Chế độ ngày / đêm. Mặc định: ĐÊM (giao diện gốc). Lưu lựa chọn trong localStorage.
+// Chế độ ngày / đêm — lớp tương thích cũ, nay chạy trên Theme Engine (src/lib/themeEngine.ts).
+// ThemeToggle / thanh điều hướng mobile vẫn gọi getTheme()/setTheme() như trước.
+import { getPrefs, setPrefs, applyPrefs, resolvedMode } from './themeEngine';
+
 export type Theme = 'dark' | 'light';
-const KEY = 'dp_theme';
 
 export function getTheme(): Theme {
-  try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+  return resolvedMode(getPrefs()) === 'light' ? 'light' : 'dark';
 }
 
-export function applyTheme(t: Theme) {
-  const el = document.documentElement;
-  if (t === 'light') el.setAttribute('data-theme', 'light'); else el.removeAttribute('data-theme');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f4f2ee' : '#22c55e');
+export function applyTheme(_t?: Theme) {
+  applyPrefs(getPrefs());
 }
 
 export function setTheme(t: Theme) {
-  try { localStorage.setItem(KEY, t); } catch {}
-  applyTheme(t);
-  window.dispatchEvent(new Event('dp-theme'));
+  const cur = getPrefs();
+  // Giữ OLED nếu người dùng đang dùng OLED và bấm về "tối"
+  const mode = t === 'light' ? 'light' : (cur.mode === 'amoled' ? 'amoled' : 'dark');
+  setPrefs({ mode }, { keepPreset: false });
 }

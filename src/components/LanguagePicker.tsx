@@ -5,10 +5,10 @@ import { LANGS, Lang, setLang, useLang } from '../lib/i18n';
 const CSS = `
 .lp{position:relative;flex:none}
 .lp-b{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 9px 0 8px;border:0;border-radius:19px;background:var(--surface,#10131c);color:var(--text,#fff);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:inset 0 0 0 1px var(--border,rgba(255,255,255,.14)),0 6px 16px -10px rgba(0,0,0,.6);transition:box-shadow .2s,transform .4s cubic-bezier(.34,1.45,.64,1)}
-.lp-b:hover{box-shadow:inset 0 0 0 1px rgba(34,197,94,.6),0 8px 18px -10px rgba(0,0,0,.6)}
+.lp-b:hover{box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.6),0 8px 18px -10px rgba(0,0,0,.6)}
 .lp-b:active{transform:scale(.96)}
-.lp-b:focus-visible{outline:2px solid #22c55e;outline-offset:3px}
-.lp-g{width:22px;height:22px;flex:none;color:#22c55e}
+.lp-b:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.lp-g{width:22px;height:22px;flex:none;color:var(--primary)}
 .lp-g svg{width:22px;height:22px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .lp-g.spin .mer{animation:lp-roll .9s cubic-bezier(.3,.7,.2,1)}
 .lp-g.spin svg{animation:lp-tilt .9s cubic-bezier(.34,1.45,.64,1)}
@@ -29,7 +29,7 @@ const CSS = `
 .lp-o:hover,.lp-o.act{background:var(--surface-2,#171b27)}
 .lp-o span{flex:1}
 .lp-o em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em;color:#8e8a97}
-.lp-o svg{width:16px;height:16px;fill:none;stroke:#22c55e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s cubic-bezier(.34,1.45,.64,1)}
+.lp-o svg{width:16px;height:16px;fill:none;stroke:var(--primary);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s cubic-bezier(.34,1.45,.64,1)}
 .lp-o[aria-selected="true"]{font-weight:600}
 .lp-o[aria-selected="true"] svg{opacity:1;transform:none}
 .lp-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

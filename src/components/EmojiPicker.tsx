@@ -42,17 +42,17 @@ const CSS = `
 .ep-sr{position:relative;display:block}
 .ep-sr svg{position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;fill:none;stroke:#8e8a97;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
 .ep-q{width:100%;height:32px;padding:0 10px 0 31px;border:0;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:16px;color:inherit;outline:none;transition:box-shadow .2s}
-.ep-q:focus{box-shadow:inset 0 0 0 1px #22c55e,0 0 0 3px rgba(34,197,94,.18)}
+.ep-q:focus{box-shadow:inset 0 0 0 1px var(--primary),0 0 0 3px rgba(var(--accent-rgb),.18)}
 .ep-rc{display:flex;align-items:center;height:34px;margin:4px 0 2px;padding:0 0 0 6px;border-bottom:1px solid rgba(255,255,255,.1)}
 .ep-rc>svg{flex:none;width:14px;height:14px;margin-right:6px;fill:none;stroke:#8e8a97;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ep-rl{display:flex;flex:1;min-width:0;overflow:hidden}
 .ep-tabs{position:relative;display:flex;height:30px;margin:2px 0 3px}
 .ep-tab{position:relative;z-index:1;flex:1;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:none;color:#8e8a97;cursor:pointer;transition:color .25s}
 .ep-tab:hover{color:#cbd5e1}
-.ep-tab.on{color:#22c55e}
+.ep-tab.on{color:var(--primary)}
 .ep-tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.34,1.8,.5,1)}
 .ep-tab.on svg{transform:scale(1.12)}
-.ep-ind{position:absolute;left:0;top:2px;bottom:2px;width:20%;border-radius:8px;background:rgba(34,197,94,.14);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.34,1.35,.5,1),opacity .2s}
+.ep-ind{position:absolute;left:0;top:2px;bottom:2px;width:20%;border-radius:8px;background:rgba(var(--accent-rgb),.14);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.34,1.35,.5,1),opacity .2s}
 .ep-tabs.off .ep-ind{opacity:0}
 .ep-g{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:30px;height:90px;overflow:hidden}
 .ep-e{position:relative;display:grid;place-items:center;width:100%;height:30px;padding:0;border:0;border-radius:9px;background:none;font-size:20px;line-height:1;cursor:pointer;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}

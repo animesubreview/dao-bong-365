@@ -7,8 +7,14 @@ import MobileBottomNav from './components/MobileBottomNav';
 import LiveNotice from './components/LiveNotice';
 import NotificationDisplay from './components/NotificationDisplay';
 import Home from './pages/Home';
-import MovieDetail from './pages/MovieDetail';
-import Watch from './pages/Watch';
+// Trang chi tiết & xem phim nạp lười: hls.js + trình phát (~600KB) không còn nằm trong gói khởi động
+const MovieDetail = lazy(() => import('./pages/MovieDetail'));
+const Watch = lazy(() => import('./pages/Watch'));
+const Messages = lazy(() => import('./pages/Messages'));
+const Friends = lazy(() => import('./pages/Friends'));
+const UserProfile = lazy(() => import('./pages/UserProfile'));
+const Discover = lazy(() => import('./pages/Discover'));
+const Appearance = lazy(() => import('./pages/Appearance'));
 const PlayerStudio = lazy(() => import('./pages/PlayerStudio'));
 const Search = lazy(() => import('./pages/Search'));
 const History = lazy(() => import('./pages/History'));
@@ -41,108 +47,65 @@ import { getGeoResult, getGeoblockEnabled, GeoResult } from './lib/geoblock';
 import ClickAd from './components/ClickAd';
 import AdBanner from './components/AdBanner';
 import { startPresence } from './lib/presence';
-import ChatTong from './components/ChatTong';
+const ChatTong = lazy(() => import('./components/ChatTong'));
+import ThemeStudioDrawer from './components/ThemeStudio';
+import CommandPalette from './components/CommandPalette';
+import SocialHub from './components/social/SocialHub';
+import AppUtilities, { RouteFallback } from './components/AppUtilities';
+import { startThemeSync } from './lib/themeSync';
 
-function LoadingScreen({ fadeOut }: { fadeOut: boolean }) {
-  return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0, right: 0, bottom: 0, left: 0,
-        zIndex: 9999,
-        backgroundColor: '#0a0a0f',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: fadeOut ? 0 : 1,
-        transition: 'opacity 0.7s ease',
-        pointerEvents: fadeOut ? 'none' : 'all',
-      }}
-    >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap');
-
-        @keyframes kk-pop {
-          0%   { opacity: 0; transform: scale(0.85); }
-          100% { opacity: 1; transform: scale(1); }
-        }
-        @keyframes kk-glow-soft {
-          0%, 100% { box-shadow: 0 0 36px rgba(34,197,94,0.35), 0 0 70px rgba(34,197,94,0.15); }
-          50%       { box-shadow: 0 0 52px rgba(34,197,94,0.55), 0 0 100px rgba(34,197,94,0.25); }
-        }
-        .kk-logo-wrap {
-          animation: kk-pop 0.45s cubic-bezier(.22,1,.36,1) both;
-        }
-        .kk-glow-box {
-          animation: kk-glow-soft 2.5s ease-in-out 0.45s infinite;
-        }
-      `}</style>
-
-      {/* Logo image — thẻ pill nền đen bo góc + viền glow xanh */}
-      <div className="kk-logo-wrap" style={{ position: 'relative' }}>
-        <div
-          className="kk-glow-box"
-          style={{
-            position: 'relative',
-            padding: '18px 28px',
-            borderRadius: 24,
-            backgroundColor: '#111318',
-            border: '1px solid rgba(34,197,94,0.25)',
-          }}
-        >
-          <img
-            src="/assets/logo-daophim.png"
-            alt="Đảo Phim"
-            style={{ height: 64, width: 'auto', display: 'block', position: 'relative', zIndex: 1 }}
-          />
-        </div>
-      </div>
-    </div>
-  );
+// Màn hình chờ giờ là HTML/CSS tĩnh trong index.html (#dp-splash) → hiện ngay từ byte đầu tiên,
+// tự biến mất khi React vẽ xong. Không còn bắt người xem chờ cố định 2,95 giây như trước.
+function hideSplash() {
+  const el = document.getElementById('dp-splash');
+  if (!el) return;
+  el.style.opacity = '0';
+  setTimeout(() => el.remove(), 400);
 }
 
+const GEO_FLAG = 'dp_geo_enabled';
+const GEO_RESULT = 'dp_geo_result';
+
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [fadeOut, setFadeOut] = useState(false);
   const [maintenance, setMaintenance] = useState<MaintenanceConfig>(DEFAULT_MAINTENANCE);
   const [maintenanceLoaded, setMaintenanceLoaded] = useState(false);
   // ── Geo-blocking ──────────────────────────────────────────────────────
-  const [geoResult, setGeoResult] = useState<GeoResult>('loading');
+  // Nhớ kết quả lần trước: nếu admin đang TẮT chặn IP (hoặc IP đã được xác nhận VN trong phiên này)
+  // thì vào web ngay, kiểm tra lại ở nền — không bắt người xem chờ 1 lượt gọi Supabase mỗi lần mở web.
+  const [geoResult, setGeoResult] = useState<GeoResult>(() => {
+    try {
+      if (localStorage.getItem(GEO_FLAG) === '0') return 'vn';
+      const r = sessionStorage.getItem(GEO_RESULT);
+      if (r === 'vn' || r === 'error') return r as GeoResult;
+    } catch {}
+    return 'loading';
+  });
   const [geoblockEnabled, setGeoblockEnabled] = useState<boolean | null>(null);
+  void geoblockEnabled;
 
-  useEffect(() => {
-    const fadeTimer = setTimeout(() => setFadeOut(true), 2200);
-    const hideTimer = setTimeout(() => setIsLoading(false), 2950);
-    return () => { clearTimeout(fadeTimer); clearTimeout(hideTimer); };
-  }, []);
-
-  useEffect(() => {
-    const unsub = subscribeMaintenanceConfig(cfg => {
-      setMaintenance(cfg);
-      setMaintenanceLoaded(true);
-    });
-    return unsub;
-  }, []);
-
-  // Kiểm tra IP khi app khởi động — chỉ chặn nếu admin bật tính năng
   useEffect(() => {
     getGeoblockEnabled().then(enabled => {
       setGeoblockEnabled(enabled);
+      try { localStorage.setItem(GEO_FLAG, enabled ? '1' : '0'); } catch {}
       if (enabled) {
-        getGeoResult().then(setGeoResult);
+        getGeoResult().then(r => { setGeoResult(r); try { sessionStorage.setItem(GEO_RESULT, r); } catch {} });
       } else {
-        setGeoResult('vn'); // Bỏ qua check IP nếu tính năng đã tắt
+        setGeoResult('vn');
       }
     });
   }, []);
 
-  // Chốt chặn cuối: nếu sau 15 giây vẫn chưa có kết quả kiểm tra IP (mạng/Supabase treo)
-  // thì cho vào web luôn, không để người dùng nhìn spinner mãi.
+  // Chốt chặn cuối: sau 15 giây vẫn chưa có kết quả (mạng/Supabase treo) thì cho vào web luôn.
   useEffect(() => {
     const t = setTimeout(() => setGeoResult(prev => (prev === 'loading' ? 'error' : prev)), 15000);
     return () => clearTimeout(t);
   }, []);
+
+  // Đồng bộ giao diện theo tài khoản + giao diện mặc định do admin chọn
+  useEffect(() => startThemeSync(), []);
+
+  // Ẩn splash khi đã có thứ để hiển thị
+  useEffect(() => { if (geoResult !== 'loading') hideSplash(); }, [geoResult]);
 
   // Theo doi presence realtime
   useEffect(() => {
@@ -150,28 +113,8 @@ export default function App() {
     return stop;
   }, []);
 
-  if (isLoading) {
-    return <LoadingScreen fadeOut={fadeOut} />;
-  }
-
-  // Vẫn đang kiểm tra IP → hiện spinner nhỏ, không block
-  if (geoResult === 'loading') {
-    return (
-      <div style={{
-        position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#0a0a0f',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        <div style={{
-          width: 40, height: 40,
-          border: '3px solid rgba(34,197,94,0.2)',
-          borderTop: '3px solid #22c55e',
-          borderRadius: '50%',
-          animation: 'spin 0.9s linear infinite',
-        }} />
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
+  // Vẫn đang kiểm tra IP → giữ nguyên splash tĩnh của index.html
+  if (geoResult === 'loading') return null;
 
   // IP nước ngoài → chặn hoàn toàn
   // geoResult === 'error' → cho qua, tránh chặn nhầm khi API lỗi
@@ -189,6 +132,7 @@ export default function App() {
 function AppInner({ maintenance, maintenanceLoaded }: { maintenance: MaintenanceConfig; maintenanceLoaded: boolean }) {
   const location = useLocation();
   const isAdminPage = location.pathname === '/daophim/admin';
+  const isMessenger = location.pathname.startsWith('/tin-nhan');
 
   // Hiển thị trang bảo trì nếu đang bật và không phải trang admin
   if (maintenanceLoaded && maintenance.enabled && !isAdminPage) {
@@ -199,7 +143,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
   // Header/Footer/MobileBottomNav/quảng cáo của website chính đè lên nữa.
   if (isAdminPage) {
     return (
-      <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <Suspense fallback={<RouteFallback />}>
 <Routes>
         <Route path="/daophim/admin" element={<Admin />} />
       </Routes>
@@ -214,7 +158,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         <Header />
         <NotificationDisplay />
         <div className="flex-1 pb-20 md:pb-0" style={{ paddingTop: 'var(--app-header-h, 4rem)' }}>
-          <Suspense fallback={<div className="min-h-[60vh]" />}>
+          <Suspense fallback={<RouteFallback />}>
 <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/phim/:slug" element={<MovieDetail />} />
@@ -245,18 +189,30 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
             <Route path="/site-map" element={<HtmlSitemap />} />
             <Route path="/info/:type" element={<InfoPage />} />
             <Route path="/app-tv" element={<AppTvPage />} />
+            <Route path="/tin-nhan" element={<Messages />} />
+            <Route path="/tin-nhan/:uid" element={<Messages />} />
+            <Route path="/ban-be" element={<Friends />} />
+            <Route path="/u/:uid" element={<UserProfile />} />
+            <Route path="/loc-phim" element={<Discover />} />
+            <Route path="/the-loai/:genre" element={<Discover />} />
+            <Route path="/quoc-gia/:country" element={<Discover />} />
+            <Route path="/giao-dien" element={<Appearance />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
 </Suspense>
         </div>
-        <Footer />
+        {!isMessenger && <Footer />}
         <MobileBottomNav />
         <LiveNotice />
-        {/* Kênh Chat Tổng: quả cầu nổi + khung chat (ẩn ở trang admin, xem phim, đăng nhập) */}
-        {!isAdminPage && <ChatTong />}
+        <ThemeStudioDrawer />
+        <CommandPalette />
+        <SocialHub />
+        <AppUtilities />
+        {/* Kênh Chat Tổng: quả cầu nổi + khung chat (ẩn ở trang admin, xem phim, đăng nhập, Đoạn chat) */}
+        {!isAdminPage && !isMessenger && <Suspense fallback={null}><ChatTong /></Suspense>}
         {/* Banner QC cố định cuối màn hình — hiển thị mọi trang (PC & Mobile),
             trừ trang admin và trang xem phim (tránh che player) */}
-        {!isAdminPage && !location.pathname.startsWith('/watch') && (
+        {!isAdminPage && !isMessenger && !location.pathname.startsWith('/watch') && (
           <AdBanner position="sticky" />
         )}
         {/* Banner 2 bên sidebar trái/phải — hiện cả mobile & PC, trừ trang admin */}

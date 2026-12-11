@@ -6,7 +6,7 @@ const CSS = `
 .tt-box{width:88px;height:37px;flex:none;position:relative}
 .tt-b{position:absolute;left:0;top:0;transform-origin:0 0;scale:.5;width:176px;height:74px;padding:0;border:0;border-radius:37px;overflow:hidden;isolation:isolate;background:#4FA8F7;box-shadow:inset 0 3px 7px rgba(0,0,0,.28),inset 0 -1px 2px rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.06),0 10px 24px -14px rgba(20,40,90,.55);cursor:pointer;transition:transform .45s cubic-bezier(.34,1.45,.64,1)}
 .tt-b:active{transform:scale(.97)}
-.tt-b:focus-visible{outline:2px solid #22c55e;outline-offset:4px}
+.tt-b:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
 .tt-b>*{position:absolute;pointer-events:none}
 .tt-sky{inset:0;background:linear-gradient(180deg,#3E97EC,#86C8FF)}
 .tt-ngt{inset:0;opacity:0;background:linear-gradient(180deg,#151840,#2C3170);transition:opacity .6s}
