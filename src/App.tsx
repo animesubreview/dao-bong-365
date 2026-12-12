@@ -15,6 +15,7 @@ const Friends = lazy(() => import('./pages/Friends'));
 const UserProfile = lazy(() => import('./pages/UserProfile'));
 const Discover = lazy(() => import('./pages/Discover'));
 const Appearance = lazy(() => import('./pages/Appearance'));
+const Library = lazy(() => import('./pages/Library'));
 const PlayerStudio = lazy(() => import('./pages/PlayerStudio'));
 const Search = lazy(() => import('./pages/Search'));
 const History = lazy(() => import('./pages/History'));
@@ -53,6 +54,8 @@ import CommandPalette from './components/CommandPalette';
 import SocialHub from './components/social/SocialHub';
 import AppUtilities, { RouteFallback } from './components/AppUtilities';
 import { startThemeSync } from './lib/themeSync';
+import QuickView from './components/v2/QuickView';
+import { Toaster } from './components/v2/kit';
 
 // Màn hình chờ giờ là HTML/CSS tĩnh trong index.html (#dp-splash) → hiện ngay từ byte đầu tiên,
 // tự biến mất khi React vẽ xong. Không còn bắt người xem chờ cố định 2,95 giây như trước.
@@ -133,6 +136,17 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
   const location = useLocation();
   const isAdminPage = location.pathname === '/daophim/admin';
   const isMessenger = location.pathname.startsWith('/tin-nhan');
+  const pageRef = React.useRef<HTMLDivElement>(null);
+  const firstPaint = React.useRef(true);
+
+  // Chuyển trang mượt: nội dung mới hiện dần + trượt nhẹ lên (không remount, không áp cho trang xem phim/chat)
+  useEffect(() => {
+    if (firstPaint.current) { firstPaint.current = false; return; }
+    const el = pageRef.current;
+    if (!el || !el.animate || isMessenger || location.pathname.startsWith('/watch')) return;
+    if (document.documentElement.classList.contains('dp-reduce-motion')) return;
+    el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,.8,.24,1)' });
+  }, [location.pathname]);
 
   // Hiển thị trang bảo trì nếu đang bật và không phải trang admin
   if (maintenanceLoaded && maintenance.enabled && !isAdminPage) {
@@ -157,7 +171,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         <TVOptimizer />
         <Header />
         <NotificationDisplay />
-        <div className="flex-1 pb-20 md:pb-0" style={{ paddingTop: 'var(--app-header-h, 4rem)' }}>
+        <div ref={pageRef} className="flex-1 pb-20 md:pb-0" style={{ paddingTop: 'var(--app-header-h, 4rem)' }}>
           <Suspense fallback={<RouteFallback />}>
 <Routes>
             <Route path="/" element={<Home />} />
@@ -197,6 +211,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
             <Route path="/the-loai/:genre" element={<Discover />} />
             <Route path="/quoc-gia/:country" element={<Discover />} />
             <Route path="/giao-dien" element={<Appearance />} />
+            <Route path="/thu-vien" element={<Library />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
 </Suspense>
@@ -206,6 +221,8 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         <LiveNotice />
         <ThemeStudioDrawer />
         <CommandPalette />
+        <QuickView />
+        <Toaster />
         <SocialHub />
         <AppUtilities />
         {/* Kênh Chat Tổng: quả cầu nổi + khung chat (ẩn ở trang admin, xem phim, đăng nhập, Đoạn chat) */}

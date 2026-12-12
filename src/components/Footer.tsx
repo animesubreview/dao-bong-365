@@ -53,127 +53,106 @@ export default function Footer() {
     { url: adsTelegram ? `https://t.me/${adsTelegram}` : '', icon: Send, label: 'Telegram' },
   ].filter(s => s.url);
 
+  const col = 'text-[12px] font-black tracking-[.12em] uppercase text-slate-500 mb-3.5';
+  const lnk = 'text-[14px] text-slate-400 hover:text-[var(--primary-light)] transition-colors';
+  const chip = 'text-[12px] font-semibold text-slate-400 hover:text-white bg-white/[0.04] hover:bg-[rgba(var(--accent-rgb),.15)] border border-[var(--v2-ring)] hover:border-[rgba(var(--accent-rgb),.45)] px-2.5 py-1 rounded-full transition-colors';
+
   return (
-    <footer className="border-t border-slate-800/60 bg-slate-950 mt-10">
-      <div className="max-w-5xl mx-auto px-4 py-10 flex flex-col items-center gap-6 text-center">
-        {/* Logo */}
-        <div className="flex items-center">
-          <img src="/assets/logo-daophim.png" alt={siteName} className="h-10 w-auto object-contain" />
-        </div>
-        <p className="text-slate-500 text-xs max-w-sm leading-relaxed">
-          Trang xem phim online chất lượng cao miễn phí Vietsub, thuyết minh, lồng tiếng full HD.
-        </p>
-
-        {/* Mạng xã hội — chỉ hiện những kênh đã cấu hình trong Admin */}
-        {socials.length > 0 && (
-          <div className="flex items-center gap-3">
-            {socials.map(s => (
-              <a key={s.label} href={s.url} target="_blank" rel="noopener" aria-label={s.label}
-                className="w-9 h-9 rounded-full bg-slate-900/70 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-[var(--primary-light)] hover:border-[var(--primary)]/50 transition-colors">
-                <s.icon size={16} />
-              </a>
-            ))}
-          </div>
-        )}
-
-        {/* Thể loại phim */}
-        <div className="w-full text-left">
-          <h3 className="text-slate-300 text-xs font-black tracking-wide mb-2.5">THỂ LOẠI PHIM</h3>
-          <div className="flex flex-wrap gap-1.5 justify-center">
-            {FOOTER_CATEGORIES.map(c => (
-              <Link key={c.value} to={`/type/phim-bo?category=${c.value}`}
-                className="text-[11px] font-semibold text-slate-400 hover:text-green-400 hover:border-green-500/50 bg-slate-900/60 border border-slate-800 px-2.5 py-1 rounded-full transition-colors">
-                {c.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Quốc gia */}
-        <div className="w-full text-left">
-          <h3 className="text-slate-300 text-xs font-black tracking-wide mb-2.5">QUỐC GIA</h3>
-          <div className="flex flex-wrap gap-1.5 justify-center">
-            {FOOTER_COUNTRIES.map(c => (
-              <Link key={c.value} to={`/type/phim-bo?country=${c.value}`}
-                className="text-[11px] font-semibold text-slate-400 hover:text-green-400 hover:border-green-500/50 bg-slate-900/60 border border-slate-800 px-2.5 py-1 rounded-full transition-colors">
-                {c.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Điều hướng nhanh */}
-        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-500">
-          <Link to="/" className="hover:text-white transition-colors">Trang chủ</Link>
-          <Link to="/type/phim-bo" className="hover:text-white transition-colors">Phim bộ</Link>
-          <Link to="/type/phim-le" className="hover:text-white transition-colors">Phim lẻ</Link>
-          <Link to="/type/hoat-hinh" className="hover:text-white transition-colors">Hoạt hình</Link>
-          <Link to="/type/phim-chieu-rap" className="hover:text-white transition-colors">Chiếu rạp</Link>
-        </div>
-
-        {/* Hỗ trợ */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-md text-left">
-          <div>
-            <h3 className="text-slate-300 text-xs font-black tracking-wide mb-2.5">HỖ TRỢ</h3>
-            <div className="flex flex-col gap-1.5 text-xs text-slate-500">
-              <Link to="/info/faq" className="hover:text-green-400 transition-colors">Câu hỏi thường gặp</Link>
-              <Link to="/info/privacy" className="hover:text-green-400 transition-colors">Chính sách bảo mật</Link>
-              <Link to="/info/terms" className="hover:text-green-400 transition-colors">Điều khoản sử dụng</Link>
-              <a href={`mailto:${adsEmail}`} className="hover:text-green-400 transition-colors">Liên hệ quảng cáo</a>
+    <footer className="relative mt-16 border-t border-[var(--v2-ring)] overflow-hidden">
+      {/* vệt sáng màu nhấn */}
+      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[300px] rounded-full opacity-25 blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(var(--accent-rgb),.6), transparent)' }} />
+      <div className="relative v2-container pt-12 pb-28 md:pb-10">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_.8fr_1.5fr_1fr]">
+          {/* Thương hiệu */}
+          <div className="flex flex-col items-start gap-4">
+            <img src="/assets/logo-daophim.png" alt={siteName} className="h-11 w-auto object-contain" />
+            <p className="text-slate-400 text-[14px] leading-relaxed max-w-sm">
+              Trang xem phim online chất lượng cao miễn phí — Vietsub, thuyết minh, lồng tiếng Full HD. Cập nhật phim mới mỗi ngày.
+            </p>
+            {socials.length > 0 && (
+              <div className="flex items-center gap-2.5">
+                {socials.map(s => (
+                  <a key={s.label} href={s.url} target="_blank" rel="noopener" aria-label={s.label}
+                    className="w-10 h-10 rounded-full bg-white/[0.05] border border-[var(--v2-ring)] flex items-center justify-center text-slate-300 hover:text-[var(--on-primary)] hover:bg-[var(--primary)] hover:border-transparent transition-all hover:-translate-y-0.5">
+                    <s.icon size={17} />
+                  </a>
+                ))}
+              </div>
+            )}
+            <div className="bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-full inline-flex items-center gap-2 shadow-lg shadow-red-900/30">
+              🇻🇳 Hoàng Sa &amp; Trường Sa là của Việt Nam!
             </div>
           </div>
 
-          {/* Liên hệ */}
+          {/* Khám phá */}
           <div>
-            <h3 className="text-slate-300 text-xs font-black tracking-wide mb-2.5">LIÊN HỆ</h3>
-            <div className="flex flex-col gap-2 text-xs text-slate-500">
-              <span className="flex items-center gap-2"><MapPin size={13} className="text-green-500 shrink-0" /> Việt Nam</span>
-              {hotline && (
-                <a href={`tel:${hotline}`} className="flex items-center gap-2 hover:text-green-400 transition-colors">
-                  <Phone size={13} className="text-green-500 shrink-0" /> {hotline}
+            <h3 className={col}>Khám phá</h3>
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-y-2.5 gap-x-4">
+              <Link to="/" className={lnk}>Trang chủ</Link>
+              <Link to="/type/phim-bo" className={lnk}>Phim bộ</Link>
+              <Link to="/type/phim-le" className={lnk}>Phim lẻ</Link>
+              <Link to="/type/hoat-hinh" className={lnk}>Hoạt hình</Link>
+              <Link to="/type/phim-chieu-rap" className={lnk}>Chiếu rạp</Link>
+              <Link to="/loc-phim" className={lnk}>Lọc phim</Link>
+              <Link to="/lich-chieu" className={lnk}>Lịch chiếu</Link>
+              <Link to="/thu-vien" className={lnk}>Thư viện của tôi</Link>
+            </div>
+          </div>
+
+          {/* Thể loại + quốc gia */}
+          <div>
+            <h3 className={col}>Thể loại</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {FOOTER_CATEGORIES.map(c => <Link key={c.value} to={`/the-loai/${c.value}`} className={chip}>{c.label}</Link>)}
+            </div>
+            <h3 className={col + ' mt-6'}>Quốc gia</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {FOOTER_COUNTRIES.map(c => <Link key={c.value} to={`/quoc-gia/${c.value}`} className={chip}>{c.label}</Link>)}
+            </div>
+          </div>
+
+          {/* Hỗ trợ & liên hệ */}
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-8 lg:gap-6 content-start">
+            <div>
+              <h3 className={col}>Hỗ trợ</h3>
+              <div className="flex flex-col gap-2.5">
+                <Link to="/info/faq" className={lnk}>Câu hỏi thường gặp</Link>
+                <Link to="/info/privacy" className={lnk}>Chính sách bảo mật</Link>
+                <Link to="/info/terms" className={lnk}>Điều khoản sử dụng</Link>
+                <a href={`mailto:${adsEmail}`} className={lnk}>Liên hệ quảng cáo</a>
+              </div>
+            </div>
+            <div>
+              <h3 className={col}>Liên hệ</h3>
+              <div className="flex flex-col gap-2.5 text-[13.5px] text-slate-400">
+                <span className="flex items-center gap-2"><MapPin size={14} className="text-[var(--primary-light)] shrink-0" /> Việt Nam</span>
+                {hotline && (
+                  <a href={`tel:${hotline}`} className="flex items-center gap-2 hover:text-[var(--primary-light)] transition-colors">
+                    <Phone size={14} className="text-[var(--primary-light)] shrink-0" /> {hotline}
+                  </a>
+                )}
+                <a href={`mailto:${contactEmail}`} className="flex items-center gap-2 hover:text-[var(--primary-light)] transition-colors break-all">
+                  <Mail size={14} className="text-[var(--primary-light)] shrink-0" /> {contactEmail}
                 </a>
-              )}
-              <a href={`mailto:${contactEmail}`} className="flex items-center gap-2 hover:text-green-400 transition-colors break-all">
-                <Mail size={13} className="text-green-500 shrink-0" /> {contactEmail}
-              </a>
+                {adsTelegram && (
+                  <a href={`https://t.me/${adsTelegram}`} target="_blank" rel="noopener" className="flex items-center gap-2 text-sky-400 hover:text-sky-300 font-semibold transition-colors">
+                    <Send size={14} className="shrink-0" /> @{adsTelegram} <span className="text-slate-500 font-normal">(quảng cáo)</span>
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Liên hệ đặt quảng cáo */}
-        {adsTelegram && (
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-500 text-xs">
-            <span>📢 Liên hệ đặt quảng cáo:</span>
-            <a
-              href={`https://t.me/${adsTelegram}`}
-              target="_blank"
-              rel="noopener"
-              className="flex items-center gap-1 text-sky-400 hover:text-sky-300 font-semibold transition-colors"
-            >
-              <Send size={12} />
-              @{adsTelegram}
-            </a>
+        <div className="mt-10 pt-6 border-t border-[var(--v2-ring)] flex flex-col md:flex-row items-center justify-between gap-3 text-[12.5px] text-slate-500">
+          <p>© {new Date().getFullYear()} {siteName}. All rights reserved.</p>
+          <p className="text-slate-500 text-[11.5px] text-center leading-relaxed">Đối tác Hi88 QQ88 PATRICK - BOOK SITE- Cỏ Mực - THÁNG 10</p>
+          <div className="flex items-center gap-4">
+            <Link to="/info/privacy" className="hover:text-slate-200 transition-colors">Privacy</Link>
+            <Link to="/info/terms" className="hover:text-slate-200 transition-colors">Terms</Link>
+            <Link to="/site-map" className="hover:text-slate-200 transition-colors">Sitemap</Link>
           </div>
-        )}
-
-        {/* Sovereign note */}
-        <div className="bg-red-600 text-white text-xs font-bold px-5 py-2 rounded-full flex items-center gap-2">
-          🇻🇳 Hoàng Sa &amp; Trường Sa là của Việt Nam!
         </div>
-
-        <p className="text-slate-600 text-xs">© {new Date().getFullYear()} {siteName}. All rights reserved.</p>
-
-        {/* Dòng link pháp lý cuối trang */}
-        <div className="flex items-center justify-center gap-4 text-xs text-slate-600">
-          <Link to="/info/privacy" className="hover:text-slate-300 transition-colors">Privacy</Link>
-          <Link to="/info/terms" className="hover:text-slate-300 transition-colors">Terms</Link>
-          <Link to="/site-map" className="hover:text-slate-300 transition-colors">Sitemap</Link>
-        </div>
-
-        {/* Dòng đối tác cuối web */}
-        <p className="text-slate-500 text-[11px] sm:text-xs text-center leading-relaxed px-2">
-          Đối tác Hi88 QQ88 PATRICK - BOOK SITE- Cỏ Mực - THÁNG 10
-        </p>
       </div>
     </footer>
   );

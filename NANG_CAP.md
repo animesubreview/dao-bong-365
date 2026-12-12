@@ -12,6 +12,45 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 0. Giao diện mới v2 "Cinema Aurora" (PC + điện thoại)
+
+Làm lại toàn bộ phần nhìn thấy nhiều nhất. Mọi màu sắc vẫn đi theo **Trình tùy chỉnh giao diện**, nên đổi mẫu hay màu nhấn là giao diện mới đổi theo.
+
+- **Header**: nằm trong suốt trên banner, cuộn xuống thì thành kính mờ. Menu dạng viên có vạch sáng ở mục đang mở. Menu **"Thêm"** gom tính năng, thể loại và quốc gia. Ô tìm kiếm mở bảng tìm nhanh **Ctrl + K**.
+- **Thanh dưới trên điện thoại** gồm Trang chủ · Khám phá · nút Tìm kiếm nổi ở giữa · Thư viện · Tôi.
+  - Thanh tự ẩn khi cuộn xuống, hiện lại khi cuộn lên. Chạm lại mục đang mở thì cuộn về đầu trang.
+  - Mục "Tôi" có chấm đỏ khi có tin nhắn hoặc lời mời kết bạn.
+- **Banner trang chủ (Hero)** kiểu điện ảnh, ảnh nền phủ toàn màn hình, có hiệu ứng zoom chậm và chuyển cảnh mờ dần.
+  - Hiện điểm, năm, chất lượng, thể loại, mô tả và nút **Xem ngay / Xem tiếp tập X**.
+  - Chuyển phim bằng phím ← →, vuốt trên điện thoại, hoặc dải poster chọn phim (màn hình rộng). Banner tự dừng khi rê chuột, chuyển tab hoặc cuộn khuất.
+- **Thẻ phim mới**:
+  - Trên PC, rê chuột thì poster nhô lên, phát sáng và hiện nút ▶ / **+ Danh sách** / **Xem nhanh**.
+  - Trên điện thoại, **giữ tay 0,5 giây** để mở Xem nhanh.
+  - Các trang Tìm kiếm, Danh sách, Lọc phim, Yêu thích… đều dùng thẻ mới.
+- **Xem nhanh (Quick View)**: trên điện thoại là bảng trượt từ dưới lên (vuốt xuống để đóng), trên PC là hộp thoại.
+  - Hiện mô tả, thể loại, diễn viên, danh sách tập và **trailer xem ngay tại chỗ**.
+  - Có các nút + Danh sách, Chia sẻ, Gửi bạn bè, Xem tiếp.
+- **Trang chủ** gồm:
+  - Lối tắt nhanh (Lọc phim, Ngẫu nhiên, thể loại, quốc gia)
+  - **Tiếp tục xem** có thanh tiến độ, số phút còn lại và nút xoá
+  - Mới cập nhật, **Top 10** với số to viền nét
+  - **Danh sách của tôi**, thẻ chủ đề, Độc quyền
+  - Các mục theo chủ đề tự tải khi cuộn tới, có kiểu **Spotlight** (1 phim lớn + danh sách)
+  - Nút **"Hôm nay xem gì?"** chọn ngẫu nhiên một phim
+- **Trang chi tiết phim**:
+  - Ảnh bìa tràn màn hình, poster và thông tin bên cạnh, nút Xem ngay / **Xem tiếp tập đang dở**. **Trailer** mở trong khung ngay trên trang.
+  - Thanh tab dính khi cuộn: Tập phim · Thông tin · Hình ảnh · Diễn viên · Đề xuất.
+  - Danh sách tập chia nhóm 50 tập. **Tập đang xem** được tô màu, **tập đã xem** hiện mờ. Có ô tìm tập và nút đảo thứ tự.
+  - Mục "Có thể bạn cũng thích" luôn hiện. Bình luận và đánh giá xếp 2 cột trên PC.
+  - Khung chờ dạng xương (skeleton) thay cho vòng xoay.
+- **Thư viện `/thu-vien`**: gộp **Danh sách của tôi** và **Lịch sử xem** vào một trang. Có tìm kiếm, sắp xếp (mới thêm / tên / năm), chọn ngẫu nhiên và xoá lịch sử. Dữ liệu cũ (`favorites`, `watchHistory`) giữ nguyên.
+- **Footer** mới dạng 4 cột, có thể loại và quốc gia dạng thẻ.
+- **Chuyển trang mượt**: nội dung mới hiện dần và trượt nhẹ lên, không tải lại trang. Không áp cho trang xem phim và Đoạn chat. Thông báo nhỏ (toast) khi thêm hoặc bỏ phim khỏi danh sách.
+
+File chính: `src/components/v2/` (`kit.tsx`, `MovieTile.tsx`, `QuickView.tsx`, `Hero.tsx`, `HomeFeed.tsx`), `src/lib/library.ts`, `src/pages/Home.tsx`, `src/pages/MovieDetail.tsx`, `src/pages/Library.tsx`, `src/components/Header.tsx`, `src/components/MobileBottomNav.tsx`, `src/components/Footer.tsx`, phần **GIAO DIỆN V2** cuối `src/index.css`.
+
+---
+
 ## 1. Tuỳ chỉnh TOÀN BỘ giao diện (Theme Engine)
 
 - Mở bằng **biểu tượng bảng màu** trên thanh menu, trang **`/giao-dien`**, hoặc bảng lệnh **Ctrl + K → "giao diện"**.

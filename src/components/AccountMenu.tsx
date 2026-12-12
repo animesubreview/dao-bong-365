@@ -97,8 +97,8 @@ export default function AccountMenu({ username, email, avatar, onLogout }: {
         <div className="am-hd" style={{ ['--i' as any]: 0 }}><b>{username}</b>{email && <span>{email}</span>}</div>
         {link('/profile', 'user', t('acc_profile'), 1)}
         {link('/profile/edit', 'edit', t('acc_edit'), 2)}
-        {link('/history', 'history', t('acc_history'), 3)}
-        {link('/favorites', 'heart', t('acc_fav'), 4)}
+        {link('/thu-vien?tab=history', 'history', t('acc_history'), 3)}
+        {link('/thu-vien', 'heart', t('acc_fav'), 4)}
         {link('/nap-tien', 'wallet', t('acc_topup'), 5)}
         {link('/mua-vip', 'crown', t('acc_vip'), 6, 'vip')}
         <div className="am-hr" role="separator" style={{ ['--i' as any]: 7 }} />

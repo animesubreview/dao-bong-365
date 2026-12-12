@@ -282,7 +282,7 @@ export default function Account() {
       {/* ── Danh sách mục ── */}
       <nav className="pt-2">
         <Row icon={History} label="Tủ phim & Lịch sử xem" to="/history" value={`${history.length} phim`} />
-        <Row icon={Heart} label="Danh sách phim yêu thích" to="/favorites" value={favCount ? `${favCount} phim` : undefined} />
+        <Row icon={Heart} label="Thư viện: danh sách & lịch sử xem" to="/thu-vien" value={favCount ? `${favCount} phim` : undefined} />
         <Row icon={Bell} label="Hộp thư & Thông báo" to="/notifications" value={unread ? `${unread} chưa đọc` : undefined} tone="red" />
         <Divider />
         <Row icon={Crown} label="Nâng cấp VIP · Chặn QC" to="/mua-vip" iconClass="text-amber-400" value={vipActive ? profile?.vipTier ?? undefined : undefined} tone="amber" />

@@ -98,13 +98,6 @@ export default function Header() {
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
   }, []);
-  // ── Tìm kiếm nhanh trên desktop (dropdown ngay trong header) ──
-  const [showDesktopSearch, setShowDesktopSearch] = useState(false);
-  const [desktopQuery, setDesktopQuery] = useState('');
-  const [desktopResults, setDesktopResults] = useState<Movie[]>([]);
-  const [desktopSearching, setDesktopSearching] = useState(false);
-  const desktopSearchRef = useRef<HTMLDivElement>(null);
-  const desktopInputRef = useRef<HTMLInputElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -149,27 +142,15 @@ export default function Header() {
   useEffect(() => {
     const h = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) setShowUserMenu(false);
-      if (desktopSearchRef.current && !desktopSearchRef.current.contains(e.target as Node)) setShowDesktopSearch(false);
     };
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
   }, []);
 
   // Header scroll effect
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const header = document.getElementById('main-header');
-    if (!header) return;
-    const onScroll = () => {
-      if (window.scrollY > 60) {
-        header.style.background = 'var(--header-solid)';
-        header.style.backdropFilter = 'blur(20px)';
-        header.style.borderBottomColor = 'var(--border)';
-      } else {
-        header.style.background = 'transparent';
-        header.style.backdropFilter = 'none';
-        header.style.borderBottomColor = 'transparent';
-      }
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
@@ -188,48 +169,6 @@ export default function Header() {
     }, 300);
     return () => clearTimeout(t);
   }, [modalSearch, showWatchRoomModal]);
-
-  // Debounce tìm kiếm nhanh trên desktop
-  useEffect(() => {
-    if (!showDesktopSearch || desktopQuery.trim().length < 2) { setDesktopResults([]); return; }
-    const t = setTimeout(async () => {
-      setDesktopSearching(true);
-      try {
-        const r = await movieApi.searchMovies(desktopQuery.trim(), 1, 8);
-        setDesktopResults(r.items || []);
-      } catch {
-        setDesktopResults([]);
-      } finally {
-        setDesktopSearching(false);
-      }
-    }, 300);
-    return () => clearTimeout(t);
-  }, [desktopQuery, showDesktopSearch]);
-
-  // Auto-focus khi mở ô tìm kiếm + đóng bằng phím Esc
-  useEffect(() => {
-    if (showDesktopSearch) {
-      desktopInputRef.current?.focus();
-    } else {
-      setDesktopQuery('');
-      setDesktopResults([]);
-    }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowDesktopSearch(false); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [showDesktopSearch]);
-
-  const goToDesktopSearchResults = () => {
-    const val = desktopQuery.trim();
-    if (!val) return;
-    setShowDesktopSearch(false);
-    navigate(`/search?q=${encodeURIComponent(val)}`);
-  };
-
-  const goToDesktopMovie = (movie: Movie) => {
-    setShowDesktopSearch(false);
-    navigate(`/phim/${movie.slug}`);
-  };
 
   const openWatchRoomModal = () => {
     setShowWatchRoomModal(true);
@@ -257,70 +196,77 @@ export default function Header() {
         <AdBanner position="header" />
         <AdBanner position="top" inHeader />
         <PopupAd />
-        {/* ── HEADER BAR ── */}
-        <header className="relative bg-transparent backdrop-blur-0 border-b border-transparent transition-all duration-300" id="main-header" style={{ background: 'transparent', backdropFilter: 'none' }}>
-        <div className="w-full px-3 md:px-[4.5%] h-[72px] flex items-center gap-2 md:gap-3">
+        {/* ── HEADER BAR (v2): trong suốt trên banner, kính mờ khi cuộn ── */}
+        <header id="main-header" className={cn('v2-header', (scrolled || !(location.pathname === '/' || location.pathname.startsWith('/phim/'))) && 'is-solid')}>
+        <div className="v2-container h-[64px] md:h-[72px] flex items-center gap-2 md:gap-3">
 
-          {/* Logo — 1 lần duy nhất */}
-          <Link to="/" className="shrink-0"><Logo settings={settings} /></Link>
+          <Link to="/" className="shrink-0 transition-transform hover:scale-[1.03] active:scale-95" aria-label="Trang chủ"><Logo settings={settings} /></Link>
 
-          {/* Desktop nav links */}
-          <nav ref={navMenuRef} className="hidden xl:flex items-center gap-0.5 ml-4 2xl:ml-8 shrink-0">
+          {/* Menu chính (PC) */}
+          <nav ref={navMenuRef} className="hidden lg:flex items-center gap-1 ml-3 xl:ml-6 shrink-0" aria-label="Menu chính">
             {[
               { to: '/', label: t('home') },
               { to: '/type/phim-bo', label: t('series') },
               { to: '/type/phim-le', label: t('movies') },
-              { to: '/type/hoat-hinh', label: t('anime') },
+              { to: '/type/hoat-hinh', label: t('anime'), xl: true },
               { to: '/loc-phim', label: 'Khám phá' },
               { to: '/type/phim-chieu-rap', label: t('cinema'), wide: true },
-              { to: '/tv-truc-tuyen', label: t('tv'), wide: true },
-            ].map((l: { to: string; label: string; wide?: boolean }) => (
-              <Link key={l.to} to={l.to}
-                className={cn(l.wide && 'hidden 2xl:inline-block', 'px-2 2xl:px-3 py-1.5 text-[14.5px] 2xl:text-[15px] font-bold transition-colors whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,.7)]',
-                  location.pathname === l.to ? 'text-green-400' : 'text-white/70 hover:text-white')}>
-                {l.label}
-              </Link>
-            ))}
+              { to: '/thu-vien', label: 'Thư viện', wide: true },
+            ].map((l: { to: string; label: string; wide?: boolean; xl?: boolean }) => {
+              const on = l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to);
+              return (
+                <Link key={l.to} to={l.to} aria-current={on ? 'page' : undefined}
+                  className={cn('v2-nav-link', on && 'is-on', l.wide && 'hidden min-[1760px]:inline-flex', l.xl && 'hidden xl:inline-flex')}>
+                  {l.label}
+                </Link>
+              );
+            })}
 
-            {/* Menu phụ: các mục còn lại (thể loại, quốc gia...) gom vào dấu ⋯ để thanh menu gọn như thiết kế */}
+            {/* Menu "Thêm": thể loại, quốc gia, tính năng */}
             <div className="relative">
-              <button onClick={() => setOpenNavMenu(v => v === 'more' ? null : 'more')} aria-label="Xem thêm"
-                className={cn('px-2 py-1.5 transition-colors', openNavMenu === 'more' ? 'text-white' : 'text-white/70 hover:text-white')}>
-                <ChevronDown size={18} className={cn('transition-transform', openNavMenu === 'more' && 'rotate-180')} />
+              <button onClick={() => setOpenNavMenu(v => v === 'more' ? null : 'more')} aria-label="Xem thêm" aria-expanded={openNavMenu === 'more'}
+                className={cn('v2-nav-link gap-1', openNavMenu === 'more' && 'is-on')}>
+                Thêm <ChevronDown size={15} className={cn('transition-transform', openNavMenu === 'more' && 'rotate-180')} />
               </button>
               {openNavMenu === 'more' && (
-                <div className="absolute top-full left-0 mt-2 w-[440px] bg-slate-900 border border-slate-700/60 rounded-2xl shadow-2xl z-50 p-3 max-h-[70vh] overflow-y-auto">
-                  <div className="flex flex-wrap gap-1 pb-2 mb-2 border-b border-slate-800">
-                    {[
-                      { to: '/type/phim-chieu-rap', label: t('cinema') },
-                      { to: '/tv-truc-tuyen', label: t('tv') },
-                      { to: '/type/song-ngu', label: t('bilingual') },
-                      { to: '/chat', label: 'Chat Cộng Đồng' },
-                      { to: '/tin-nhan', label: 'Tin Nhắn' },
-                      { to: '/ban-be', label: 'Bạn Bè' },
-                      { to: '/giao-dien', label: 'Giao Diện' },
-                      { to: '/lich-chieu', label: 'Lịch Chiếu' },
-                      { to: '/truyen-tranh', label: 'Truyện Tranh' },
-                    ].map(l => (
-                      <Link key={l.to} to={l.to} onClick={() => setOpenNavMenu(null)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">{l.label}</Link>
-                    ))}
-                    <button onClick={() => { setOpenNavMenu(null); openWatchRoomModal(); }}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">Xem Chung</button>
-                  </div>
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider px-1 mb-1">{t('genres')}</p>
-                  <div className="grid grid-cols-3 gap-1 mb-3">
-                    {GENRE_LIST.map(g => (
-                      <Link key={g.value} to={`/the-loai/${g.value}`} onClick={() => setOpenNavMenu(null)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors truncate">{g.label}</Link>
-                    ))}
-                  </div>
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider px-1 mb-1">{t('countries')}</p>
-                  <div className="grid grid-cols-3 gap-1">
-                    {COUNTRIES.map(c => (
-                      <Link key={c.slug} to={`/quoc-gia/${c.slug}`} onClick={() => setOpenNavMenu(null)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors truncate">{c.name}</Link>
-                    ))}
+                <div className="v2-mega dp-pop">
+                  <div className="grid grid-cols-[1.1fr_1.6fr_1fr] gap-6">
+                    <div>
+                      <p className="v2-mega-h">Tính năng</p>
+                      <div className="flex flex-col">
+                        {[
+                          { to: '/type/phim-chieu-rap', label: t('cinema'), e: '🍿' },
+                          { to: '/tv-truc-tuyen', label: t('tv'), e: '📡' },
+                          { to: '/type/song-ngu', label: t('bilingual'), e: '🌐' },
+                          { to: '/lich-chieu', label: 'Lịch chiếu', e: '🗓️' },
+                          { to: '/thu-vien', label: 'Thư viện của tôi', e: '📚' },
+                          { to: '/chat', label: 'Chat cộng đồng', e: '💬' },
+                          { to: '/tin-nhan', label: 'Tin nhắn', e: '✉️' },
+                          { to: '/ban-be', label: 'Bạn bè', e: '🫂' },
+                          { to: '/truyen-tranh', label: 'Truyện tranh', e: '📖' },
+                          { to: '/giao-dien', label: 'Giao diện', e: '🎨' },
+                        ].map(l => (
+                          <Link key={l.to} to={l.to} onClick={() => setOpenNavMenu(null)} className="v2-mega-link"><span aria-hidden>{l.e}</span>{l.label}</Link>
+                        ))}
+                        <button onClick={() => { setOpenNavMenu(null); openWatchRoomModal(); }} className="v2-mega-link text-left"><span aria-hidden>👥</span>Tạo phòng xem chung</button>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="v2-mega-h">{t('genres')}</p>
+                      <div className="grid grid-cols-3 gap-x-1">
+                        {GENRE_LIST.map(g => (
+                          <Link key={g.value} to={`/the-loai/${g.value}`} onClick={() => setOpenNavMenu(null)} className="v2-mega-link truncate">{g.label}</Link>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="v2-mega-h">{t('countries')}</p>
+                      <div className="flex flex-col">
+                        {COUNTRIES.map(c => (
+                          <Link key={c.slug} to={`/quoc-gia/${c.slug}`} onClick={() => setOpenNavMenu(null)} className="v2-mega-link">{c.name}</Link>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -329,136 +275,44 @@ export default function Header() {
 
           <div className="flex-1" />
 
-          {/* Tìm kiếm — icon riêng cho mobile, mở thẳng trang /search */}
-          <Link
-            to="/search"
-            className="hidden sm:block md:hidden p-1.5 text-slate-300 hover:text-white transition-colors shrink-0"
-            aria-label="Tìm kiếm phim"
-          >
-            <Search size={19} />
-          </Link>
+          {/* Ô tìm kiếm → mở bảng tìm nhanh (Ctrl/⌘ + K) */}
+          <button onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
+            className="v2-search-pill hidden md:flex" aria-label="Tìm kiếm phim">
+            <Search size={17} className="shrink-0" />
+            <span className="hidden 2xl:inline flex-1 text-left truncate">{t('searchPh')}</span>
+            <kbd className="hidden 2xl:inline-flex">Ctrl K</kbd>
+          </button>
 
-          {/* ── Tìm kiếm nhanh (chỉ desktop) ── */}
-          <div ref={desktopSearchRef} className="relative hidden md:block shrink-0">
-            <div className={cn(
-              'flex items-center transition-all duration-200 overflow-hidden rounded-full border',
-              showDesktopSearch
-                ? 'w-72 bg-slate-900/90 border-slate-700/70 px-3'
-                : 'w-9 bg-transparent border-transparent'
-            )}>
-              <button
-                onClick={() => setShowDesktopSearch(v => !v)}
-                className="p-1.5 text-slate-300 hover:text-white transition-colors shrink-0"
-                aria-label="Tìm kiếm phim"
-              >
-                {desktopSearching ? <Loader2 size={17} className="animate-spin" /> : <Search size={17} />}
-              </button>
-              {showDesktopSearch && (
-                <>
-                  <input
-                    ref={desktopInputRef}
-                    type="text"
-                    value={desktopQuery}
-                    onChange={e => setDesktopQuery(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') goToDesktopSearchResults(); }}
-                    placeholder={t('searchPh')}
-                    className="flex-1 bg-transparent text-sm text-white placeholder:text-slate-500 py-2 px-1.5 focus:outline-none min-w-0"
-                  />
-                  {desktopQuery && (
-                    <button onClick={() => setDesktopQuery('')} className="p-1 text-slate-500 hover:text-white shrink-0">
-                      <X size={14} />
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
+          <div className="flex items-center gap-1 md:gap-1.5">
+            <AppDownloadHeaderButton />
+            <span className="hidden sm:contents lg:hidden xl:contents"><LanguagePicker /></span>
+            <span className="contents md:hidden 2xl:contents"><ThemeToggle /></span>
 
-            {/* Dropdown kết quả */}
-            {showDesktopSearch && desktopQuery.trim().length >= 2 && (
-              <div className="absolute top-full right-0 mt-2 w-96 max-h-[28rem] overflow-y-auto bg-slate-900 border border-slate-700/60 rounded-2xl shadow-2xl z-50">
-                {desktopSearching && desktopResults.length === 0 ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 size={20} className="animate-spin text-slate-500" />
-                  </div>
-                ) : desktopResults.length === 0 ? (
-                  <div className="py-8 text-center">
-                    <p className="text-slate-500 text-sm">Không tìm thấy phim nào</p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="py-1.5">
-                      {desktopResults.map(movie => (
-                        <button
-                          key={movie._id}
-                          onClick={() => goToDesktopMovie(movie)}
-                          className="w-full flex items-center gap-3 px-3 py-2 hover:bg-slate-800/80 transition-colors text-left"
-                        >
-                          <div className="w-10 rounded-md overflow-hidden shrink-0 bg-slate-800" style={{ aspectRatio: '2/3' }}>
-                            <img
-                              src={movieApi.getImageUrl(movie.thumb_url)}
-                              alt={movie.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-white text-sm font-semibold truncate">{movie.name}</p>
-                            <p className="text-slate-500 text-xs truncate">{movie.origin_name} · {movie.year}</p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      onClick={goToDesktopSearchResults}
-                      className="w-full text-center py-2.5 text-xs font-bold text-green-400 hover:bg-slate-800/80 border-t border-slate-800 transition-colors"
-                    >
-                      Xem tất cả kết quả cho "{desktopQuery.trim()}"
-                    </button>
-                  </>
-                )}
+            <button onClick={openThemeStudio} className="v2-hbtn hidden sm:flex" aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
+              <Palette size={19} />
+            </button>
+
+            <Link to="/xem-chung" className="v2-hbtn md:hidden" aria-label="Xem chung" title="Xem chung">
+              <Users size={19} />
+            </Link>
+
+            <span className="v2-hbtn-wrap"><MessengerButton /></span>
+
+            <Link to="/notifications" className="v2-hbtn relative" aria-label="Thông báo" title="Thông báo">
+              <Bell size={19} />
+              {unreadCount > 0 && <span className="v2-hbadge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+            </Link>
+
+            {session ? (
+              <div className="shrink-0 hidden md:block ml-1">
+                <AccountMenu username={session.username} email={session.email} avatar={session.avatar} onLogout={logout} />
               </div>
+            ) : (
+              <Link to="/auth" className="v2-btn-primary hidden md:inline-flex h-10 px-5 text-[13.5px] ml-1">
+                <LogIn size={15} /> Đăng nhập
+              </Link>
             )}
           </div>
-
-          <AppDownloadHeaderButton />
-          <LanguagePicker />
-          <ThemeToggle />
-
-          {/* Tuỳ chỉnh toàn bộ giao diện (màu, phông, hiệu ứng...) */}
-          <button onClick={openThemeStudio} className="hidden sm:block p-1.5 text-slate-300 hover:text-white transition-colors shrink-0" aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
-            <Palette size={19} />
-          </button>
-          <Link to="/loc-phim" className="hidden md:block xl:hidden p-1.5 text-slate-300 hover:text-white transition-colors shrink-0" aria-label="Lọc phim" title="Lọc phim">
-            <Compass size={19} />
-          </Link>
-
-          {/* Messenger: tin nhắn riêng + lời mời kết bạn */}
-          <MessengerButton />
-
-          {/* Chuông thông báo — thay cho icon tài khoản cũ trên mobile */}
-          <Link
-            to="/notifications"
-            className="relative p-1.5 text-slate-300 hover:text-white transition-colors shrink-0"
-            aria-label="Thông báo"
-          >
-            <Bell size={19} />
-            {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-[3px] rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
-          </Link>
-
-          {/* User / Login — trên mobile đã có tab "Tài khoản" ở thanh dưới nên chỉ hiện từ md trở lên */}
-          {session ? (
-            <div className="shrink-0 hidden md:block">
-              <AccountMenu username={session.username} email={session.email} avatar={session.avatar} onLogout={logout} />
-            </div>
-          ) : (
-            <Link to="/auth"
-              className="shrink-0 hidden md:flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-950 text-xs font-black px-4 py-2 rounded-full transition-all">
-              <LogIn size={13} /> <span className="hidden sm:inline">Thành viên</span>
-            </Link>
-          )}
         </div>
       </header>
       </div>

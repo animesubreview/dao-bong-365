@@ -1,56 +1,88 @@
+/* ════════════════════════════════════════════════════════════════════
+   Thanh điều hướng dưới (điện thoại) v2 — "dock" kính mờ nổi:
+   Trang chủ · Khám phá · [Tìm kiếm nổi giữa] · Thư viện · Tôi
+   - Tự ẩn khi cuộn xuống, hiện lại khi cuộn lên (đọc thoáng hơn)
+   - Ô sáng trượt theo mục đang chọn, rung nhẹ khi chạm (máy hỗ trợ)
+   - Chấm đỏ ở "Tôi" khi có tin nhắn / lời mời kết bạn mới
+   ════════════════════════════════════════════════════════════════════ */
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, History, Home, Users, User } from 'lucide-react';
-import { LiquidNavbar, type LiquidNavItem } from './ui/liquid-glass-navbar';
-import { getTheme } from '../lib/theme';
+import { Home, Compass, Search, Library, CircleUserRound } from 'lucide-react';
+import { useSocial } from '../lib/social';
 
-// 5 mục — Trang chủ nằm giữa như giao diện cũ, nhưng nay là thanh "giọt nước" Liquid Glass
-type Route = { to: string; label: string; icon: React.ReactNode; fx: LiquidNavItem['fx']; match: (p: string) => boolean };
+type Item = { to: string; label: string; Icon: typeof Home; match: (p: string) => boolean; center?: boolean };
 
-const ROUTES: Route[] = [
-  { to: '/search', label: 'Tìm kiếm', icon: <Search size={18} strokeWidth={1.8} />, fx: 'pop', match: (p) => p === '/search' },
-  { to: '/history', label: 'Lịch sử', icon: <History size={18} strokeWidth={1.8} />, fx: 'spin', match: (p) => p === '/history' },
-  { to: '/', label: 'Trang chủ', icon: <Home size={18} strokeWidth={1.8} />, fx: 'glow', match: (p) => p === '/' },
-  { to: '/xem-chung', label: 'Xem chung', icon: <Users size={18} strokeWidth={1.8} />, fx: 'wave', match: (p) => p.startsWith('/xem-chung') || p.startsWith('/watch-room') },
-  { to: '/profile', label: 'Tài khoản', icon: <User size={18} strokeWidth={1.8} />, fx: 'pop', match: (p) => p === '/profile' || p === '/auth' },
+const ITEMS: Item[] = [
+  { to: '/', label: 'Trang chủ', Icon: Home, match: p => p === '/' },
+  { to: '/loc-phim', label: 'Khám phá', Icon: Compass, match: p => p.startsWith('/loc-phim') || p.startsWith('/the-loai') || p.startsWith('/quoc-gia') || p.startsWith('/type') },
+  { to: '/search', label: 'Tìm kiếm', Icon: Search, match: p => p.startsWith('/search'), center: true },
+  { to: '/thu-vien', label: 'Thư viện', Icon: Library, match: p => p.startsWith('/thu-vien') || p === '/favorites' || p === '/history' },
+  { to: '/profile', label: 'Tôi', Icon: CircleUserRound, match: p => p === '/profile' || p === '/auth' || p.startsWith('/account') || p.startsWith('/ban-be') },
 ];
-
-const ITEMS: LiquidNavItem[] = ROUTES.map(({ label, icon, fx }) => ({ label, icon, fx }));
-const HOME_INDEX = 2;
 
 export default function MobileBottomNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [tone, setTone] = useState<'light' | 'dark'>(() => getTheme());
-  const lastActive = useRef(HOME_INDEX);
+  const social = useSocial();
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
 
-  // Đồng bộ màu nước với chế độ ngày/đêm của site
   useEffect(() => {
-    const sync = () => setTone(getTheme());
-    window.addEventListener('dp-theme', sync);
-    return () => window.removeEventListener('dp-theme', sync);
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const dy = y - lastY.current;
+        if (Math.abs(dy) > 6) { setHidden(dy > 0 && y > 140); lastY.current = y; }
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
   }, []);
+  useEffect(() => { setHidden(false); lastY.current = window.scrollY; }, [pathname]);
 
-  // Trang không thuộc 5 mục (vd. chi tiết phim) → giữ giọt nước ở mục gần nhất
-  // Đang mở 1 cuộc trò chuyện → nhường chỗ cho ô soạn tin (giống Messenger)
-  if (pathname.startsWith('/tin-nhan/')) return null;
-  const found = ROUTES.findIndex((r) => r.match(pathname));
-  if (found >= 0) lastActive.current = found;
-  const active = lastActive.current;
+  if (pathname.startsWith('/tin-nhan/') || pathname.startsWith('/watch')) return null;
+
+  const active = ITEMS.findIndex(i => i.match(pathname));
+  const badge = (social.unread || 0) + (social.incoming?.length || 0);
+
+  const go = (it: Item) => {
+    try { navigator.vibrate?.(8); } catch { /* bỏ qua */ }
+    if (it.match(pathname)) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else navigate(it.to);
+  };
 
   return (
-    <div
-      className="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none md:hidden"
-      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)' }}
+    <nav
+      aria-label="Điều hướng chính"
+      className={`v2-dock-wrap md:hidden ${hidden ? 'is-hidden' : ''}`}
     >
-      <LiquidNavbar
-        className="pointer-events-auto dp-nav-fit"
-        items={ITEMS}
-        active={active}
-        tone={tone}
-        compact
-        onChange={(i) => navigate(ROUTES[i].to)}
-      />
-    </div>
+      <div className="v2-dock">
+        {active >= 0 && !ITEMS[active].center && (
+          <span className="v2-dock-glow" style={{ transform: `translateX(${active * 100}%)` }} aria-hidden />
+        )}
+        {ITEMS.map((it, i) => {
+          const on = i === active;
+          if (it.center) {
+            return (
+              <button key={it.to} onClick={() => go(it)} aria-label={it.label} className="v2-dock-item">
+                <span className={`v2-dock-fab ${on ? 'is-on' : ''}`}><it.Icon size={22} strokeWidth={2.4} /></span>
+              </button>
+            );
+          }
+          return (
+            <button key={it.to} onClick={() => go(it)} aria-label={it.label} aria-current={on ? 'page' : undefined}
+              className={`v2-dock-item ${on ? 'is-on' : ''}`}>
+              <span className="relative">
+                <it.Icon size={21} strokeWidth={on ? 2.5 : 2} />
+                {it.to === '/profile' && badge > 0 && <span className="v2-dock-badge">{badge > 9 ? '9+' : badge}</span>}
+              </span>
+              <span className="v2-dock-label">{it.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
