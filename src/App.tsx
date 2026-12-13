@@ -27,6 +27,7 @@ const ManualMovieDetail = lazy(() => import('./pages/ManualMovieDetail'));
 const Auth = lazy(() => import('./pages/Auth'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Account = lazy(() => import('./pages/Account'));
+const ProfileHub = lazy(() => import('./pages/ProfileHub'));
 const SchedulePage = lazy(() => import('./pages/Schedule'));
 const WatchRoomPage = lazy(() => import('./pages/WatchRoom'));
 const XemChung = lazy(() => import('./pages/XemChung'));
@@ -189,6 +190,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
             <Route path="/auth" element={<Auth />} />
             <Route path="/profile" element={<Account />} />
             <Route path="/profile/edit" element={<Profile />} />
+            <Route path="/profile/hub" element={<ProfileHub />} />
             <Route path="/cinema" element={<SchedulePage />} />
             <Route path="/lich-chieu" element={<SchedulePage />} />
             <Route path="/xem-chung" element={<XemChung />} />

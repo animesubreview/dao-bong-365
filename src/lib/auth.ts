@@ -25,6 +25,8 @@ export interface UserProfile {
   vipExpiry?: number | null; // timestamp ms
   banner?: string;       // ảnh/GIF bìa hồ sơ do người dùng tải lên
   bannerTheme?: string;  // chủ đề banner động có sẵn (cosmic|aurora|sunset|sakura|matrix)
+  frame?: string;        // khung avatar: '' | 'auto' | 's:id' | 'a:id' | 'o:id' (xem lib/profileStyle)
+  nameFx?: string;       // hiệu ứng màu tên
 }
 
 // ─── Đăng ký ──────────────────────────────────────────────────────────────────
@@ -185,10 +187,12 @@ export async function deleteUserProfile(uid: string) {
 
 export async function updateUserProfile(
   uid: string,
-  updates: { username?: string; avatar?: string; banner?: string; bannerTheme?: string }
+  updates: { username?: string; avatar?: string; banner?: string; bannerTheme?: string; frame?: string; nameFx?: string }
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     const updateData: Partial<UserProfile> = {};
+    if (updates.frame !== undefined) updateData.frame = updates.frame;
+    if (updates.nameFx !== undefined) updateData.nameFx = updates.nameFx;
     if (updates.avatar) updateData.avatar = updates.avatar;
     if (updates.banner !== undefined) updateData.banner = updates.banner;
     if (updates.bannerTheme !== undefined) updateData.bannerTheme = updates.bannerTheme;

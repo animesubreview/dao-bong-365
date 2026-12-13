@@ -1,10 +1,11 @@
 import React from 'react';
 import { isLiteDevice } from '../lib/perf';
 
-export type BannerTheme = 'cosmic' | 'aurora' | 'sunset' | 'sakura' | 'matrix';
+export type BannerTheme = 'cosmic' | 'aurora' | 'sunset' | 'sakura' | 'matrix' | 'ocean' | 'neon' | 'snow';
 export const BANNER_THEMES: { id: BannerTheme; name: string }[] = [
   { id: 'cosmic', name: 'Vũ trụ' }, { id: 'aurora', name: 'Cực quang' }, { id: 'sunset', name: 'Hoàng hôn' },
   { id: 'sakura', name: 'Hoa anh đào' }, { id: 'matrix', name: 'Mật mã' },
+  { id: 'ocean', name: 'Đại dương' }, { id: 'neon', name: 'Neon đêm' }, { id: 'snow', name: 'Tuyết rơi' },
 ];
 
 // Điểm sao cố định (không random mỗi lần render)
@@ -20,6 +21,9 @@ const BG: Record<BannerTheme, string> = {
   sunset: 'linear-gradient(160deg,#2a0f3a 0%,#9a2f5a 50%,#f08a3c 100%)',
   sakura: 'linear-gradient(160deg,#3a1030 0%,#8a2f64 55%,#e9799e 100%)',
   matrix: 'linear-gradient(160deg,#021008 0%,#05301a 60%,#021008 100%)',
+  ocean: 'linear-gradient(180deg,#0c4a6e 0%,#082f49 55%,#020617 100%)',
+  neon: 'linear-gradient(180deg,#1a0533 0%,#3b0764 50%,#0f0221 100%)',
+  snow: 'linear-gradient(180deg,#0f172a 0%,#1e3a5f 60%,#334155 100%)',
 };
 
 /** Banner động cho thẻ hồ sơ: ảnh/GIF do người dùng tải lên hoặc hiệu ứng CSS theo chủ đề. */
@@ -42,6 +46,10 @@ export default function ProfileBanner({ theme = 'aurora', image, className = '' 
         @keyframes pb-fall { 0% { transform: translateY(-20px) translateX(0) rotate(0); opacity:0 } 10% { opacity:.9 } 100% { transform: translateY(190px) translateX(40px) rotate(280deg); opacity:0 } }
         @keyframes pb-rain { 0% { transform: translateY(-80px); opacity:0 } 15% { opacity:.9 } 100% { transform: translateY(220px); opacity:0 } }
         @keyframes pb-sun { 0%,100% { transform: translateY(0) scale(1) } 50% { transform: translateY(-8px) scale(1.06) } }
+        @keyframes pb-rise { 0% { transform: translateY(0) scale(.6); opacity:0 } 15% { opacity:.85 } 100% { transform: translateY(-200px) scale(1.1); opacity:0 } }
+        @keyframes pb-grid { from { background-position: 0 0 } to { background-position: 0 28px } }
+        @keyframes pb-snow { 0% { transform: translateY(-10px) translateX(0); opacity:0 } 10% { opacity:1 } 100% { transform: translateY(200px) translateX(-24px); opacity:0 } }
+        @keyframes pb-ray { 0%,100% { opacity:.25 } 50% { opacity:.55 } }
         @keyframes pb-pan { 0% { transform: scale(1.08) translateX(0) } 50% { transform: scale(1.14) translateX(-2%) } 100% { transform: scale(1.08) translateX(0) } }
         @media (prefers-reduced-motion: reduce) { .pb-a { animation: none !important } }
       `}</style>
@@ -72,6 +80,19 @@ export default function ProfileBanner({ theme = 'aurora', image, className = '' 
           {t === 'sakura' && (<>
             <i className="pb-a absolute -top-8 right-[10%] w-52 h-36 rounded-full pb-blob opacity-50 bg-pink-300" style={{ animation: 'pb-b2 11s ease-in-out infinite' }} />
             {petals.map((p, i) => <i key={i} className="pb-a absolute top-0 rounded-[60%_0_60%_0] bg-pink-200/90" style={{ left: `${p.x}%`, width: p.s, height: p.s * 0.7, animation: `pb-fall ${p.t}s ${p.d}s linear infinite` }} />)}
+          </>)}
+          {t === 'ocean' && (<>
+            <i className="pb-a absolute -top-10 left-[15%] w-40 h-56 rotate-12 pb-blob bg-sky-300/40" style={{ animation: 'pb-ray 6s ease-in-out infinite' }} />
+            <i className="pb-a absolute -top-10 left-[55%] w-32 h-56 -rotate-12 pb-blob bg-cyan-200/30" style={{ animation: 'pb-ray 8s 1s ease-in-out infinite' }} />
+            {petals.map((p, i) => <i key={i} className="pb-a absolute bottom-0 rounded-full border border-cyan-100/70 bg-cyan-100/10" style={{ left: `${p.x}%`, width: p.s * 0.7, height: p.s * 0.7, animation: `pb-rise ${p.t}s ${p.d}s ease-in infinite` }} />)}
+          </>)}
+          {t === 'neon' && (<>
+            <i className="pb-a absolute left-1/2 top-[22%] w-28 h-28 -ml-14 rounded-full" style={{ background: 'linear-gradient(180deg,#fde047,#f472b6 60%,#a21caf)', boxShadow: '0 0 50px rgba(244,114,182,.6)', WebkitMaskImage: 'repeating-linear-gradient(180deg,#000 0 9px,transparent 9px 12px)', maskImage: 'repeating-linear-gradient(180deg,#000 0 9px,transparent 9px 12px)' }} />
+            <i className="pb-a absolute inset-x-[-20%] bottom-0 h-[45%]" style={{ background: 'linear-gradient(#e879f9 1px,transparent 1px) 0 0/100% 28px, linear-gradient(90deg,#e879f9 1px,transparent 1px) 0 0/40px 100%', transform: 'perspective(160px) rotateX(55deg)', transformOrigin: 'bottom', opacity: 0.55, animation: 'pb-grid 1.2s linear infinite' }} />
+          </>)}
+          {t === 'snow' && (<>
+            <i className="absolute right-[10%] top-[14%] w-12 h-12 rounded-full bg-slate-100" style={{ boxShadow: '0 0 30px rgba(241,245,249,.6)' }} />
+            {[...petals, ...petals].map((p, i) => <i key={i} className="pb-a absolute top-0 rounded-full bg-white" style={{ left: `${(p.x + i * 7) % 100}%`, width: 2 + (i % 3), height: 2 + (i % 3), animation: `pb-snow ${p.t + 1}s ${p.d + (i % 3)}s linear infinite` }} />)}
           </>)}
           {t === 'matrix' && (<>
             {rain.map((r, i) => <i key={i} className="pb-a absolute top-0 w-[2px] rounded-full" style={{ left: `${r.x}%`, height: r.h, background: 'linear-gradient(180deg,transparent,#4ade80)', animation: `pb-rain ${r.t}s ${r.d}s linear infinite` }} />)}

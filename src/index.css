@@ -552,3 +552,32 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
 .v2-ep-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 99px; background: currentColor; animation: bn-pulse 1.4s ease-in-out infinite; }
 
 } /* hết @layer components (v2) */
+
+/* ═══ Khung avatar (tĩnh/động/quỹ đạo 3D) + hiệu ứng tên ═══ */
+@layer components {
+  .fa-spin, .fa-spin-slow { transform-box: view-box; transform-origin: 50% 50%; animation: fa-rot 9s linear infinite; }
+  .fa-spin-slow { animation-duration: 28s; }
+  .fa-twinkle { transform-box: fill-box; transform-origin: center; animation: fa-tw 2.4s ease-in-out infinite; }
+  .fa-flicker { transform-box: fill-box; transform-origin: 50% 90%; animation: fa-fl 1.1s ease-in-out infinite alternate; }
+  .fa-bob { animation: fa-bob 2.6s ease-in-out infinite; }
+  @keyframes fa-rot { to { transform: rotate(360deg); } }
+  @keyframes fa-tw { 0%,100% { opacity: .55; transform: scale(.82); } 50% { opacity: 1; transform: scale(1.12); } }
+  @keyframes fa-fl { 0% { transform: scaleY(.86) scaleX(1.05); opacity: .85; } 100% { transform: scaleY(1.14) scaleX(.94); opacity: 1; } }
+  @keyframes fa-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+
+  .fo-tilt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .fo-plane { position: relative; flex: none; border-radius: 9999px; transform: rotateX(72deg); }
+  .fo-front { clip-path: inset(50% -12% -12% -12%); }
+  .fo-ring { position: absolute; inset: 0; border-radius: 9999px;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+  .fo-spin { position: absolute; inset: 0; animation: fa-rot 6s linear infinite; }
+  .fo-still { animation: none; }
+  .fo-dot { position: absolute; top: -4px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 9999px; }
+  .fo-spark { position: absolute; width: 4px; height: 4px; border-radius: 9999px; }
+
+  @keyframes nfx-shine { to { background-position: 200% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .fa-spin, .fa-spin-slow, .fa-twinkle, .fa-flicker, .fa-bob, .fo-spin { animation: none !important; }
+  }
+}

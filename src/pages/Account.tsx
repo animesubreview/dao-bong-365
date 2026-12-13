@@ -1,7 +1,8 @@
 import { useSEO } from '../hooks/useSEO';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Crown, LayoutGrid, MonitorPlay, History, Heart, ChevronRight, ChevronDown, LogOut, Home, Tv2, Film, Smile, Clapperboard, BookOpen, Globe, Users, Wallet, Flame, Pencil, Play, User, MessageCircle, UserPlus, Palette } from 'lucide-react';
+import { Bell, Crown, LayoutGrid, MonitorPlay, History, Heart, ChevronRight, ChevronDown, LogOut, Home, Tv2, Film, Smile, Clapperboard, BookOpen, Globe, Users, Wallet, Flame, Pencil, Play, User, MessageCircle, UserPlus, Palette, Trophy, Sparkles, Mail } from 'lucide-react';
+import FramedAvatar, { frameOfProfile } from '../components/v2/FramedAvatar';
 import { onAuthChange, getUserProfile, UserProfile, logout } from '../lib/auth';
 import { COUNTRIES } from '../components/Header';
 import { GENRE_LIST } from '../lib/taxonomy';
@@ -203,14 +204,9 @@ export default function Account() {
           style={{ background: 'linear-gradient(135deg,#f2e4c9 0%,#dfbf88 52%,#c99f66 100%)', color: '#2b1e0d' }}
         >
           <div className="flex items-center gap-3">
-            <span
-              className="shrink-0 w-[54px] h-[54px] rounded-full p-[3px]"
-              style={{ background: isAdmin
-                ? 'conic-gradient(#f59e0b,#fde68a,#c084fc,#38bdf8,#f59e0b)'
-                : 'conic-gradient(#f472b6,#fbbf24,#38bdf8,#a78bfa,#f472b6)' }}
-            >
-              <img src={profile.avatar} alt="" className="w-full h-full rounded-full object-cover bg-[#2a2420] border-2 border-[#2a2420]" />
-            </span>
+            <Link to="/profile/edit" className="shrink-0 -my-2 -ml-1.5" aria-label="Trang trí hồ sơ">
+              <FramedAvatar src={profile.avatar} frame={frameOfProfile(profile, levelOf(exp))} size={78} />
+            </Link>
             <div className="min-w-0">
               <p className="text-[18px] font-extrabold leading-tight truncate">{profile.username}</p>
               <p className="text-[12px] font-semibold mt-0.5 truncate">{title.icon} {title.name} · Cấp {title.level}</p>
@@ -245,6 +241,24 @@ export default function Account() {
           <Stat value={fmtWatch(stats?.watchSeconds ?? 0)} label={extras?.rank != null ? `Hạng #${extras.rank}` : 'Giờ xem'} color="text-emerald-400" />
           <Stat value={String(stats?.slugs.length ?? 0)} label="Đã xem" color="text-sky-400" />
           <Stat value={String(favCount)} label="Yêu thích" color="text-rose-400" />
+        </div>
+      )}
+
+      {/* ── Lối tắt: Xếp hạng / Khung VIP / Tu luyện / Hộp thư ── */}
+      {profile && (
+        <div className="grid grid-cols-4 gap-2 py-3 border-b border-white/[0.07]">
+          {([
+            ['rank', 'Xếp hạng', Trophy, 'text-amber-300', 'from-amber-500/20'],
+            ['vip', 'Khung VIP', Crown, 'text-yellow-200', 'from-yellow-500/15'],
+            ['cultivate', 'Tu luyện', Sparkles, 'text-fuchsia-300', 'from-fuchsia-500/20'],
+            ['inbox', 'Hộp thư', Mail, 'text-sky-300', 'from-sky-500/20'],
+          ] as const).map(([id, label, Icon, c, bg]) => (
+            <Link key={id} to={`/profile/hub?tab=${id}`} className={`relative flex flex-col items-center gap-1.5 rounded-2xl py-3 bg-gradient-to-b ${bg} to-transparent border border-white/[0.06] active:scale-95 transition`}>
+              <Icon size={20} className={c} />
+              <span className="text-[11.5px] font-bold text-slate-200">{label}</span>
+              {id === 'inbox' && unread > 0 && <span className="absolute top-1.5 right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-[15px] text-center">{unread > 9 ? '9+' : unread}</span>}
+            </Link>
+          ))}
         </div>
       )}
 
@@ -283,7 +297,9 @@ export default function Account() {
       <nav className="pt-2">
         <Row icon={History} label="Tủ phim & Lịch sử xem" to="/history" value={`${history.length} phim`} />
         <Row icon={Heart} label="Thư viện: danh sách & lịch sử xem" to="/thu-vien" value={favCount ? `${favCount} phim` : undefined} />
-        <Row icon={Bell} label="Hộp thư & Thông báo" to="/notifications" value={unread ? `${unread} chưa đọc` : undefined} tone="red" />
+        <Row icon={Bell} label="Hộp thư & Thông báo" to="/profile/hub?tab=inbox" value={unread ? `${unread} chưa đọc` : undefined} tone="red" />
+        <Row icon={Trophy} label="Bảng xếp hạng thời gian xem" to="/profile/hub?tab=rank" iconClass="text-amber-300" badge="NEW" />
+        <Row icon={Sparkles} label="Trang trí hồ sơ: avatar, banner, khung" to="/profile/edit" iconClass="text-fuchsia-300" />
         <Divider />
         <Row icon={Crown} label="Nâng cấp VIP · Chặn QC" to="/mua-vip" iconClass="text-amber-400" value={vipActive ? profile?.vipTier ?? undefined : undefined} tone="amber" />
         {profile && (

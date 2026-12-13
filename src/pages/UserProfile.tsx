@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { Calendar, Clock, Film, Flame, MessageSquare, Trophy, Loader2, Crown, ShieldCheck, Pencil } from 'lucide-react';
 import { getProfile, PublicProfile, useSocial } from '../lib/social';
 import { getUserStats, getProfileExtras, levelOf, levelProgress, titleOf, UserStats, ProfileExtras } from '../lib/userStats';
+import FramedAvatar, { frameOfProfile } from '../components/v2/FramedAvatar';
+import { nameFxStyle } from '../lib/profileStyle';
 import ProfileBanner from '../components/ProfileBanner';
 import FriendButton from '../components/social/FriendButton';
 import { useSEO } from '../hooks/useSEO';
@@ -54,14 +56,14 @@ export default function UserProfile() {
         </div>
         <div className="relative px-5 md:px-8 -mt-16 md:-mt-20 pb-6">
           <div className="flex flex-col md:flex-row md:items-end gap-4">
-            <span className="relative w-[120px] h-[120px] md:w-[150px] md:h-[150px] shrink-0">
-              <span className="absolute -inset-1 rounded-full" style={{ background: isAdmin ? 'conic-gradient(#f59e0b,#fde68a,#c084fc,#38bdf8,#f59e0b)' : 'conic-gradient(var(--primary-light),#38bdf8,#fbbf24,var(--primary-light))' }} />
-              <img src={p.avatar} alt="" className="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full object-cover bg-slate-800 border-4 border-slate-900" />
-              {x?.online && <span className="absolute bottom-3 right-3 w-5 h-5 rounded-full bg-green-500 border-4 border-slate-900" />}
+            <span className="relative shrink-0 self-start md:self-auto -ml-4 -mb-3 md:-ml-5 md:-mb-4 flex">
+              <span className="md:hidden"><FramedAvatar src={p.avatar} frame={frameOfProfile(p, lvl)} size={140} /></span>
+              <span className="hidden md:inline-block"><FramedAvatar src={p.avatar} frame={frameOfProfile(p, lvl)} size={176} /></span>
+              {x?.online && <span className="absolute bottom-[26px] right-[26px] md:bottom-[34px] md:right-[34px] w-5 h-5 rounded-full bg-green-500 border-4 border-slate-900 z-10" />}
             </span>
             <div className="flex-1 min-w-0 md:pb-3">
               <h1 className="text-3xl md:text-4xl font-black text-white flex items-center gap-2 flex-wrap">
-                {p.username}
+                <span style={nameFxStyle(p.nameFx)}>{p.username}</span>
                 {isAdmin && <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase text-slate-900 rounded-full px-2.5 py-1" style={{ background: 'linear-gradient(110deg,#f59e0b,#fde68a)', color: '#1c1917' }}><ShieldCheck size={12} />Admin</span>}
                 {p.vipTier && <span className="inline-flex items-center gap-1 text-[11px] font-black rounded-full px-2.5 py-1 bg-amber-400/15 text-amber-300 border border-amber-400/40"><Crown size={12} />{p.vipTier}</span>}
               </h1>

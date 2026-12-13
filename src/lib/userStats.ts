@@ -15,6 +15,12 @@ export interface UserStats {
   streak: number;        // số ngày xem liên tiếp
   lastDay: string;       // YYYY-MM-DD của lần xem gần nhất
   updatedAt: number;
+  // ── Thống kê theo kỳ cho Bảng xếp hạng (ngày / tuần / tháng) ──
+  pDay?: string; pDaySec?: number; pDayN?: number;
+  pWeek?: string; pWeekSec?: number; pWeekN?: number;
+  pMonth?: string; pMonthSec?: number; pMonthN?: number;
+  pSlugs?: { d: string[]; w: string[]; m: string[] };
+  checkDay?: string;     // ngày điểm danh gần nhất (Tu luyện)
 }
 
 const EXP_PER_LEVEL = 150;
@@ -34,6 +40,46 @@ export function titleOf(level: number, isAdmin: boolean): { name: string; icon: 
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+/** Khoá kỳ: ngày YYYY-MM-DD, tuần ISO YYYY-Www, tháng YYYY-MM (giờ máy người dùng). */
+export function periodKeys(d = new Date()) {
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const month = day.slice(0, 7);
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dow = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - dow);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil(((t.getTime() - y0.getTime()) / 86400000 + 1) / 7);
+  return { day, week: `${t.getUTCFullYear()}-W${String(wk).padStart(2, '0')}`, month };
+}
+
+/** Sang ngày/tuần/tháng mới thì đặt lại số liệu của kỳ đó. */
+function rollPeriods(s: UserStats) {
+  const k = periodKeys();
+  const sl = s.pSlugs || { d: [], w: [], m: [] };
+  if (s.pDay !== k.day) { s.pDay = k.day; s.pDaySec = 0; s.pDayN = 0; sl.d = []; }
+  if (s.pWeek !== k.week) { s.pWeek = k.week; s.pWeekSec = 0; s.pWeekN = 0; sl.w = []; }
+  if (s.pMonth !== k.month) { s.pMonth = k.month; s.pMonthSec = 0; s.pMonthN = 0; sl.m = []; }
+  s.pSlugs = sl;
+}
+
+function addPeriodSlug(s: UserStats, slug: string) {
+  const sl = s.pSlugs!;
+  if (!sl.d.includes(slug)) { sl.d = [...sl.d, slug].slice(-60); s.pDayN = (s.pDayN || 0) + 1; }
+  if (!sl.w.includes(slug)) { sl.w = [...sl.w, slug].slice(-120); s.pWeekN = (s.pWeekN || 0) + 1; }
+  if (!sl.m.includes(slug)) { sl.m = [...sl.m, slug].slice(-200); s.pMonthN = (s.pMonthN || 0) + 1; }
+}
+
+/** Điểm danh mỗi ngày (+10 EXP). Trả về số EXP nhận được (0 nếu đã điểm danh hôm nay). */
+export async function dailyCheckin(): Promise<{ gained: number; stats: UserStats | null }> {
+  const u = getCurrentUser(); if (!u) return { gained: 0, stats: null };
+  const s = await getUserStats(u.uid);
+  const t = today();
+  if (s.checkDay === t) return { gained: 0, stats: s };
+  s.checkDay = t; s.exp += 10; s.updatedAt = Date.now();
+  await setDoc(ref(u.uid), s);
+  return { gained: 10, stats: s };
+}
 
 const empty = (uid: string): UserStats => ({ uid, exp: 0, watchSeconds: 0, slugs: [], streak: 0, lastDay: '', updatedAt: 0 });
 const ref = (uid: string) => doc(db, 'user_stats', uid);
@@ -60,6 +106,7 @@ export async function trackWatchStart(slug: string): Promise<void> {
       s.lastDay = t; s.exp += 10; // thưởng điểm danh ngày
     }
     if (!s.slugs.includes(slug)) { s.slugs = [...s.slugs, slug].slice(-400); s.exp += 5; }
+    rollPeriods(s); addPeriodSlug(s, slug);
     s.updatedAt = Date.now();
     await setDoc(ref(u.uid), s);
   } catch {}
@@ -79,6 +126,8 @@ export function startWatchTimer(): () => void {
       const u = getCurrentUser(); if (!u) return;
       const s = await getUserStats(u.uid);
       s.watchSeconds += add; s.exp += Math.floor(add / 60); s.updatedAt = Date.now();
+      rollPeriods(s);
+      s.pDaySec = (s.pDaySec || 0) + add; s.pWeekSec = (s.pWeekSec || 0) + add; s.pMonthSec = (s.pMonthSec || 0) + add;
       await setDoc(ref(u.uid), s);
     } catch {}
   }

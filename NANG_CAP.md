@@ -12,6 +12,54 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 0.1 Hồ sơ tài khoản mới: khung avatar, quỹ đạo 3D, bảng xếp hạng, tu luyện
+
+### Trang trí hồ sơ (`/profile/edit`)
+- **Thẻ xem trước** hiện banner, avatar có khung, tên có màu, cảnh giới và cấp, thanh EXP. Bấm **Lưu thay đổi** để lưu tất cả cùng lúc; trên điện thoại có thanh lưu nổi.
+- **Đổi tên** riêng một ô, kiểm tra trùng như cũ.
+- **Màu tên** gồm 7 kiểu (Bạc Hà, Đại Dương, Anh Đào, Hoàng Hôn, Hoàng Kim động, Cầu Vồng động). Mở khoá theo cấp.
+- **Avatar**:
+  - **Bộ sưu tập nhân vật**: 14 bộ, 336 avatar, có tìm kiếm và nút ngẫu nhiên. Một số bộ mở khoá theo cấp.
+  - **Từ phim & anime**: tìm bất kỳ phim nào rồi lấy poster làm avatar tròn.
+  - **Link ảnh / Tải lên**: dán link ảnh hoặc GIF, hoặc tải ảnh từ máy. Ảnh GIF giữ nguyên chuyển động.
+- **Banner**:
+  - **Ảnh phim & anime**: tìm phim rồi lấy ảnh ngang làm bìa.
+  - **Hiệu ứng động**: 8 chủ đề, thêm 3 chủ đề mới là Đại dương, Neon đêm, Tuyết rơi.
+  - **Tải ảnh / GIF**: giữ như cũ.
+- **Khung**:
+  - **Khung tĩnh** (34) và **Khung động** (34): vẽ bằng SVG ngay trong web, không tốn ảnh và nét ở mọi kích thước. Có mèo, thỏ, vương miện, hào quang, sừng quỷ, nơ, hoa anh đào, lửa, sét, tuyết, sao, nguyệt quế…
+  - **Quỹ đạo 3D** (10): vòng quỹ đạo xoay quanh avatar, có lớp trước và lớp sau tạo chiều sâu.
+    - **Tự động theo Cấp (mặc định)**: Bạch Ngân → Lục Bảo / Cực Quang → Tử Tinh / Tinh Hồng → Nham Thạch → Hoàng Kim / Thiên Hà.
+    - **Quỹ Đạo Tối Thượng** cần Cấp 20 hoặc SSVIP.
+  - Có ô tìm kiếm. Khung chưa mở có ổ khoá và ghi rõ điều kiện, ví dụ "Cấp 3+ (Bậc 3)".
+  - **Khung VIP** mở ngay khi có gói VIP, hoặc khi đạt cấp cao hơn 2 bậc.
+  - Nếu hết VIP, khung VIP tự quay về quỹ đạo theo cấp.
+- Giữ nguyên các mục **Số dư, Mua VIP, Nạp thẻ**. Nút nạp thẻ trước đây trỏ sai sang `/nap-the`, nay đã sửa về `/nap-tien`.
+
+### Trung tâm hồ sơ (`/profile/hub`)
+Có 4 thẻ: **Xếp hạng · Khung VIP · Tu luyện · Hộp thư**. Có lối tắt ở trang Tài khoản.
+- **Bảng Xếp Hạng Thời Gian Xem**:
+  - Xem theo **Tháng / Tuần / Hôm nay**.
+  - Bục vinh danh Top 3 có vương miện: Vua Cày Phim, Á Quân, Hạng Ba.
+  - Từ hạng 4 trở đi hiện danh sách có avatar kèm khung, tên màu, cấp, "Đã xem N phim" và thời gian dạng "56g 32p".
+  - Thanh dưới cùng hiện hạng của bạn.
+- **Khung VIP**: xem trước toàn bộ khung VIP bằng avatar của bạn. Bấm **Trang bị** để dùng ngay.
+- **Tu luyện**:
+  - Cảnh giới hiện tại và thanh EXP lên cấp.
+  - Con đường 6 cảnh giới, mỗi cảnh giới ghi rõ phần thưởng mở khoá (khung, màu tên, bộ avatar).
+  - **Điểm danh hằng ngày +10 EXP**.
+  - Bảng cách nhận EXP.
+- **Hộp thư**: thông báo của web (có chấm chưa đọc), kèm lối tắt sang Tin nhắn, Lời mời kết bạn và Tất cả thông báo.
+
+Khung và màu tên cũng hiện ở thẻ hồ sơ (bấm vào tên người bình luận), trang `/u/:uid` và thẻ thành viên ở trang Tài khoản.
+
+### Lưu ý
+- **Không cần chạy SQL mới.** Dữ liệu xếp hạng nằm trong `user_stats` có sẵn, thêm các trường `pDay/pWeek/pMonth`. Khung và màu tên lưu ở `users` (`frame`, `nameFx`).
+- **Bảng xếp hạng bắt đầu tính từ khi cập nhật bản này.** Thời gian xem cũ chỉ cộng vào tổng giờ xem, không chia theo ngày, tuần, tháng.
+- Bảng `user_stats` (đã có từ trước) vẫn cho phép trình duyệt tự ghi, nên người rành kỹ thuật có thể tự sửa số liệu của mình. Nếu cần chống gian lận thật sự, phải chuyển phần cộng giờ xem sang một hàm trên server (Supabase Edge Function / RPC).
+
+---
+
 ## 0. Giao diện mới v2 "Cinema Aurora" (PC + điện thoại)
 
 Làm lại toàn bộ phần nhìn thấy nhiều nhất. Mọi màu sắc vẫn đi theo **Trình tùy chỉnh giao diện**, nên đổi mẫu hay màu nhấn là giao diện mới đổi theo.

@@ -4,6 +4,8 @@ import { AtSign, Calendar, Clock, Film, Flame, MessageSquare, Trophy, X } from '
 import { getUserProfile, UserProfile } from '../lib/auth';
 import { getProfileExtras, getUserStats, levelOf, levelProgress, titleOf, ProfileExtras, UserStats } from '../lib/userStats';
 import ProfileBanner from './ProfileBanner';
+import FramedAvatar, { frameOfProfile } from './v2/FramedAvatar';
+import { nameFxStyle } from '../lib/profileStyle';
 import FriendButton from './social/FriendButton';
 import { Link } from 'react-router-dom';
 
@@ -59,9 +61,6 @@ export default function ProfileCard({ uid, fallbackName, fallbackAvatar, onClose
   const slugs = useCount(s?.slugs.length ?? 0, 700);
   const cm = useCount(x?.comments ?? 0, 700);
   const topRank = x?.rank != null && x.rank <= 3;
-  const ring = isAdmin ? 'conic-gradient(from 0deg,#f59e0b,#fde68a,#c084fc,#38bdf8,#f59e0b)'
-    : topRank ? 'conic-gradient(from 0deg,#fde047,#fb923c,#f472b6,#fde047)'
-    : 'conic-gradient(from 0deg,var(--primary-light),#fbbf24,#38bdf8,var(--primary-light))';
 
   return (
     <div className="fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/80 pc-fade" onClick={onClose}>
@@ -104,14 +103,12 @@ export default function ProfileCard({ uid, fallbackName, fallbackAvatar, onClose
           {/* Avatar đè lên banner */}
           <div className="relative px-5 -mt-[52px]">
             <div className="flex items-end gap-3">
-              <span className="relative w-[96px] h-[96px] shrink-0">
-                <span className="pc-spin absolute -inset-[3px] rounded-full" style={{ background: ring }} />
-                <span className="absolute inset-0 rounded-full bg-[#0c0f1a]" />
-                <img src={p?.avatar || fallbackAvatar} alt="" className="absolute inset-[4px] w-[calc(100%-8px)] h-[calc(100%-8px)] rounded-full object-cover bg-slate-800" />
+              <span className="relative shrink-0 -m-[18px] mr-[-14px]">
+                <FramedAvatar src={p?.avatar || fallbackAvatar} frame={frameOfProfile(p, lvl)} size={134} />
               </span>
               <div className="min-w-0 pb-1">
                 <p className="text-[22px] font-black leading-tight text-white truncate flex items-center gap-2">
-                  <span className="truncate">{name}</span>
+                  <span className="truncate" style={nameFxStyle(p?.nameFx)}>{name}</span>
                   {isAdmin && <span className="shrink-0 text-[10px] font-black uppercase tracking-wider text-slate-900 rounded-full px-2 py-[3px]" style={{ background: 'linear-gradient(110deg,#f59e0b,#fde68a)' }}>Admin</span>}
                 </p>
                 <p className="text-[15px] font-bold text-amber-200 mt-0.5 truncate">{title.icon} {title.name} · Cấp {title.level}</p>
