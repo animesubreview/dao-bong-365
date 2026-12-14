@@ -9,20 +9,30 @@ import { movieApi } from '../../services/api';
 import type { Movie } from '../../types';
 
 /* ─── chữ ─── */
-export const dec = (s?: string) =>
-  (s || '').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ');
+export const dec = (s?: any) =>
+  toStr(s).replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ');
 export const stripHtml = (s?: string) => dec((s || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
-export const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+export const norm = (s: any) => toStr(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
 /* ─── ảnh: lấy thẳng CDN gốc phimimg.com (nhanh), PosterImg tự lùi về nguồn khác khi lỗi ─── */
-export const cdn = (p?: string) => {
+/** Ảnh/chữ từ API đôi khi là mảng, object hoặc số (VD ['a.jpg'], {url:...}) → luôn đổi về chuỗi để không lỗi. */
+export const toStr = (v: any): string => {
+  if (v == null || v === false) return '';
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return toStr(v.find(x => toStr(x)));
+  if (typeof v === 'object') return toStr(v.url ?? v.link ?? v.src ?? v.path ?? '');
+  return String(v);
+};
+
+export const cdn = (raw?: any) => {
+  const p = toStr(raw).trim();
   if (!p) return '';
   if (/^(https?:)?\/\/img\.phimapi\.com\//.test(p)) return p.replace(/^(https?:)?\/\/img\.phimapi\.com\//, 'https://phimimg.com/');
   if (/^https?:\/\//.test(p) || p.startsWith('//') || p.startsWith('/assets/')) return movieApi.getImageUrl(p);
   return 'https://phimimg.com/' + p.replace(/^\/+/, '').replace(/.*uploads\/movies\//, 'uploads/movies/');
 };
-export const vImg = (m: Partial<Movie>) => m.poster_url || m.thumb_url || '';
-export const hImg = (m: Partial<Movie>) => m.thumb_url || m.poster_url || '';
+export const vImg = (m: Partial<Movie>) => toStr(m?.poster_url) || toStr(m?.thumb_url);
+export const hImg = (m: Partial<Movie>) => toStr(m?.thumb_url) || toStr(m?.poster_url);
 export const detailPath = (m: any) => (m?.isManual ? `/manual/${m.manualId}` : `/phim/${m?.slug}`);
 
 /* ─── nhãn ─── */

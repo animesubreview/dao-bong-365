@@ -4,6 +4,7 @@ import { ChevronRight, Heart, Info, Play } from 'lucide-react';
 import { movieApi } from '../services/api';
 import { Movie } from '../types';
 import PosterImg from './PosterImg';
+import { toStr } from './v2/kit';
 
 /* ════════════════════════════════════════════════════════════════════
    Giao diện mục phim mới cho trang chủ:
@@ -24,13 +25,14 @@ export interface SectionDef {
   fetch: () => Promise<Movie[]>;
 }
 
-const dec = (s?: string) =>
-  (s || '').replace(/&#039;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
-const vImg = (m: Movie) => m.poster_url || m.thumb_url;   // ảnh dọc
-const hImg = (m: Movie) => m.thumb_url || m.poster_url;   // ảnh ngang
+const dec = (s?: any) =>
+  toStr(s).replace(/&#039;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+const vImg = (m: Movie) => toStr(m.poster_url) || toStr(m.thumb_url);   // ảnh dọc
+const hImg = (m: Movie) => toStr(m.thumb_url) || toStr(m.poster_url);   // ảnh ngang
 // Ảnh lấy thẳng từ CDN gốc phimimg.com (nhanh, không giới hạn như img.phimapi.com).
 // Lỗi thì PosterImg tự thử lại link cũ → wsrv.nl → ảnh TMDB.
-const cdn = (p?: string) => {
+const cdn = (raw?: any) => {
+  const p = toStr(raw).trim();
   if (!p) return '';
   if (/^(https?:)?\/\/img\.phimapi\.com\//.test(p)) return p.replace(/^(https?:)?\/\/img\.phimapi\.com\//, 'https://phimimg.com/');
   if (/^https?:\/\//.test(p) || p.startsWith('//')) return movieApi.getImageUrl(p);

@@ -32,14 +32,15 @@ export default function PosterImg({
 }) {
   // Link gốc có thể là đường dẫn tương đối (vd "upload/vod/xxx.jpg") — nếu để nguyên, trình duyệt sẽ
   // ghép vào domain của web (daophim.online/upload/...) và luôn 404. Chuẩn hóa về link đầy đủ trước.
-  const rawOriginal = fallbackSrc || src;
+  const str = (v: any): string => typeof v === 'string' ? v : Array.isArray(v) ? str(v[0]) : v && typeof v === 'object' ? str(v.url || v.link || v.src || '') : v == null ? '' : String(v);
+  const rawOriginal = str(fallbackSrc) || str(src);
   const original = rawOriginal && !/^(https?:)?\/\/|^data:|^blob:|^\/assets\//.test(rawOriginal)
     ? movieApi.getImageUrl(rawOriginal)
     : rawOriginal;
 
   return (
     <img
-      src={src || '/assets/logo-daophim.png'}
+      src={str(src) || '/assets/logo-daophim.png'}
       alt={alt}
       loading={loading}
       onLoad={onLoad}
