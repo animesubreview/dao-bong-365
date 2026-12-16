@@ -1370,7 +1370,7 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
           </div>
 
           <div className="bg-orange-600/5 border border-orange-600/20 rounded-xl px-4 py-3 text-[12px] text-orange-300/80">
-            🪟 Popup <strong>"Đối tác tài trợ"</strong> hiện khi mở web (1 lần/phiên), lấy <strong>2 banner</strong> trong mục <strong>Popup quảng cáo</strong> bên dưới, hiện cùng lúc cạnh nhau. Nên dùng <strong>ảnh vuông 1:1</strong> (VD 600×600). Banner ở vị trí <strong>Catfish</strong> vẫn dính cuối màn hình như cũ.
+            🪟 Popup <strong>"Đối tác tài trợ"</strong> hiện khi mở web (1 lần/phiên), lấy <strong>tất cả banner đang bật</strong> (tối đa 12) trong mục <strong>Popup quảng cáo</strong> bên dưới, xếp lưới 2 cột (PC 3 cột khi từ 5 banner), nhiều thì cuộn được. Nên dùng <strong>ảnh vuông 1:1</strong> (VD 600×600). Banner ở vị trí <strong>Catfish</strong> vẫn dính cuối màn hình như cũ.
           </div>
           <div className="bg-orange-600/5 border border-orange-600/20 rounded-xl px-4 py-3 text-[12px] text-orange-300/80">
             🔝 Vị trí <strong>"Trên cùng, dính phía trên Header"</strong> là 1 thanh mỏng (~36–44px) nằm ngay phía trên logo/menu, hiện trên <strong>mọi trang</strong>. Chỉ hiện <strong>1 banner</strong> ở vị trí này (nếu bật nhiều cái cùng lúc, cái mới nhất được ưu tiên). Nên dùng ảnh dạng thanh ngang dài, chữ to rõ vì chiều cao rất mỏng.
@@ -1531,7 +1531,7 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
           </div>
 
           <div className="bg-green-600/5 border border-green-600/20 rounded-xl px-4 py-3 text-[12px] text-green-300/80">
-            ℹ️ Popup hiện <strong>1 lần duy nhất mỗi phiên</strong> khi người dùng nhấn vào chi tiết phim. Hiện tối đa <strong>2 popup đang bật</strong>: hiện popup 1, người dùng bấm <strong>Đóng/Bỏ qua</strong> thì hiện tiếp popup 2.
+            ℹ️ Popup <strong>"Đối tác tài trợ"</strong> hiện <strong>1 lần mỗi phiên</strong> khi mở web. Hiện <strong>tất cả popup đang bật</strong> (tối đa 12) cùng lúc trong 1 hộp, xếp lưới, mới thêm hiện trước. Muốn ẩn bớt thì tắt popup đó.
           </div>
 
           {showPopupForm && (
