@@ -12,23 +12,6 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
-## 0.5 Thêm các trang và tính năng kiểu auraflix
-
-| Trang / tính năng | Đường dẫn | Ghi chú |
-|---|---|---|
-| Các chủ đề | `/chu-de` (cả `/topics`) | 24 thẻ màu bo góc. Trang chủ có nút "Tất cả 24 chủ đề". |
-| Một chủ đề | `/chu-de/:slug` | Lưới poster, bộ lọc nhanh theo loại và năm, phân trang, gợi ý chủ đề khác. |
-| Trọn bộ | `/tron-bo` và `/tron-bo/:slug` | Các phần đánh số 1..n theo năm phát hành, có tóm tắt và nút "Xem phần n". Khối "Trọn bộ" ở trang chủ trỏ về đây. |
-| Diễn viên nổi bật | `/dien-vien` và `/dien-vien/:slug` | Lọc theo quốc gia, ô tìm tên, thẻ chữ cái đầu (không dùng ảnh người thật). Trang diễn viên tìm các tác phẩm tiêu biểu trên nguồn phim. |
-| Shorts | `/shorts` | Lướt dọc trailer YouTube của phim mới và top 10. Mỗi lần chỉ phát 1 trailer. Có nút Thích, Chia sẻ, Chi tiết, Xem phim. Dùng phím ↑↓ trên máy tính. |
-| Music | `/music` | Bảng xếp hạng, nhạc phim của phim đang hot, tuyển tập, đài phát, nghệ sĩ. **Đảo Phim không có kho nhạc riêng nên bấm vào sẽ mở YouTube ở tab mới.** |
-| Trợ lý tìm phim | nút tròn bên phải | Hiểu câu kiểu "phim Hàn tình cảm 2024" hay "anime mới", rồi lọc phim theo thể loại, quốc gia, năm và loại phim. Có nút gợi ý ngẫu nhiên. **Không dùng mô hình AI.** Chạy trên trình duyệt, không tốn phí. |
-| Trang phim | `/phim/:slug` | Tab **Trọn bộ** khi phim thuộc một loạt nhiều phần. Tên diễn viên có trong danh sách nổi bật thì mở trang diễn viên. |
-
-- Thanh icon dọc bên trái: Trang chủ, Phim Hàn, Phim Trung, Duyệt Tìm, Xem TV, Xem Chung, Thư viện, **Shorts**, **Music**, Truyện Tranh.
-- Menu "Thêm" ở header, menu ☰ trên điện thoại và footer có thêm Chủ đề, Trọn bộ, Diễn viên, Shorts, Music.
-- Muốn thêm hoặc sửa chủ đề, loạt phim trọn bộ hay diễn viên: sửa `src/lib/afData.ts`.
-
 ## 0.4 Giao diện kiểu auraflix.vip (giữ logo, màu, nguồn phim Đảo Phim)
 
 **Khung chung**

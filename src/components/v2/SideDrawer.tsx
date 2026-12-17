@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronDown, User, Users, Tv, CalendarDays, BookOpen, Library, MessagesSquare, Smartphone, Clapperboard, Languages, Mail, Trophy, Target, Layers, Star, Music2 } from 'lucide-react';
+import { ChevronLeft, ChevronDown, User, Users, Tv, CalendarDays, BookOpen, Library, MessagesSquare, Smartphone, Clapperboard, Languages, Mail, Trophy } from 'lucide-react';
 import { GENRE_LIST } from '../../lib/taxonomy';
 import { onAuthChange, getUserProfile, type UserProfile } from '../../lib/auth';
 import { loadAppDownloadCached, type AppDownload } from '../../lib/appConfig';
@@ -27,12 +27,7 @@ const COUNTRIES = [
 const TILES = [
   { label: 'Xem Chung', to: '/xem-chung', icon: Users, isNew: true },
   { label: 'Xem TV', to: '/tv-truc-tuyen', icon: Tv, isNew: true },
-  { label: 'Shorts', to: '/shorts', icon: Smartphone, isNew: true },
-  { label: 'Chủ Đề', to: '/chu-de', icon: Target, isNew: true },
-  { label: 'Trọn Bộ', to: '/tron-bo', icon: Layers },
-  { label: 'Diễn Viên', to: '/dien-vien', icon: Star },
-  { label: 'Music', to: '/music', icon: Music2 },
-  { label: 'Lịch Chiếu', to: '/lich-chieu', icon: CalendarDays },
+  { label: 'Lịch Chiếu', to: '/lich-chieu', icon: CalendarDays, isNew: true },
   { label: 'Song Ngữ', to: '/type/song-ngu', icon: Languages, isNew: true },
   { label: 'Chiếu Rạp', to: '/type/phim-chieu-rap', icon: Clapperboard },
   { label: 'Truyện Tranh', to: '/truyen-tranh', icon: BookOpen },

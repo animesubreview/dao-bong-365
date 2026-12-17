@@ -42,15 +42,6 @@ const TVTrucTuyen = lazy(() => import('./pages/TVTrucTuyen'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const HtmlSitemap = lazy(() => import('./pages/HtmlSitemap'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
-const TopicsIndex = lazy(() => import('./pages/Topics').then(m => ({ default: m.TopicsIndex })));
-const TopicPage = lazy(() => import('./pages/Topics').then(m => ({ default: m.TopicPage })));
-const TronBoIndex = lazy(() => import('./pages/TronBo').then(m => ({ default: m.TronBoIndex })));
-const TronBoPage = lazy(() => import('./pages/TronBo').then(m => ({ default: m.TronBoPage })));
-const ActorsIndex = lazy(() => import('./pages/Actors').then(m => ({ default: m.ActorsIndex })));
-const ActorPage = lazy(() => import('./pages/Actors').then(m => ({ default: m.ActorPage })));
-const Shorts = lazy(() => import('./pages/Shorts'));
-const Music = lazy(() => import('./pages/Music'));
-const MovieAssistant = lazy(() => import('./components/v2/MovieAssistant'));
 import MaintenancePage from './components/MaintenancePage';
 import GeoBlockPage from './components/GeoBlockPage';
 import TVOptimizer from './components/TVOptimizer';
@@ -226,20 +217,11 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
             <Route path="/quoc-gia/:country" element={<Discover />} />
             <Route path="/giao-dien" element={<Appearance />} />
             <Route path="/thu-vien" element={<Library />} />
-            <Route path="/chu-de" element={<TopicsIndex />} />
-            <Route path="/topics" element={<TopicsIndex />} />
-            <Route path="/chu-de/:slug" element={<TopicPage />} />
-            <Route path="/tron-bo" element={<TronBoIndex />} />
-            <Route path="/tron-bo/:slug" element={<TronBoPage />} />
-            <Route path="/dien-vien" element={<ActorsIndex />} />
-            <Route path="/dien-vien/:slug" element={<ActorPage />} />
-            <Route path="/shorts" element={<Shorts />} />
-            <Route path="/music" element={<Music />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
 </Suspense>
         </div>
-        {!isMessenger && !location.pathname.startsWith('/shorts') && <Footer />}
+        {!isMessenger && <Footer />}
         <MobileBottomNav />
         <LiveNotice />
         <ThemeStudioDrawer />
@@ -249,7 +231,6 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         <Snowfall />
         <SocialHub />
         <AppUtilities />
-        <Suspense fallback={null}><MovieAssistant /></Suspense>
         {/* Kênh Chat Tổng: quả cầu nổi + khung chat (ẩn ở trang admin, xem phim, đăng nhập, Đoạn chat) */}
         {!isAdminPage && !isMessenger && <Suspense fallback={null}><ChatTong /></Suspense>}
         {/* Banner QC cố định cuối màn hình — hiển thị mọi trang (PC & Mobile),

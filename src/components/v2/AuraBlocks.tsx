@@ -20,7 +20,6 @@ import FramedAvatar, { frameOfProfile } from './FramedAvatar';
 import { cdn, dec, vImg, hImg, detailPath, getDetailCached, toStr, useLongPress } from './kit';
 import { openQuickView } from './QuickView';
 import { epBadge } from './HomeBlocks';
-import { COLLECTIONS } from '../../lib/afData';
 
 /* ─── tiện ích ─── */
 function useInView<T extends HTMLElement>(margin = '500px 0px') {
@@ -293,8 +292,17 @@ export function CommunityBox() {
 }
 
 /* ═══ 3. TRỌN BỘ — xem đủ các phần theo thứ tự ═══ */
-const SERIES = COLLECTIONS.slice(0, 8);
-type Pack = { name: string; q: string; slug: string; list: Movie[]; from?: number; to?: number };
+const SERIES = [
+  { name: 'Thám Tử Lừng Danh Conan', q: 'Thám Tử Lừng Danh Conan', key: 'conan' },
+  { name: 'Doraemon', q: 'Doraemon', key: 'doraemon' },
+  { name: 'Harry Potter', q: 'Harry Potter', key: 'harry potter' },
+  { name: 'Quá Nhanh Quá Nguy Hiểm', q: 'Quá Nhanh Quá Nguy Hiểm', key: 'quá nhanh' },
+  { name: 'Người Nhện', q: 'Người Nhện', key: 'người nhện' },
+  { name: 'Naruto', q: 'Naruto', key: 'naruto' },
+  { name: 'Biệt Đội Siêu Anh Hùng', q: 'Avengers', key: 'avengers|biệt đội siêu anh hùng' },
+  { name: 'Thần Bài', q: 'Thần Bài', key: 'thần bài' },
+];
+type Pack = { name: string; q: string; list: Movie[]; from?: number; to?: number };
 export function CollectionsRow() {
   const { ref, seen } = useInView<HTMLElement>();
   const [packs, setPacks] = useState<Pack[] | null>(null);
@@ -305,20 +313,20 @@ export function CollectionsRow() {
       const re = new RegExp(s.key, 'i');
       const list = uniq(r.items || []).filter(m => re.test(`${m.name} ${m.origin_name}`));
       const years = list.map(m => Number(m.year)).filter(Boolean);
-      return { name: s.name, q: s.q, slug: s.slug, list, from: years.length ? Math.min(...years) : undefined, to: years.length ? Math.max(...years) : undefined } as Pack;
-    }).catch(() => ({ name: s.name, q: s.q, slug: s.slug, list: [] } as Pack))))
+      return { name: s.name, q: s.q, list, from: years.length ? Math.min(...years) : undefined, to: years.length ? Math.max(...years) : undefined } as Pack;
+    }).catch(() => ({ name: s.name, q: s.q, list: [] } as Pack))))
       .then(all => setPacks(all.filter(p => p.list.length >= 2)));
   }, [seen]);
   if (packs && !packs.length) return null;
   const by = (d: 1 | -1) => rowRef.current?.scrollBy({ left: d * rowRef.current.clientWidth * 0.8, behavior: 'smooth' });
   return (
     <section ref={ref} className="v2-section" style={{ minHeight: packs ? undefined : 300 }}>
-      <AfHead title="Trọn" accent="bộ" to="/tron-bo" sub="Xem đủ các phần theo đúng thứ tự" color="#60a5fa"
+      <AfHead title="Trọn" accent="bộ" sub="Xem đủ các phần theo đúng thứ tự" color="#60a5fa"
         right={<div className="hidden md:flex gap-2"><button onClick={() => by(-1)} className="af-arrow" aria-label="Trước"><ChevronLeft size={17} /></button><button onClick={() => by(1)} className="af-arrow" aria-label="Sau"><ChevronRight size={17} /></button></div>} />
       <div ref={rowRef} className="af-packs">
         {!packs ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="af-pack"><div className="af-fan dp-skeleton rounded-2xl" /></div>) :
           packs.map(p => (
-            <Link key={p.name} to={`/tron-bo/${p.slug}`} className="af-pack group">
+            <Link key={p.name} to={'/search?q=' + encodeURIComponent(p.q)} className="af-pack group">
               <span className="af-fan">
                 {p.list[2] && <span className="af-fan-card is-r"><Img m={p.list[2]} /></span>}
                 {p.list[1] && <span className="af-fan-card is-l"><Img m={p.list[1]} /></span>}

@@ -14,38 +14,8 @@ import { toggleFavorite as toggleFav, useIsFavorite, lastWatched } from '../lib/
 import { episodeLabel, historyWatchLink } from '../lib/watchHistory';
 import { getMovieOverride, mergeOverride, mergeCustomServers } from '../lib/movieOverrides';
 import { useSEO } from '../hooks/useSEO';
-import { ACTORS, COLLECTIONS, type CollectionDef } from '../lib/afData';
-import { loadCollection } from './TronBo';
 
-type Tab = 'episodes' | 'info' | 'gallery' | 'actors' | 'collection' | 'suggest';
-const foldName = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
-/** Link diễn viên: có trong danh sách "Diễn viên nổi bật" → trang diễn viên, không thì tìm kiếm. */
-function personLink(name: string) {
-  const f = foldName(name);
-  const a = ACTORS.find(x => foldName(x.latin) === f || foldName(x.name) === f);
-  return a ? `/dien-vien/${a.slug}` : `/search?q=${encodeURIComponent(name)}`;
-}
-function CollectionTab({ c, current }: { c: CollectionDef; current: string }) {
-  const [list, setList] = useState<Movie[] | null>(null);
-  useEffect(() => { let off = false; loadCollection(c).then(l => !off && setList(l)); return () => { off = true; }; }, [c.slug]);
-  if (!list) return <SkeletonRail />;
-  return (
-    <div>
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <p className="text-slate-300 text-sm">Trọn bộ <b className="text-white">{c.name}</b> · {list.length} phần, xếp theo năm phát hành</p>
-        <Link to={`/tron-bo/${c.slug}`} className="shrink-0 text-[13px] font-bold text-[var(--primary-light)] hover:underline">Xem thứ tự đầy đủ ›</Link>
-      </div>
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 2xl:grid-cols-8 gap-x-3 gap-y-6 md:gap-x-4">
-        {list.slice(0, 24).map((m, i) => (
-          <div key={m.slug} className={m.slug === current ? 'rounded-xl ring-2 ring-[var(--primary)] ring-offset-2 ring-offset-slate-950' : ''}>
-            <p className="text-[11px] font-bold text-slate-400 mb-1">Phần {i + 1}{m.slug === current ? ' · đang xem' : ''}</p>
-            <PosterTile m={m} size="grid" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+type Tab = 'episodes' | 'info' | 'gallery' | 'actors' | 'suggest';
 
 export default function MovieDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -222,13 +192,11 @@ export default function MovieDetail() {
   ];
   const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase();
   const AVATAR_BG = ['from-emerald-500 to-teal-700', 'from-sky-500 to-indigo-700', 'from-pink-500 to-rose-700', 'from-amber-400 to-orange-600', 'from-violet-500 to-purple-700'];
-  const collection = COLLECTIONS.find(c => new RegExp(c.key, 'i').test(`${movie.name} ${movie.origin_name}`));
   const TABS: { key: Tab; label: string; n?: number }[] = [
     { key: 'episodes', label: 'Tập phim', n: allEps.length > 1 ? allEps.length : undefined },
     { key: 'info', label: 'Thông tin' },
     { key: 'gallery', label: 'Hình ảnh', n: gallery.length || undefined },
     { key: 'actors', label: 'Diễn viên', n: people.length || undefined },
-    ...(collection ? [{ key: 'collection' as Tab, label: 'Trọn bộ' }] : []),
     { key: 'suggest', label: 'Đề xuất' },
   ];
   const synopsis = (movie.content || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -485,7 +453,7 @@ export default function MovieDetail() {
             ) : (
               <div className="grid grid-cols-3 min-[480px]:grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-5">
                 {people.map((p, i) => (
-                  <Link key={i} to={personLink(p.name)} className="flex flex-col items-center text-center group">
+                  <Link key={i} to={`/search?q=${encodeURIComponent(p.name)}`} className="flex flex-col items-center text-center group">
                     <div className={cn('w-[72px] h-[72px] md:w-[88px] md:h-[88px] rounded-full bg-gradient-to-br flex items-center justify-center text-white text-xl font-black ring-2 ring-white/10 shadow-lg group-hover:scale-105 group-hover:ring-[var(--primary)] transition-all', AVATAR_BG[i % AVATAR_BG.length])}>
                       {initials(p.name)}
                     </div>
@@ -496,8 +464,6 @@ export default function MovieDetail() {
               </div>
             )
           )}
-
-          {activeTab === 'collection' && collection && <CollectionTab c={collection} current={movie.slug} />}
 
           {activeTab === 'suggest' && (
             related === null ? <SkeletonRail />
