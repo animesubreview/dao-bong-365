@@ -57,6 +57,7 @@ import AppUtilities, { RouteFallback } from './components/AppUtilities';
 import { startThemeSync } from './lib/themeSync';
 import QuickView from './components/v2/QuickView';
 import { Toaster } from './components/v2/kit';
+import { Snowfall } from './components/v2/Xmas';
 
 // Màn hình chờ giờ là HTML/CSS tĩnh trong index.html (#dp-splash) → hiện ngay từ byte đầu tiên,
 // tự biến mất khi React vẽ xong. Không còn bắt người xem chờ cố định 2,95 giây như trước.
@@ -225,6 +226,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         <CommandPalette />
         <QuickView />
         <Toaster />
+        <Snowfall />
         <SocialHub />
         <AppUtilities />
         {/* Kênh Chat Tổng: quả cầu nổi + khung chat (ẩn ở trang admin, xem phim, đăng nhập, Đoạn chat) */}

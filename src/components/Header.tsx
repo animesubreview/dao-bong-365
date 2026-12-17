@@ -12,10 +12,10 @@ import { GENRE_LIST } from '../lib/taxonomy';
 import { cn } from '../lib/utils';
 import { movieApi } from '../services/api';
 import { Movie } from '../types';
-import ThemeToggle from './ThemeToggle';
 import AccountMenu from './AccountMenu';
 import LanguagePicker from './LanguagePicker';
 import { useLang } from '../lib/i18n';
+import { SantaHat, XmasLights, SnowToggle, useXmas } from './v2/Xmas';
 import { logout, onAuthChange, getUserProfile, UserProfile } from '../lib/auth';
 import { createWatchRoom } from '../lib/watchRoom';
 import { useCommunityConfig } from '../lib/communityRoom';
@@ -41,14 +41,16 @@ const SITE_LOGO_URL = '/assets/logo-daophim.png';
 
 function Logo({ settings }: { settings: any }) {
   const name: string = settings.siteName || 'ĐẢO PHIM';
+  const { season: xmas } = useXmas();
 
   return (
-    <div className="flex items-center">
+    <div className="relative flex items-center">
       <img
         src={SITE_LOGO_URL}
         alt={name}
         className="h-9 w-auto object-contain shrink-0"
       />
+      {xmas && <SantaHat className="xmas-hat absolute -left-[3px] -top-[15px] w-[34px] pointer-events-none" />}
     </div>
   );
 }
@@ -66,6 +68,7 @@ export const COUNTRIES = [
 ];
 
 export default function Header() {
+  const { season: xmasSeason } = useXmas();
   const [session, setSession] = useState<UserProfile | null>(null);
   const communityCfg = useCommunityConfig();
   const communityCfgRef = React.useRef(communityCfg);
@@ -197,7 +200,7 @@ export default function Header() {
         <AdBanner position="top" inHeader />
         <PopupAd />
         {/* ── HEADER BAR (v2): trong suốt trên banner, kính mờ khi cuộn ── */}
-        <header id="main-header" className={cn('v2-header', (scrolled || !(location.pathname === '/' || location.pathname.startsWith('/phim/'))) && 'is-solid')}>
+        <header id="main-header" className={cn('v2-header relative', (scrolled || !(location.pathname === '/' || location.pathname.startsWith('/phim/'))) && 'is-solid')}>
         <div className="v2-container h-[64px] md:h-[72px] flex items-center gap-2 md:gap-3">
 
           <Link to="/" className="shrink-0 transition-transform hover:scale-[1.03] active:scale-95" aria-label="Trang chủ"><Logo settings={settings} /></Link>
@@ -286,7 +289,6 @@ export default function Header() {
           <div className="flex items-center gap-1 md:gap-1.5">
             <AppDownloadHeaderButton />
             <span className="hidden sm:contents lg:hidden xl:contents"><LanguagePicker /></span>
-            <span className="contents md:hidden 2xl:contents"><ThemeToggle /></span>
 
             <button onClick={openThemeStudio} className="v2-hbtn hidden sm:flex" aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
               <Palette size={19} />
@@ -295,6 +297,8 @@ export default function Header() {
             <Link to="/xem-chung" className="v2-hbtn md:hidden" aria-label="Xem chung" title="Xem chung">
               <Users size={19} />
             </Link>
+
+            <SnowToggle className="!w-9 !h-9 md:!w-10 md:!h-10" />
 
             <span className="v2-hbtn-wrap"><MessengerButton /></span>
 
@@ -314,6 +318,7 @@ export default function Header() {
             )}
           </div>
         </div>
+        {xmasSeason && <XmasLights className="absolute left-0 right-0 top-full" />}
       </header>
       </div>
 

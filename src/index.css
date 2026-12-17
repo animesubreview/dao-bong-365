@@ -581,3 +581,33 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
     .fa-spin, .fa-spin-slow, .fa-twinkle, .fa-flicker, .fa-bob, .fo-spin { animation: none !important; }
   }
 }
+
+/* ═══ Noel: dây đèn, nón trên logo, nút tuyết, nắp tuyết trên nút, băng chuyền poster điện thoại ═══ */
+@layer components {
+  .xmas-lights { height: 22px; pointer-events: none; z-index: 1; }
+  .xmas-bulb { position: relative; width: 7px; height: 10px; border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 6px 1px var(--c), 0 0 14px var(--c); animation: xmas-blink 1.8s ease-in-out infinite; }
+  .xmas-bulb::before { content: ''; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #64748b; }
+  @keyframes xmas-blink { 0%, 100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: .35; filter: brightness(.7); box-shadow: none; } }
+  .xmas-hat { transform: rotate(-16deg); transform-origin: 30% 90%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); animation: xmas-hat 4.5s ease-in-out infinite; }
+  @keyframes xmas-hat { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(-9deg) translateY(-1px); } }
+  .xmas-spin { animation: xmas-rot 7s linear infinite; }
+  @keyframes xmas-rot { to { transform: rotate(360deg); } }
+
+  /* Nắp tuyết đọng trên nút */
+  .xmas-cap { position: relative; overflow: visible !important; }
+  .xmas-cap::before {
+    content: ''; position: absolute; left: 3px; right: 3px; top: -10px; height: 22px; z-index: 2; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2026%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2015%20Q8%204%2022%209%20Q34%201%2050%208%20Q64%200%2080%208%20Q96%202%20110%209%20Q126%200%20142%208%20Q158%202%20172%209%20Q188%203%20200%2015%20L200%2018%20Q196%2021%20190%2018%20L150%2018%20Q148%2025%20143%2025%20Q138%2025%20137%2018%20L64%2018%20Q62%2023%2058%2023%20Q54%2023%2053%2018%20L0%2018%20Z%27%20fill%3D%27white%27/%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2));
+  }
+
+  /* Băng chuyền poster lớn (điện thoại) */
+  .mh-card { position: absolute; left: 50%; top: 0; width: min(58vw, 300px); aspect-ratio: 2 / 3; border-radius: 26px; overflow: hidden; background: #111827;
+    transition: transform .55s cubic-bezier(.22,.8,.24,1), opacity .45s ease, filter .45s ease, box-shadow .45s ease; will-change: transform; }
+  .mh-card.is-center { box-shadow: 0 0 0 3px rgba(255,255,255,.92), 0 24px 60px -12px rgba(0,0,0,.85); }
+  .mh-card.is-side { filter: brightness(.55) saturate(.9); }
+  .mh-dragging .mh-card { transition: none; }
+  .mh-bg { position: absolute; inset: -12%; background-size: cover; background-position: center; filter: blur(28px) saturate(1.3); opacity: .5; transform: scale(1.1); transition: opacity .6s ease; }
+  .mh-copy { animation: mh-in .5s cubic-bezier(.22,.8,.24,1) both; }
+  @keyframes mh-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-hat, .xmas-spin, .mh-copy { animation: none !important; } .mh-card { transition: none; } }
+}

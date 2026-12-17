@@ -12,6 +12,24 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 0.2 Banner điện thoại kiểu poster lớn + trang trí Noel
+
+- **Banner trang chủ trên điện thoại**:
+  - Poster dọc lớn nằm giữa, viền trắng bo tròn. Hai poster bên cạnh ló ra và tối đi.
+  - Kéo hoặc vuốt theo ngón tay để chuyển phim. Chạm poster bên cạnh để chuyển sang phim đó. Chạm poster giữa để mở trang phim.
+  - Nền phía sau là ảnh poster làm mờ.
+  - Bên dưới có tên phim, tên gốc, 2 nút **Xem phim / Thông tin**, các nhãn (năm, ngôn ngữ, tập), mô tả 3 dòng và chấm tiến độ.
+  - Trên máy tính giữ nguyên banner cũ.
+- **Noel** (tự bật từ **1/12 đến 10/1**):
+  - **Tuyết rơi** trên toàn web, có cả bông tuyết 6 cánh xoay. Tuyết vẽ bằng canvas nên nhẹ: máy yếu thì giảm số bông, tự dừng khi chuyển tab, tắt nếu máy bật "giảm chuyển động".
+  - **Nón Noel** trên logo Đảo Phim, đung đưa nhẹ.
+  - **Dây đèn nháy** dưới thanh menu.
+  - **Lớp tuyết đọng** trên nút "Xem phim".
+  - **Nút ❄ trên header** để người xem bật/tắt tuyết. Lựa chọn được lưu lại trên máy.
+- Muốn xem thử ngoài mùa Noel thì mở link có thêm `?noel=1`. Muốn đổi khoảng ngày thì sửa hàm `isXmasSeason` trong `src/components/v2/Xmas.tsx`.
+
+---
+
 ## 0.1 Hồ sơ tài khoản mới: khung avatar, quỹ đạo 3D, bảng xếp hạng, tu luyện
 
 ### Trang trí hồ sơ (`/profile/edit`)
