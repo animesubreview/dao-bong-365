@@ -119,7 +119,7 @@ export function FeedSection({ def, kindOverride }: { def: SectionDef; kindOverri
   );
 }
 
-export default function HomeFeed() {
-  return <>{HOME_SECTIONS_V2.map(def => <FeedSection key={def.title + (def.accent || '')} def={def} />)}</>;
+export default function HomeFeed({ skip = [] }: { skip?: string[] }) {
+  return <>{HOME_SECTIONS_V2.filter(def => !skip.includes(def.to)).map(def => <FeedSection key={def.title + (def.accent || '')} def={def} />)}</>;
 }
 

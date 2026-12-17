@@ -1,0 +1,46 @@
+/* ════════════════════════════════════════════════════════════════════
+   Thanh icon dọc bên trái (máy tính, ≥1024px) — kiểu auraflix:
+   Trang chủ · Phim Hàn · Phim Trung · Duyệt tìm · Xem TV · Xem chung ·
+   Thư viện · Shorts · Music · Truyện tranh. Ẩn ở trang xem phim / tin nhắn.
+   Khi hiện, thêm class `has-rail` cho <html> để nội dung chừa lề trái.
+   ════════════════════════════════════════════════════════════════════ */
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Home, MonitorPlay, Clapperboard, LayoutGrid, Tv, Users, Library, Music2, BookOpen, Smartphone } from 'lucide-react';
+
+const ITEMS = [
+  { to: '/', label: 'Trang chủ', Icon: Home, match: (p: string) => p === '/' },
+  { to: '/quoc-gia/han-quoc', label: 'Phim Hàn', Icon: MonitorPlay },
+  { to: '/quoc-gia/trung-quoc', label: 'Phim Trung', Icon: Clapperboard },
+  { to: '/loc-phim', label: 'Duyệt Tìm', Icon: LayoutGrid },
+  { to: '/tv-truc-tuyen', label: 'Xem TV', Icon: Tv },
+  { to: '/xem-chung', label: 'Xem Chung', Icon: Users },
+  { to: '/thu-vien', label: 'Thư viện', Icon: Library },
+  { to: '/shorts', label: 'Shorts', Icon: Smartphone },
+  { to: '/music', label: 'Music', Icon: Music2 },
+  { to: '/truyen-tranh', label: 'Truyện Tranh', Icon: BookOpen },
+];
+const HIDE = ['/watch', '/watch-room', '/watch-manual', '/tin-nhan', '/daophim'];
+
+export default function SideRail() {
+  const { pathname } = useLocation();
+  const show = !HIDE.some(h => pathname.startsWith(h));
+  useEffect(() => {
+    document.documentElement.classList.toggle('has-rail', show);
+    return () => document.documentElement.classList.remove('has-rail');
+  }, [show]);
+  if (!show) return null;
+  return (
+    <nav className="af-rail" aria-label="Lối tắt">
+      {ITEMS.map(it => {
+        const on = it.match ? it.match(pathname) : pathname.startsWith(it.to);
+        return (
+          <Link key={it.to} to={it.to} className={`af-rail-item ${on ? 'is-on' : ''}`} aria-current={on ? 'page' : undefined} title={it.label}>
+            <it.Icon size={20} strokeWidth={on ? 2.3 : 1.9} />
+            <span>{it.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

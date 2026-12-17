@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { movieApi } from '../services/api';
 import { Movie } from '../types';
+import { getBilingualMoviesCached, bilingualToMovie } from '../lib/bilingualMovies';
 import MovieCard from '../components/MovieCard';
 import { ChevronLeft, ChevronRight, ChevronDown, X, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -153,6 +154,7 @@ export default function MovieList() {
     'phim-vietsub': 'Vietsub',
     'phim-thuyet-minh': 'Thuyết Minh',
     'phim-moi': 'Phim Mới',
+    'song-ngu': 'Phim Song Ngữ',
   };
 
   const currentLabel = typeLabels[filterFormat] || 'Phim';
@@ -172,6 +174,16 @@ export default function MovieList() {
   useEffect(() => {
     const fetchResults = async () => {
       setLoading(true);
+      // Song Ngữ: danh sách do admin chọn tay (không có trên nguồn API)
+      if (filterFormat === 'song-ngu') {
+        try {
+          const all = (await getBilingualMoviesCached()).map(bilingualToMovie);
+          setResults(all.slice((page - 1) * 24, page * 24));
+          setPagination({ totalItems: all.length, totalItemsPerPage: 24, currentPage: page, totalPages: Math.max(1, Math.ceil(all.length / 24)) });
+        } catch { setResults([]); } finally { setLoading(false); }
+        window.scrollTo(0, 0);
+        return;
+      }
       try {
         const res = await movieApi.filterMovies({
           type: filterFormat,

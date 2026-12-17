@@ -7,7 +7,7 @@
    ════════════════════════════════════════════════════════════════════ */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Info, Plus, Check, Star, Volume2, Film, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, Info, Plus, Check, Star, Film, Heart } from 'lucide-react';
 import type { Movie } from '../../types';
 import { movieApi } from '../../services/api';
 import PosterImg from '../PosterImg';
@@ -31,9 +31,17 @@ function useIsMobile() {
   return m;
 }
 
-function FavBtn({ m }: { m: any }) {
+function FavBtn({ m, plain }: { m: any; plain?: boolean }) {
   const fav = useIsFavorite(m.slug);
   if (m.isManual) return null;
+  if (plain) {
+    return (
+      <button onClick={() => { const on = toggleFavorite(m); toast(on ? 'Đã thêm vào Yêu thích' : 'Đã bỏ khỏi Yêu thích', on ? '❤️' : '🗑️'); }}
+        aria-label="Yêu thích" title="Yêu thích" className={fav ? 'is-on' : ''}>
+        <Heart size={19} className={fav ? 'fill-current' : ''} />
+      </button>
+    );
+  }
   return (
     <button
       onClick={() => { const on = toggleFavorite(m); toast(on ? 'Đã thêm vào Danh sách của tôi' : 'Đã bỏ khỏi danh sách', on ? '✅' : '🗑️'); }}
@@ -148,54 +156,45 @@ export default function Hero({ movies }: { movies: Movie[] }) {
         <div className="v2-hero-shade" />
       </div>
 
-      {/* Nội dung */}
-      <div className="relative z-10 h-full v2-container flex flex-col justify-end pb-[calc(env(safe-area-inset-bottom,0px)+20px)] md:pb-[clamp(56px,9vh,110px)]">
-        <div key={cur.slug} className="max-w-[640px] v2-hero-copy">
-          <div className="flex items-center gap-2 mb-2.5 md:mb-3">
-            <span className="v2-hero-kicker">
-              {cur.isManual ? '★ Độc quyền' : idx === 0 ? '🔥 Nổi bật hôm nay' : `#${idx + 1} Thịnh hành`}
-            </span>
-            {epLabel(cur.episode_current) && <span className="text-[12px] md:text-[13px] text-white/80 font-semibold">{epLabel(cur.episode_current)}</span>}
-          </div>
-          <h2 className="v2-hero-title">{dec(cur.name)}</h2>
+      {/* Nội dung (kiểu auraflix): tên phim màu nhấn, ô thông tin viền, thể loại, mô tả, nút play tròn */}
+      <div className="relative z-10 h-full v2-container flex flex-col justify-end pb-[clamp(56px,9vh,110px)]">
+        <div key={cur.slug} className="max-w-[680px] v2-hero-copy">
+          {cur.isManual && <span className="v2-hero-kicker mb-3 inline-flex">★ Độc quyền</span>}
+          <h2 className="af-hero-title">{dec(cur.name)}</h2>
           {cur.origin_name && cur.origin_name !== cur.name && (
-            <p className="text-white/70 text-[14px] md:text-lg font-medium mt-1.5 line-clamp-1">{dec(cur.origin_name)}</p>
+            <p className="af-hero-origin">{dec(cur.origin_name)}</p>
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-3 text-[12.5px] md:text-sm text-white/85">
-            {vote > 0 && <span className="inline-flex items-center gap-1 font-bold text-amber-300"><Star size={14} className="fill-current" />{vote.toFixed(1)}</span>}
-            {cur.year && <span className="font-semibold">{cur.year}</span>}
-            {cur.quality && <span className="px-1.5 py-[1px] rounded border border-white/40 text-[11px] font-bold">{cur.quality}</span>}
-            {lang && <span className="inline-flex items-center gap-1"><Volume2 size={13} />{lang}</span>}
-            {cur.time && <span>{dec(cur.time)}</span>}
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            {cur.year && <span className="af-box">{cur.year}</span>}
+            {cur.quality && <span className="af-box">{cur.quality}</span>}
+            {lang && <span className="af-box">{lang}</span>}
+            {epBox(cur.episode_current) && <span className="af-box">{epBox(cur.episode_current)}</span>}
+            {vote > 0 && <span className="af-box !border-amber-300/50 text-amber-300 inline-flex items-center gap-1"><Star size={12} className="fill-current" />{vote.toFixed(1)}</span>}
           </div>
           {genres.length > 0 && (
-            <div className="hidden md:flex flex-wrap gap-1.5 mt-3">
-              {genres.map(g => <Link key={g.slug} to={`/the-loai/${g.slug}`} className="v2-genre-pill">{g.name}</Link>)}
+            <div className="flex flex-wrap gap-2 mt-3">
+              {genres.map(g => <Link key={g.slug} to={`/the-loai/${g.slug}`} className="af-genre">{g.name}</Link>)}
             </div>
           )}
-          {synopsis && <p className="hidden md:block text-white/75 text-[15px] leading-relaxed mt-4 line-clamp-3 max-w-[560px]">{synopsis}</p>}
+          {synopsis && <p className="text-white/80 text-[15px] leading-relaxed mt-4 line-clamp-3 max-w-[600px]">{synopsis}</p>}
 
-          <div className="flex items-center gap-2.5 md:gap-3 mt-5 md:mt-6">
-            <Link to={playTo} className={`v2-btn-primary h-12 md:h-[52px] px-6 md:px-8 text-[15px] md:text-base flex-1 md:flex-none ${xmas ? 'xmas-cap' : ''}`}>
-              <Play size={20} className="fill-current" />
-              {resume ? `Xem tiếp ${episodeLabel(resume)}`.trim() : 'Xem ngay'}
+          <div className="flex items-center gap-3 mt-6">
+            <Link to={playTo} className={`af-play ${xmas ? 'xmas-cap' : ''}`} aria-label={resume ? `Xem tiếp ${episodeLabel(resume)}` : 'Xem ngay'} title={resume ? `Xem tiếp ${episodeLabel(resume)}` : 'Xem ngay'}>
+              <Play size={26} className="fill-current ml-1" />
             </Link>
-            <button onClick={() => (cur.isManual ? null : openQuickView(cur))}
-              className={`v2-btn-ghost h-12 md:h-[52px] px-5 md:px-6 text-[15px] ${cur.isManual ? 'hidden' : ''}`}>
-              <Info size={19} /> <span className="hidden sm:inline">Thông tin</span>
-            </button>
-            {cur.isManual && <Link to={detailPath(cur)} className="v2-btn-ghost h-12 px-5"><Info size={19} /> Chi tiết</Link>}
-            <FavBtn m={cur} />
-            {cur.trailer_url && (
-              <button onClick={() => openQuickView(cur)} className="v2-round-btn hidden md:flex" aria-label="Trailer" title="Xem trailer">
-                <Film size={19} />
-              </button>
-            )}
+            <div className="af-pillgroup">
+              <FavBtn m={cur} plain />
+              {cur.isManual
+                ? <Link to={detailPath(cur)} aria-label="Chi tiết" title="Chi tiết"><Info size={19} /></Link>
+                : <button onClick={() => openQuickView(cur)} aria-label="Thông tin" title="Thông tin"><Info size={19} /></button>}
+              {cur.trailer_url && <button onClick={() => openQuickView(cur)} aria-label="Trailer" title="Xem trailer"><Film size={18} /></button>}
+            </div>
+            {resume && <span className="text-[13px] text-white/70 font-semibold">Xem tiếp {episodeLabel(resume)}</span>}
           </div>
         </div>
 
-        {/* Chấm tiến độ (điện thoại, máy tính bảng, laptop nhỏ) */}
-        <div className="2xl:hidden flex items-center justify-center md:justify-start gap-1.5 mt-5 md:mt-7">
+        {/* Chấm tiến độ (máy tính bảng) */}
+        <div className="lg:hidden flex items-center gap-1.5 mt-6">
           {items.map((_, i) => (
             <button key={i} onClick={() => go(i)} aria-label={`Phim ${i + 1}`} className={`v2-dot ${i === idx ? 'is-on' : ''}`}>
               {i === idx && <span key={tick} className="v2-dot-fill" style={{ animationDuration: `${DURATION}ms`, animationPlayState: paused || !visible ? 'paused' : 'running' }} />}
@@ -204,13 +203,12 @@ export default function Hero({ movies }: { movies: Movie[] }) {
         </div>
       </div>
 
-      {/* Dải chọn phim (PC) */}
-      <div className="hidden 2xl:flex absolute z-10 right-[max(2rem,3vw)] bottom-[clamp(56px,9vh,110px)] items-end gap-2.5">
-        <button onClick={() => go(idx - 1)} className="v2-round-btn !w-9 !h-9 opacity-0 group-hover/hero:opacity-100" aria-label="Phim trước"><ChevronLeft size={18} /></button>
-        {items.map((m: any, i) => (
+      {/* Dải ảnh nhỏ chọn phim (góc dưới phải) */}
+      <div className="hidden lg:flex absolute z-10 right-[max(2rem,3vw)] bottom-[clamp(56px,9vh,110px)] items-center gap-2.5">
+        {items.slice(0, 6).map((m: any, i) => (
           <button key={m.slug} onClick={() => go(i)} aria-label={dec(m.name)} title={dec(m.name)}
-            className={`v2-hero-thumb ${i === idx ? 'is-on' : ''}`}>
-            <PosterImg src={cdn(vImg(m))} fallbackSrc={vImg(m)} movieSlug={m.slug} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            className={`af-thumb ${i === idx ? 'is-on' : ''}`}>
+            <PosterImg src={cdn(hImg(m))} fallbackSrc={hImg(m)} movieSlug={m.slug} alt="" className="absolute inset-0 w-full h-full object-cover" />
             {i === idx && (
               <span className="absolute left-0 right-0 bottom-0 h-[3px] bg-white/25">
                 <span key={tick} className="v2-dot-fill" style={{ animationDuration: `${DURATION}ms`, animationPlayState: paused || !visible ? 'paused' : 'running' }} />
@@ -218,10 +216,20 @@ export default function Hero({ movies }: { movies: Movie[] }) {
             )}
           </button>
         ))}
-        <button onClick={() => go(idx + 1)} className="v2-round-btn !w-9 !h-9 opacity-0 group-hover/hero:opacity-100" aria-label="Phim sau"><ChevronRight size={18} /></button>
       </div>
     </section>
   );
+}
+
+/** "1087/1221", "Tập 12", "Full" — ô nhỏ trên banner */
+function epBox(ep?: string) {
+  const e = (ep || '').trim();
+  if (!e) return '';
+  const f = e.match(/(\d+)\s*\/\s*(\d+)/);
+  if (f) return `${f[1]}/${f[2]}`;
+  const t = e.match(/tập\s*(\d+)/i);
+  if (t) return `Tập ${t[1]}`;
+  return /full|hoàn tất/i.test(e) ? 'Full' : (e.length <= 12 ? e : '');
 }
 
 function epLabel(ep?: string) {
@@ -270,7 +278,7 @@ function MobileHero({ rootRef, items, idx, go, cur, synopsis, lang, playTo, resu
   const chips = [cur.year, lang && lang.split(/[+,]/)[0].trim(), ep].filter(Boolean) as string[];
 
   return (
-    <section ref={rootRef as any} className="relative overflow-hidden bg-[#05060a] pt-[calc(env(safe-area-inset-top,0px)+80px)] pb-5"
+    <section ref={rootRef as any} className="relative overflow-hidden bg-[#05060a] pt-[calc(var(--app-header-h,64px)+60px)] pb-5"
       aria-roledescription="carousel" aria-label="Phim nổi bật">
       {/* Nền mờ theo poster đang chọn */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
@@ -279,7 +287,7 @@ function MobileHero({ rootRef, items, idx, go, cur, synopsis, lang, playTo, resu
       </div>
 
       {/* Băng chuyền */}
-      <div className={`relative ${drag ? 'mh-dragging' : ''}`} style={{ height: 'calc(min(58vw, 300px) * 1.5 + 6px)' }}
+      <div className={`relative ${drag ? 'mh-dragging' : ''}`} style={{ height: 'calc(min(52vw, 290px) * 1.5 + 6px)' }}
         onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
         {items.map((m: any, i) => {
           let d = i - idx;

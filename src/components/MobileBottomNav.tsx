@@ -1,23 +1,23 @@
 /* ════════════════════════════════════════════════════════════════════
    Thanh điều hướng dưới (điện thoại) v2 — "dock" kính mờ nổi:
-   Trang chủ · Khám phá · [Tìm kiếm nổi giữa] · Thư viện · Tôi
+   Trang chủ · Xem TV · Thư viện · Truyện · Tài khoản (thanh phẳng kiểu auraflix)
    - Tự ẩn khi cuộn xuống, hiện lại khi cuộn lên (đọc thoáng hơn)
    - Ô sáng trượt theo mục đang chọn, rung nhẹ khi chạm (máy hỗ trợ)
    - Chấm đỏ ở "Tôi" khi có tin nhắn / lời mời kết bạn mới
    ════════════════════════════════════════════════════════════════════ */
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Compass, Search, Library, CircleUserRound } from 'lucide-react';
+import { Home, Tv, Library, BookOpen, CircleUserRound } from 'lucide-react';
 import { useSocial } from '../lib/social';
 
 type Item = { to: string; label: string; Icon: typeof Home; match: (p: string) => boolean; center?: boolean };
 
 const ITEMS: Item[] = [
   { to: '/', label: 'Trang chủ', Icon: Home, match: p => p === '/' },
-  { to: '/loc-phim', label: 'Khám phá', Icon: Compass, match: p => p.startsWith('/loc-phim') || p.startsWith('/the-loai') || p.startsWith('/quoc-gia') || p.startsWith('/type') },
-  { to: '/search', label: 'Tìm kiếm', Icon: Search, match: p => p.startsWith('/search'), center: true },
+  { to: '/tv-truc-tuyen', label: 'Xem TV', Icon: Tv, match: p => p.startsWith('/tv-truc-tuyen') || p.startsWith('/truc-tiep') },
   { to: '/thu-vien', label: 'Thư viện', Icon: Library, match: p => p.startsWith('/thu-vien') || p === '/favorites' || p === '/history' },
-  { to: '/profile', label: 'Tôi', Icon: CircleUserRound, match: p => p === '/profile' || p === '/auth' || p.startsWith('/account') || p.startsWith('/ban-be') },
+  { to: '/truyen-tranh', label: 'Truyện', Icon: BookOpen, match: p => p.startsWith('/truyen-tranh') },
+  { to: '/profile', label: 'Tài khoản', Icon: CircleUserRound, match: p => p === '/profile' || p === '/auth' || p.startsWith('/account') || p.startsWith('/ban-be') || p.startsWith('/profile/') },
 ];
 
 export default function MobileBottomNav() {
@@ -56,7 +56,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Điều hướng chính"
-      className={`v2-dock-wrap md:hidden ${hidden ? 'is-hidden' : ''}`}
+      className={`v2-dock-wrap af-dock md:hidden ${hidden ? 'is-hidden' : ''}`}
     >
       <div className="v2-dock">
         {active >= 0 && !ITEMS[active].center && (

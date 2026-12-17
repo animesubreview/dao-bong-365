@@ -12,6 +12,70 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 0.5 Thêm các trang và tính năng kiểu auraflix
+
+| Trang / tính năng | Đường dẫn | Ghi chú |
+|---|---|---|
+| Các chủ đề | `/chu-de` (cả `/topics`) | 24 thẻ màu bo góc. Trang chủ có nút "Tất cả 24 chủ đề". |
+| Một chủ đề | `/chu-de/:slug` | Lưới poster, bộ lọc nhanh theo loại và năm, phân trang, gợi ý chủ đề khác. |
+| Trọn bộ | `/tron-bo` và `/tron-bo/:slug` | Các phần đánh số 1..n theo năm phát hành, có tóm tắt và nút "Xem phần n". Khối "Trọn bộ" ở trang chủ trỏ về đây. |
+| Diễn viên nổi bật | `/dien-vien` và `/dien-vien/:slug` | Lọc theo quốc gia, ô tìm tên, thẻ chữ cái đầu (không dùng ảnh người thật). Trang diễn viên tìm các tác phẩm tiêu biểu trên nguồn phim. |
+| Shorts | `/shorts` | Lướt dọc trailer YouTube của phim mới và top 10. Mỗi lần chỉ phát 1 trailer. Có nút Thích, Chia sẻ, Chi tiết, Xem phim. Dùng phím ↑↓ trên máy tính. |
+| Music | `/music` | Bảng xếp hạng, nhạc phim của phim đang hot, tuyển tập, đài phát, nghệ sĩ. **Đảo Phim không có kho nhạc riêng nên bấm vào sẽ mở YouTube ở tab mới.** |
+| Trợ lý tìm phim | nút tròn bên phải | Hiểu câu kiểu "phim Hàn tình cảm 2024" hay "anime mới", rồi lọc phim theo thể loại, quốc gia, năm và loại phim. Có nút gợi ý ngẫu nhiên. **Không dùng mô hình AI.** Chạy trên trình duyệt, không tốn phí. |
+| Trang phim | `/phim/:slug` | Tab **Trọn bộ** khi phim thuộc một loạt nhiều phần. Tên diễn viên có trong danh sách nổi bật thì mở trang diễn viên. |
+
+- Thanh icon dọc bên trái: Trang chủ, Phim Hàn, Phim Trung, Duyệt Tìm, Xem TV, Xem Chung, Thư viện, **Shorts**, **Music**, Truyện Tranh.
+- Menu "Thêm" ở header, menu ☰ trên điện thoại và footer có thêm Chủ đề, Trọn bộ, Diễn viên, Shorts, Music.
+- Muốn thêm hoặc sửa chủ đề, loạt phim trọn bộ hay diễn viên: sửa `src/lib/afData.ts`.
+
+## 0.4 Giao diện kiểu auraflix.vip (giữ logo, màu, nguồn phim Đảo Phim)
+
+**Khung chung**
+- Máy tính (≥1024px): thanh icon dọc bên trái — Trang chủ, Phim Hàn, Phim Trung, Duyệt Tìm, Xem TV, Xem Chung, Thư viện, Lịch chiếu, Truyện Tranh (`src/components/v2/SideRail.tsx`). Tự ẩn ở trang xem phim / tin nhắn.
+- Header máy tính: logo trái; menu Phim Lẻ · Phim Bộ · TV Shows · Song Ngữ · Thể Loại ▾ · Quốc Gia ▾ · Thêm ▾; ô "Tìm kiếm phim, diễn viên"; nút viền "Đăng nhập". Đã thử 1024 / 1280 / 1440 / 1920px, không tràn.
+- Header điện thoại: logo trái; bên phải quà · tuyết · chuông · tìm kiếm · nút lưới (mở menu).
+- Thanh dưới điện thoại phẳng sát đáy: Trang chủ · Xem TV · Thư viện · Truyện · Tài khoản.
+- Footer: logo + mô tả + mạng xã hội; cột Khám phá / Hỗ trợ / Liên hệ (có icon); đoạn giới thiệu + thẻ từ khoá.
+
+**Banner máy tính**: tên phim màu nhấn, tên gốc màu nhấn, ô viền (năm, chất lượng, ngôn ngữ, số tập, điểm), thể loại, mô tả, nút play tròn lớn + cụm nút ♥ | ⓘ, dải ảnh nhỏ chọn phim góc dưới phải. Banner điện thoại giữ kiểu poster lớn ở giữa như đã làm trước.
+
+**Trang chủ** (`src/components/v2/AuraBlocks.tsx`), tiêu đề mục IN HOA có phần màu nhấn:
+1. BẠN ĐANG QUAN TÂM GÌ? — ô chủ đề bo cong lớn + nút "Tất cả chủ đề".
+2. Thẻ "Đăng nhập để lưu phim xem tiếp" (4 lợi ích + hình minh hoạ).
+3. Tiếp tục xem · Độc quyền Đảo Phim.
+4. HOẠT HÌNH ANIME SIÊU HAY — tab theo series (Conan, Naruto, One Piece, Doraemon, Jujutsu Kaisen, Kimetsu, Pokémon, Dragon Ball): 1 thẻ lớn + 4 thẻ nhỏ.
+5. Top 10 hôm nay · khung Mới cập nhật / Hàn / Trung / US-UK.
+6. Khung cộng đồng: TOP BÌNH LUẬN (bình luận nhiều lượt thích), TOP CÀY PHIM (bảng xếp hạng thời gian xem tuần), TOP BÌNH LUẬN (người bình luận nhiều), TOP CẤP ĐỘ EXP, BÌNH LUẬN MỚI. Chưa có dữ liệu thì hiện ô "Chưa có dữ liệu…".
+7. TRỌN BỘ — poster xếp hình quạt + "N phần" + khoảng năm (Conan, Doraemon, Harry Potter, Quá Nhanh Quá Nguy Hiểm, Người Nhện, Naruto, Avengers, Thần Bài). Series nào tìm được dưới 2 phim thì tự ẩn.
+8. Phim Song Ngữ 4K — tab Tất cả / Song Ngữ / Phim 4K, nút "Khám phá ngay" + nút tạm dừng, dải phim tự chạy ngang (dùng danh sách Song Ngữ trong trang quản trị + phim 4K mới).
+9. Các hàng phim còn lại như trước.
+
+## 0.3 Trang chủ + header + menu + footer bố cục mới (tham khảo daophim.beer)
+
+Giữ nguyên logo, tên, màu và nguồn phim của Đảo Phim; chỉ làm theo bố cục.
+
+**Header**
+- Điện thoại: nút ☰ bên trái logo (mở menu trượt), nút 🎁 quà mỗi ngày (vào Tu luyện / điểm danh), nút tuyết, chuông, tìm kiếm.
+- Máy tính: ô "Tìm kiếm phim" + nút "Bộ lọc" cạnh logo; menu Phim Lẻ · Phim Bộ · Song Ngữ (MỚI) · Xem Chung (MỚI) · Thể Loại ▾ · Quốc Gia ▾ · Thêm ▾; nút trắng "Thành viên" khi chưa đăng nhập. Tự ẩn bớt mục ở màn nhỏ để không tràn (đã thử 1024 / 1280 / 1440 / 1920).
+
+**Menu trượt (điện thoại)** — `src/components/v2/SideDrawer.tsx`
+- "‹ Đóng Menu", Đăng nhập / tài khoản; Loại Phim, Quốc Gia, Thể Loại xổ ra; ô Xem Chung, Xem TV, Lịch Chiếu, Song Ngữ (nhãn MỚI), Chiếu Rạp, Truyện Tranh, Thư Viện, Chat, Tin Nhắn, Bảng Xếp Hạng; thẻ "Tải ứng dụng Đảo Phim".
+
+**Trang chủ** — `src/components/v2/HomeBlocks.tsx`
+- Hàng tab trên banner điện thoại: Đề xuất · Phim Bộ · Phim Lẻ · Song Ngữ · Xem Chung · Chiếu Rạp · Hoạt Hình.
+- "Bạn đang quan tâm gì?": ô chủ đề màu có góc gấp, nút "+N chủ đề".
+- Thẻ vàng "Đăng nhập để lưu phim xem tiếp" (chỉ hiện khi chưa đăng nhập; máy tính có 5 biểu tượng lợi ích).
+- TOP 10 HÔM NAY: thẻ dọc có ô số "01", "02"…; máy tính có chữ dọc bên trái.
+- Khung bo tròn 4 hàng: Phim Mới Cập Nhật / Hàn Quốc / Trung Quốc / US-UK (tiêu đề màu, "Xem toàn bộ", nhãn "PĐ. 8", "TM. Full", "LT. 11").
+- BÌNH LUẬN MỚI: lấy bình luận thật mới nhất trên toàn site (ẩn nếu chưa có).
+- Bảng xếp hạng 3 cột: Sôi nổi nhất (nhiều bình luận nhất 7 ngày), Yêu thích nhất (bình luận được thích nhiều nhất 30 ngày), Thể loại hot. Thiếu dữ liệu thì dùng Top 10 / phim chiếu rạp.
+- Khung "Phim Song Ngữ – luyện nghe mượt hơn": dùng danh sách Song Ngữ admin chọn trong trang quản trị (ẩn nếu trống). Trang `/type/song-ngu` giờ cũng hiện đúng danh sách này.
+- Các hàng kiểu mới: thẻ ngang có poster nhỏ chồng (Phim Việt, Hồng Kông, Thái Lan, Hoạt hình TQ), thẻ số nghiêng 1-2-3 (Phim Lẻ, Chiếu Rạp), thẻ nhãn giữa (Hành Động, Phim Bộ, Phim Nhật). Các mục chủ đề cũ còn lại vẫn ở bên dưới (đã bỏ mục trùng).
+- Banner poster giữa trên điện thoại thu nhỏ một chút để nút "Xem phim" không bị thanh dưới che.
+
+**Footer**: khẩu hiệu "Hoàng Sa & Trường Sa là của Việt Nam!", logo, nút mạng xã hội tròn, hàng liên kết, mô tả; máy tính có thêm thể loại / quốc gia.
+
 ## 0.2 Banner điện thoại kiểu poster lớn + trang trí Noel
 
 - **Banner trang chủ trên điện thoại**:

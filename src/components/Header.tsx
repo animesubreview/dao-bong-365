@@ -4,8 +4,9 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, History, Heart, X, Loader2, LogIn, LogOut,
   ChevronDown, UserCog,
-  Bell, Users, Check, Copy, Palette, Compass,
+  Bell, Users, Check, Copy, Palette, Gift, LayoutGrid,
 } from 'lucide-react';
+import SideDrawer, { openSideDrawer } from './v2/SideDrawer';
 import MessengerButton from './social/MessengerButton';
 import { openThemeStudio } from './ThemeStudio';
 import { GENRE_LIST } from '../lib/taxonomy';
@@ -205,25 +206,59 @@ export default function Header() {
 
           <Link to="/" className="shrink-0 transition-transform hover:scale-[1.03] active:scale-95" aria-label="Trang chủ"><Logo settings={settings} /></Link>
 
+          <div className="flex-1" />
+
           {/* Menu chính (PC) */}
-          <nav ref={navMenuRef} className="hidden lg:flex items-center gap-1 ml-3 xl:ml-6 shrink-0" aria-label="Menu chính">
+          <nav ref={navMenuRef} className="hidden lg:flex items-center gap-0.5 xl:gap-1 ml-2 xl:ml-4 shrink-0" aria-label="Menu chính">
             {[
-              { to: '/', label: t('home') },
-              { to: '/type/phim-bo', label: t('series') },
-              { to: '/type/phim-le', label: t('movies') },
-              { to: '/type/hoat-hinh', label: t('anime'), xl: true },
-              { to: '/loc-phim', label: 'Khám phá' },
-              { to: '/type/phim-chieu-rap', label: t('cinema'), wide: true },
-              { to: '/thu-vien', label: 'Thư viện', wide: true },
-            ].map((l: { to: string; label: string; wide?: boolean; xl?: boolean }) => {
-              const on = l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to);
+              { to: '/type/phim-le', label: 'Phim Lẻ' },
+              { to: '/type/phim-bo', label: 'Phim Bộ' },
+              { to: '/type/tv-shows', label: 'TV Shows', xl: true },
+              { to: '/type/song-ngu', label: 'Song Ngữ', isNew: true, xxl: true },
+            ].map((l: { to: string; label: string; wide?: boolean; xl?: boolean; xxl?: boolean; isNew?: boolean }) => {
+              const on = location.pathname.startsWith(l.to);
               return (
                 <Link key={l.to} to={l.to} aria-current={on ? 'page' : undefined}
-                  className={cn('v2-nav-link', on && 'is-on', l.wide && 'hidden min-[1760px]:inline-flex', l.xl && 'hidden xl:inline-flex')}>
+                  className={cn('v2-nav-link relative', on && 'is-on', l.wide && 'hidden min-[1760px]:inline-flex', l.xxl && 'hidden min-[1600px]:inline-flex', l.xl && 'hidden xl:inline-flex')}>
                   {l.label}
+                  {l.isNew && <span className="bh-new bh-new-nav">MỚI</span>}
                 </Link>
               );
             })}
+
+            {/* Thể loại ▾ */}
+            <div className="relative">
+              <button onClick={() => setOpenNavMenu(v => v === 'genre' ? null : 'genre')} aria-expanded={openNavMenu === 'genre'}
+                className={cn('v2-nav-link gap-1', openNavMenu === 'genre' && 'is-on')}>
+                Thể Loại <ChevronDown size={15} className={cn('transition-transform', openNavMenu === 'genre' && 'rotate-180')} />
+              </button>
+              {openNavMenu === 'genre' && (
+                <div className="v2-mega dp-pop !w-[520px]">
+                  <div className="grid grid-cols-4 gap-x-1">
+                    {GENRE_LIST.map(g => (
+                      <Link key={g.value} to={`/the-loai/${g.value}`} onClick={() => setOpenNavMenu(null)} className="v2-mega-link truncate">{g.label}</Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Quốc gia ▾ */}
+            <div className="relative hidden min-[1440px]:block">
+              <button onClick={() => setOpenNavMenu(v => v === 'country' ? null : 'country')} aria-expanded={openNavMenu === 'country'}
+                className={cn('v2-nav-link gap-1', openNavMenu === 'country' && 'is-on')}>
+                Quốc Gia <ChevronDown size={15} className={cn('transition-transform', openNavMenu === 'country' && 'rotate-180')} />
+              </button>
+              {openNavMenu === 'country' && (
+                <div className="v2-mega dp-pop !w-[340px]">
+                  <div className="grid grid-cols-2 gap-x-1">
+                    {COUNTRIES.map(c => (
+                      <Link key={c.slug} to={`/quoc-gia/${c.slug}`} onClick={() => setOpenNavMenu(null)} className="v2-mega-link">{c.name}</Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Menu "Thêm": thể loại, quốc gia, tính năng */}
             <div className="relative">
@@ -241,6 +276,11 @@ export default function Header() {
                           { to: '/type/phim-chieu-rap', label: t('cinema'), e: '🍿' },
                           { to: '/tv-truc-tuyen', label: t('tv'), e: '📡' },
                           { to: '/type/song-ngu', label: t('bilingual'), e: '🌐' },
+                          { to: '/chu-de', label: 'Chủ đề', e: '🎯' },
+                          { to: '/tron-bo', label: 'Trọn bộ', e: '🧩' },
+                          { to: '/dien-vien', label: 'Diễn viên', e: '⭐' },
+                          { to: '/shorts', label: 'Shorts trailer', e: '📱' },
+                          { to: '/music', label: 'Music', e: '🎵' },
                           { to: '/lich-chieu', label: 'Lịch chiếu', e: '🗓️' },
                           { to: '/thu-vien', label: 'Thư viện của tôi', e: '📚' },
                           { to: '/chat', label: 'Chat cộng đồng', e: '💬' },
@@ -276,51 +316,59 @@ export default function Header() {
             </div>
           </nav>
 
-          <div className="flex-1" />
-
-          {/* Ô tìm kiếm → mở bảng tìm nhanh (Ctrl/⌘ + K) */}
-          <button onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
-            className="v2-search-pill hidden md:flex" aria-label="Tìm kiếm phim">
-            <Search size={17} className="shrink-0" />
-            <span className="hidden 2xl:inline flex-1 text-left truncate">{t('searchPh')}</span>
-            <kbd className="hidden 2xl:inline-flex">Ctrl K</kbd>
+          {/* Ô tìm kiếm (PC) */}
+          <button onClick={() => window.dispatchEvent(new Event('open-command-palette'))} className="af-hsearch hidden lg:flex" aria-label="Tìm kiếm phim, diễn viên">
+            <Search size={17} className="shrink-0 text-slate-400" />
+            <span className="truncate">Tìm kiếm phim, diễn viên</span>
           </button>
 
           <div className="flex items-center gap-1 md:gap-1.5">
-            <AppDownloadHeaderButton />
-            <span className="hidden sm:contents lg:hidden xl:contents"><LanguagePicker /></span>
+            <span className="hidden md:contents"><AppDownloadHeaderButton /></span>
+            <span className="hidden 2xl:contents"><LanguagePicker /></span>
 
-            <button onClick={openThemeStudio} className="v2-hbtn hidden sm:flex" aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
+            <button onClick={openThemeStudio} className="v2-hbtn hidden 2xl:flex" aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
               <Palette size={19} />
             </button>
 
-            <Link to="/xem-chung" className="v2-hbtn md:hidden" aria-label="Xem chung" title="Xem chung">
-              <Users size={19} />
+            {/* Quà mỗi ngày (điểm danh) */}
+            <Link to="/profile/hub?tab=cultivate" className="bh-gift" aria-label="Quà mỗi ngày" title="Quà mỗi ngày · Điểm danh">
+              <Gift size={18} />
             </Link>
 
             <SnowToggle className="!w-9 !h-9 md:!w-10 md:!h-10" />
 
-            <span className="v2-hbtn-wrap"><MessengerButton /></span>
+            <span className="v2-hbtn-wrap hidden md:contents"><MessengerButton /></span>
 
-            <Link to="/notifications" className="v2-hbtn relative" aria-label="Thông báo" title="Thông báo">
+            <Link to="/notifications" className="v2-hbtn relative !w-9 !h-9 md:!w-10 md:!h-10" aria-label="Thông báo" title="Thông báo">
               <Bell size={19} />
               {unreadCount > 0 && <span className="v2-hbadge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
             </Link>
+
+            <button onClick={() => window.dispatchEvent(new Event('open-command-palette'))} className="v2-hbtn lg:hidden !w-9 !h-9" aria-label="Tìm kiếm phim" title="Tìm kiếm">
+              <Search size={20} />
+            </button>
 
             {session ? (
               <div className="shrink-0 hidden md:block ml-1">
                 <AccountMenu username={session.username} email={session.email} avatar={session.avatar} onLogout={logout} />
               </div>
             ) : (
-              <Link to="/auth" className="v2-btn-primary hidden md:inline-flex h-10 px-5 text-[13.5px] ml-1">
+              <Link to="/auth" className="af-login hidden md:inline-flex ml-1">
                 <LogIn size={15} /> Đăng nhập
               </Link>
             )}
+
+            {/* Nút lưới mở menu (điện thoại + máy tính bảng) */}
+            <button onClick={openSideDrawer} className="v2-hbtn lg:hidden !w-9 !h-9 -mr-1" aria-label="Mở menu" title="Menu">
+              <LayoutGrid size={20} />
+            </button>
           </div>
         </div>
         {xmasSeason && <XmasLights className="absolute left-0 right-0 top-full" />}
       </header>
       </div>
+
+      <SideDrawer />
 
       {/* ── WATCH ROOM MODAL ── */}
       {showWatchRoomModal && (
