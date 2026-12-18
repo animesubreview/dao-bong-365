@@ -88,6 +88,8 @@ export default function Footer() {
               <Link to="/type/phim-bo" className={lnk}>Phim bộ mới nhất</Link>
               <Link to="/type/phim-chieu-rap" className={lnk}>Phim chiếu rạp</Link>
               <Link to="/type/song-ngu" className={lnk}>Phim song ngữ</Link>
+              <Link to="/dien-vien" className={lnk}>Diễn viên nổi bật</Link>
+              <Link to="/chu-de" className={lnk}>Các chủ đề</Link>
               <Link to="/quoc-gia/han-quoc" className={lnk}>Phim Hàn Quốc</Link>
               <Link to="/quoc-gia/trung-quoc" className={lnk}>Phim Trung Quốc</Link>
               <Link to="/quoc-gia/au-my" className={lnk}>Phim Âu Mỹ</Link>

@@ -5,6 +5,7 @@
    hàng theo quốc gia · bình luận mới · bảng xếp hạng · Song Ngữ · thẻ ngang
    có poster chồng · thẻ dọc số nghiêng · thẻ dọc nhãn giữa
    ════════════════════════════════════════════════════════════════════ */
+import { TOPIC_DEFS } from '../../lib/afData';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -108,24 +109,11 @@ export function CategoryTabs({ className = '' }: { className?: string }) {
 }
 
 /* ═══ 2. "Bạn đang quan tâm gì?" — ô chủ đề màu ═══ */
-export const TOPICS = [
-  { title: 'Phim Chiếu Rạp', to: '/type/phim-chieu-rap', c: '#e0559a' },
-  { title: 'Conan', to: '/search?q=' + encodeURIComponent('Thám Tử Lừng Danh Conan'), c: '#3aa889' },
-  { title: 'Harry Potter', to: '/search?q=' + encodeURIComponent('Harry Potter'), c: '#e07b52' },
-  { title: 'Pokémon', to: '/search?q=Pokemon', c: '#d9558f' },
-  { title: 'Dragon Ball', to: '/search?q=' + encodeURIComponent('Dragon Ball'), c: '#4f9a55' },
-  { title: 'K-Drama', to: '/type/phim-bo?country=han-quoc', c: '#8b5cf6' },
-  { title: 'Cổ Trang', to: '/type/phim-bo?category=co-trang', c: '#c2843a' },
-  { title: 'Anime', to: '/type/hoat-hinh?country=nhat-ban', c: '#e05261' },
-  { title: 'Marvel', to: '/search?q=Marvel', c: '#c53b3b' },
-  { title: 'Kinh Dị', to: '/type/phim-le?category=kinh-di', c: '#475569' },
-  { title: 'Song Ngữ', to: '/type/song-ngu', c: '#3b82c4' },
-  { title: 'Thái Lan', to: '/type/phim-bo?country=thai-lan', c: '#0ea5a4' },
-];
+export const TOPICS = TOPIC_DEFS.map(t => ({ title: t.title, to: `/chu-de/${t.slug}`, c: t.c }));
 export function TopicTiles() {
   const [all, setAll] = useState(false);
   const FIRST = 5;
-  const list = all ? TOPICS : TOPICS.slice(0, FIRST);
+  const list = all ? TOPICS.slice(0, 12) : TOPICS.slice(0, FIRST);
   return (
     <section className="v2-section">
       <h2 className="af-h mb-3 md:mb-4">Bạn đang <span>quan tâm gì?</span></h2>
@@ -137,9 +125,12 @@ export function TopicTiles() {
           </Link>
         ))}
       </div>
-      <button onClick={() => setAll(a => !a)} className="af-allbtn mt-3">
-        {all ? 'Thu gọn' : 'Tất cả chủ đề'} <ChevronRight size={14} className={all ? '-rotate-90' : ''} />
+      <div className="flex flex-wrap gap-2 mt-3">
+      <button onClick={() => setAll(a => !a)} className="af-allbtn">
+        {all ? 'Thu gọn' : 'Thêm chủ đề'} <ChevronRight size={14} className={all ? '-rotate-90' : ''} />
       </button>
+      <Link to="/chu-de" className="af-allbtn">Tất cả {TOPIC_DEFS.length} chủ đề <ChevronRight size={14} /></Link>
+      </div>
     </section>
   );
 }

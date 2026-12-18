@@ -1,12 +1,12 @@
 /* ════════════════════════════════════════════════════════════════════
    Thanh icon dọc bên trái (máy tính, ≥1024px) — kiểu auraflix:
    Trang chủ · Phim Hàn · Phim Trung · Duyệt tìm · Xem TV · Xem chung ·
-   Thư viện · Lịch chiếu · Truyện tranh. Ẩn ở trang xem phim / tin nhắn.
+   Thư viện · Shorts · Music · Truyện tranh. Ẩn ở trang xem phim / tin nhắn.
    Khi hiện, thêm class `has-rail` cho <html> để nội dung chừa lề trái.
    ════════════════════════════════════════════════════════════════════ */
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, MonitorPlay, Clapperboard, LayoutGrid, Tv, Users, Library, CalendarDays, BookOpen } from 'lucide-react';
+import { Home, MonitorPlay, Clapperboard, LayoutGrid, Tv, Users, Library, Music2, BookOpen, Smartphone } from 'lucide-react';
 
 const ITEMS = [
   { to: '/', label: 'Trang chủ', Icon: Home, match: (p: string) => p === '/' },
@@ -16,7 +16,8 @@ const ITEMS = [
   { to: '/tv-truc-tuyen', label: 'Xem TV', Icon: Tv },
   { to: '/xem-chung', label: 'Xem Chung', Icon: Users },
   { to: '/thu-vien', label: 'Thư viện', Icon: Library },
-  { to: '/lich-chieu', label: 'Lịch chiếu', Icon: CalendarDays },
+  { to: '/shorts', label: 'Shorts', Icon: Smartphone },
+  { to: '/music', label: 'Music', Icon: Music2 },
   { to: '/truyen-tranh', label: 'Truyện Tranh', Icon: BookOpen },
 ];
 const HIDE = ['/watch', '/watch-room', '/watch-manual', '/tin-nhan', '/daophim'];
