@@ -66,6 +66,7 @@ import CommandPalette from './components/CommandPalette';
 import SocialHub from './components/social/SocialHub';
 import AppUtilities, { RouteFallback } from './components/AppUtilities';
 import { startThemeSync } from './lib/themeSync';
+import { startAccentRandom } from './lib/accentRandom';
 import QuickView from './components/v2/QuickView';
 import { Toaster } from './components/v2/kit';
 import { Snowfall } from './components/v2/Xmas';
@@ -119,6 +120,8 @@ export default function App() {
 
   // Đồng bộ giao diện theo tài khoản + giao diện mặc định do admin chọn
   useEffect(() => startThemeSync(), []);
+  // Màu chữ nhấn của tiêu đề mục: ngẫu nhiên mỗi tiêu đề
+  useEffect(() => startAccentRandom(), []);
 
   // Ẩn splash khi đã có thứ để hiển thị
   useEffect(() => { if (geoResult !== 'loading') hideSplash(); }, [geoResult]);

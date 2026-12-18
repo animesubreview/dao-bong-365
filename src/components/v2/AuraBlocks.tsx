@@ -52,7 +52,7 @@ export function AfHead({ title, accent, sub, to, right, color }: { title: string
   return (
     <div className="flex items-end justify-between gap-3 mb-3 md:mb-4">
       <div className="min-w-0">
-        <h2 className="af-h">{title}{accent && <> <span style={color ? { color } : undefined}>{accent}</span></>}</h2>
+        <h2 className="af-h">{title}{accent && <> <span className="dp-accent" style={color ? { ['--acc' as any]: color } : undefined}>{accent}</span></>}</h2>
         {sub && <p className="text-[12.5px] md:text-[13px] text-slate-400 mt-1 truncate">{sub}</p>}
       </div>
       <div className="flex items-center gap-2 shrink-0">

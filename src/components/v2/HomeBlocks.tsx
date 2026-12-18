@@ -116,7 +116,7 @@ export function TopicTiles() {
   const list = all ? TOPICS.slice(0, 12) : TOPICS.slice(0, FIRST);
   return (
     <section className="v2-section">
-      <h2 className="af-h mb-3 md:mb-4">Bạn đang <span>quan tâm gì?</span></h2>
+      <h2 className="af-h mb-3 md:mb-4">Bạn đang <span className="dp-accent">quan tâm gì?</span></h2>
       <div className="bh-topics af-topics">
         {list.map(t => (
           <Link key={t.title} to={t.to} className="bh-topic" style={{ ['--c' as any]: t.c }}>

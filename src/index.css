@@ -378,6 +378,15 @@ html[data-theme="light"] .v2-rank-big { -webkit-text-stroke-color: rgba(20,20,30
 /* ── Tiêu đề mục ── */
 .v2-sec-icon { width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--primary-light); background: rgba(var(--accent-rgb),.13); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.28); }
 .v2-accent-text { background-image: linear-gradient(90deg, var(--primary-light), var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Chữ nhấn của tiêu đề mục: chuyển màu (màu nhấn → màu chủ đạo) + vệt sáng chạy qua */
+.dp-accent { position: relative; display: inline-block; white-space: nowrap; padding-bottom: .04em;
+  --c1: var(--rnd1, var(--acc, #fdba74)); --c2: var(--rnd2, var(--primary-light));
+  background-image: linear-gradient(100deg, var(--c1) 0%, var(--c2) 45%, #fff 50%, var(--c2) 55%, var(--c1) 100%);
+  background-size: 250% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: dp-accent-shine 5s ease-in-out infinite; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--c1) 30%, transparent)); }
+@keyframes dp-accent-shine { 0%, 15% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
+html.dp-reduce-motion .dp-accent { animation: none; background-position: 50% 0; }
+@media (prefers-reduced-motion: reduce) { .dp-accent { animation: none; background-position: 50% 0; } }
 .v2-see-all { display: inline-flex; align-items: center; gap: .3rem; font-size: 13px; font-weight: 700; color: var(--color-slate-300); padding: .45rem .8rem; border-radius: 999px; background: var(--v2-glass); border: 1px solid var(--v2-ring); transition: all .2s; }
 .v2-see-all:hover { color: var(--primary-light); border-color: rgba(var(--accent-rgb),.45); background: rgba(var(--accent-rgb),.1); }
 .v2-section { content-visibility: auto; contain-intrinsic-size: auto 360px; }
@@ -620,9 +629,8 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
 @layer components {
   /* Tiêu đề */
   .bh-h { font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: #fff; line-height: 1.2; }
-  .bh-h.is-upper { text-transform: uppercase; font-size: 18px; letter-spacing: .02em; }
-  .v2-home .bh-h { text-transform: uppercase; font-weight: 900; }
-  @media (min-width: 768px) { .bh-h { font-size: 26px; } .bh-h.is-upper { font-size: 22px; } }
+  .bh-h.is-upper { font-size: 19px; }
+  @media (min-width: 768px) { .bh-h { font-size: 24px; } .bh-h.is-upper { font-size: 24px; } }
   .bh-more { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: rgb(203 213 225); transition: color .2s; }
   .bh-more:hover { color: #fff; }
   .bh-t { font-size: 14px; font-weight: 700; color: rgb(241 245 249); line-height: 1.3; }
@@ -804,9 +812,8 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
   .af-thumb.is-on { opacity: 1; width: 112px; height: 64px; box-shadow: 0 0 0 2px var(--primary-light), 0 8px 22px rgba(0,0,0,.5); }
 
   /* Tiêu đề IN HOA */
-  .af-h { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: .005em; color: #fff; line-height: 1.2; }
-  .af-h > span { color: var(--primary-light); }
-  @media (min-width: 768px) { .af-h { font-size: 25px; } }
+  .af-h { font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: #fff; line-height: 1.25; }
+  @media (min-width: 768px) { .af-h { font-size: 24px; } }
   .af-more { display: inline-flex; align-items: center; gap: 2px; font-size: 13.5px; font-weight: 600; color: rgb(203 213 225); white-space: nowrap; }
   .af-more:hover { color: #fff; }
   .af-arrow { width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #fff; transition: background .2s; flex-shrink: 0; }

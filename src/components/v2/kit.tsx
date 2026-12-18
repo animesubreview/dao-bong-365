@@ -135,7 +135,7 @@ export function SectionHead({ title, accent, sub, to, icon, color, right }: {
         {icon && <span className="v2-sec-icon shrink-0">{icon}</span>}
         <div className="min-w-0">
           <h2 className="text-[19px] md:text-[24px] font-extrabold tracking-tight leading-tight text-white truncate">
-            {title}{accent && <> <span className="v2-accent-text" style={color ? { backgroundImage: `linear-gradient(90deg, ${color}, var(--primary-light))` } : undefined}>{accent}</span></>}
+            {title}{accent && <> <span className="dp-accent" style={color ? { ['--acc' as any]: color } : undefined}>{accent}</span></>}
           </h2>
           {sub && <p className="text-[12px] md:text-[13px] text-slate-400 mt-0.5 truncate">{sub}</p>}
         </div>

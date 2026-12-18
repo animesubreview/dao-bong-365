@@ -59,7 +59,7 @@ export default function Music() {
         <span className="text-[12px] text-slate-500 inline-flex items-center gap-1.5"><ExternalLink size={13} /> Nhạc phát trên YouTube (mở tab mới)</span>
       </div>
 
-      <h2 className="af-h mb-3">Bảng xếp hạng <span>nổi bật</span></h2>
+      <h2 className="af-h mb-3">Bảng xếp hạng <span className="dp-accent">nổi bật</span></h2>
       <div className="af-mrow">
         {CHARTS.map(c => (
           <button key={c.s} onClick={() => open(c.q)} className="af-mcard">
@@ -73,7 +73,7 @@ export default function Music() {
       </div>
 
       {hot.length > 0 && (<>
-        <h2 className="af-h mt-9 mb-3">Nhạc phim <span>đang hot</span></h2>
+        <h2 className="af-h mt-9 mb-3">Nhạc phim <span className="dp-accent">đang hot</span></h2>
         <div className="af-mrow">
           {hot.map(m => (
             <button key={m.slug} onClick={() => open(`${dec(m.origin_name || m.name)} OST`)} className="af-mcard text-left">
@@ -89,7 +89,7 @@ export default function Music() {
         </div>
       </>)}
 
-      <h2 className="af-h mt-9 mb-3">Tuyển tập <span>hàng đầu</span></h2>
+      <h2 className="af-h mt-9 mb-3">Tuyển tập <span className="dp-accent">hàng đầu</span></h2>
       <div className="af-mrow">
         {MIXES.map(x => (
           <button key={x.t} onClick={() => open(x.t.replace('Tuyển tập ', '') + ' playlist')} className="af-mcard text-left">
@@ -99,7 +99,7 @@ export default function Music() {
         ))}
       </div>
 
-      <h2 className="af-h mt-9 mb-3">Đài phát <span>đề xuất</span></h2>
+      <h2 className="af-h mt-9 mb-3">Đài phát <span className="dp-accent">đề xuất</span></h2>
       <div className="af-mrow">
         {RADIOS.map(r => (
           <button key={r.n} onClick={() => open(`${r.n} radio mix`)} className="af-mcard text-left">
@@ -113,7 +113,7 @@ export default function Music() {
         ))}
       </div>
 
-      <h2 className="af-h mt-9 mb-3">Nghệ sĩ <span>phổ biến</span></h2>
+      <h2 className="af-h mt-9 mb-3">Nghệ sĩ <span className="dp-accent">phổ biến</span></h2>
       <div className="af-mrow">
         {ARTISTS.map((a, i) => (
           <button key={a} onClick={() => open(a)} className="af-artist">

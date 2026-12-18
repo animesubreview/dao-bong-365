@@ -12,6 +12,19 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 0.8 Màu chữ nhấn ngẫu nhiên
+- Chữ nhấn trong tiêu đề mục (`.dp-accent`) giờ lấy **ngẫu nhiên 1 trong 12 cặp màu gradient** mỗi lần mở trang.
+- Hai tiêu đề liền nhau không trùng cặp màu; thứ tự 2 màu cũng được đảo ngẫu nhiên.
+- Tiêu đề tải sau (cuộn trang, đổi trang) tự nhận màu mới.
+- Vẫn giữ hiệu ứng ánh sáng lướt qua; tắt chuyển động nếu người dùng bật "giảm chuyển động".
+- Sửa bảng màu trong `src/lib/accentRandom.ts` (mảng `PALETTE`).
+
+## 0.7 Kiểu chữ tiêu đề mục mới
+
+- Mọi tiêu đề mục (trang chủ, Music, chủ đề…) bỏ kiểu IN HOA, dùng chữ thường đậm như "Cổ Trang **Hot**".
+- Phần chữ nhấn chuyển màu từ màu riêng của mục sang màu chủ đạo, kèm vệt sáng chạy qua khoảng 5 giây một lần. Class dùng chung là `.dp-accent`, màu nhấn đặt bằng biến `--acc`.
+- Máy bật "giảm chuyển động" thì tắt vệt sáng, chỉ giữ màu chuyển sắc.
+
 ## 0.6 Sửa lỗi hiện mã lỗi + thanh điều hướng hiện ở mọi trang
 
 **Không còn bảng đỏ "LỖI JS / LỖI PROMISE" hiện mã lỗi cho người xem**
