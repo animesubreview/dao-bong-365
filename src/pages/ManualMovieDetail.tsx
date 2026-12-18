@@ -20,6 +20,7 @@ export default function ManualMovieDetail() {
   const { id } = useParams<{ id: string }>();
   const [movie, setMovie] = useState<ManualMovie | null>(null);
   const [missing, setMissing] = useState(false);
+  const [logoBad, setLogoBad] = useState(false);
   const [related, setRelated] = useState<ManualMovie[]>([]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('episodes');
@@ -93,6 +94,7 @@ export default function ManualMovieDetail() {
 
   const LOGO = '/assets/logo-daophim.png';
   const poster = movie.posterUrl || LOGO;
+  const titleLogo = !logoBad && typeof movie.titleLogoUrl === 'string' ? movie.titleLogoUrl.trim() : '';
   const epList = movie.episodes && movie.episodes.length > 0
     ? movie.episodes
     : [{ label: 'Full', embedUrl: movie.embedUrl }];
@@ -146,7 +148,13 @@ export default function ManualMovieDetail() {
           </div>
 
           <div className="mt-4 md:mt-24 flex-1 w-full max-w-full min-w-0 flex flex-col items-center text-center md:items-start md:text-left">
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-white leading-tight break-words max-w-full">{movie.name}</h1>
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-white leading-tight break-words max-w-full">
+              <span className={titleLogo ? 'md:sr-only' : ''}>{movie.name}</span>
+              {titleLogo && (
+                <img src={titleLogo} alt="" aria-hidden onError={() => setLogoBad(true)}
+                  className="hidden md:block w-auto h-auto max-w-[min(460px,100%)] max-h-[150px] object-contain object-left-bottom drop-shadow-[0_4px_20px_rgba(0,0,0,.55)]" />
+              )}
+            </h1>
             {movie.originName && movie.originName !== movie.name && (
               <p className="text-slate-400 text-sm md:text-base font-semibold mt-1">{movie.originName}</p>
             )}

@@ -30,6 +30,7 @@ export interface ManualMovie {
   // Ghim lên banner trang chủ
   pinBanner?: boolean;         // true = hiện trong banner đầu trang chủ
   bannerImageUrl?: string;     // (tuỳ chọn) ảnh NGANG cho banner trên PC; bỏ trống = dùng poster
+  titleLogoUrl?: string;       // (tuỳ chọn) logo tên phim (PNG nền trong suốt) hiện THAY chữ tên phim trên banner PC
   // Lịch chiếu
   airingDay?: string;          // VD: "Thứ 7", "Chủ nhật", "Hàng ngày"
   airingTime?: string;         // VD: "9:30 Tối", "20:00"

@@ -25,6 +25,7 @@ function manualToMovie(m: ManualMovie): Movie {
     poster_url: m.posterUrl, thumb_url: (m as any).bannerImageUrl || m.posterUrl,
     year: Number(m.year) || undefined, quality: m.quality, lang: m.lang, episode_current: m.status,
     content: m.description, isManual: true, manualId: m.id,
+    title_logo: m.titleLogoUrl || '',
   } as unknown as Movie;
 }
 

@@ -160,10 +160,7 @@ export default function Hero({ movies }: { movies: Movie[] }) {
       <div className="relative z-10 h-full v2-container flex flex-col justify-end pb-[clamp(56px,9vh,110px)]">
         <div key={cur.slug} className="max-w-[680px] v2-hero-copy">
           {cur.isManual && <span className="v2-hero-kicker mb-3 inline-flex">★ Độc quyền</span>}
-          <h2 className="af-hero-title">{dec(cur.name)}</h2>
-          {cur.origin_name && cur.origin_name !== cur.name && (
-            <p className="af-hero-origin">{dec(cur.origin_name)}</p>
-          )}
+          <HeroTitle m={cur} />
           <div className="flex flex-wrap items-center gap-2 mt-4">
             {cur.year && <span className="af-box">{cur.year}</span>}
             {cur.quality && <span className="af-box">{cur.quality}</span>}
@@ -218,6 +215,28 @@ export default function Hero({ movies }: { movies: Movie[] }) {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Tên phim trên banner PC: có logo tên phim (phim thủ công) thì hiện logo, ảnh lỗi thì quay về chữ */
+function HeroTitle({ m }: { m: any }) {
+  const [bad, setBad] = useState(false);
+  const logo = typeof m.title_logo === 'string' ? m.title_logo.trim() : '';
+  if (logo && !bad) {
+    return (
+      <>
+        <h2 className="af-hero-logo">
+          <img src={logo} alt={dec(m.name)} loading="eager" decoding="async" onError={() => setBad(true)} />
+        </h2>
+        <p className="af-hero-origin">{dec(m.name)}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h2 className="af-hero-title">{dec(m.name)}</h2>
+      {m.origin_name && m.origin_name !== m.name && <p className="af-hero-origin">{dec(m.origin_name)}</p>}
+    </>
   );
 }
 

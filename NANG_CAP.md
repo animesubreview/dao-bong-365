@@ -12,6 +12,14 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 0.9 Logo tên phim trên banner PC (phim thủ công)
+- Admin → Phim thủ công → khung "📌 Ghim lên banner trang chủ" có thêm ô **Logo tên phim trên banner PC**: dán link ảnh hoặc bấm **Tải lên** (có xem trước, nút Xóa).
+- Tải lên: lưu vào Storage (thư mục `title-logos/`); nếu Storage lỗi thì tự thu nhỏ ảnh và lưu kèm phim.
+- Banner hero trên **máy tính**: phim có logo sẽ hiện logo thay cho chữ tên phim, tên tiếng Việt hiện nhỏ bên dưới. Điện thoại vẫn hiện chữ như cũ.
+- Trang chi tiết phim thủ công trên PC cũng hiện logo thay chữ.
+- Link logo hỏng/không tải được → tự quay về hiện chữ.
+- Nên dùng PNG/WebP **nền trong suốt**, ngang khoảng 800px. Trường dữ liệu: `titleLogoUrl` trong `manual_movies`.
+
 ## 0.8 Màu chữ nhấn ngẫu nhiên
 - Chữ nhấn trong tiêu đề mục (`.dp-accent`) giờ lấy **ngẫu nhiên 1 trong 12 cặp màu gradient** mỗi lần mở trang.
 - Hai tiêu đề liền nhau không trùng cặp màu; thứ tự 2 màu cũng được đảo ngẫu nhiên.

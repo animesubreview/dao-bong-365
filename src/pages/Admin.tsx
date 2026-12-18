@@ -18,7 +18,8 @@ import { getVipPrices, saveVipPrices, VipPrices, DEFAULT_VIP_PRICES, VIP_META, V
 import { collection, query, orderBy, deleteField } from '../lib/firestore-compat';
 import { fetchSiteSettings, saveSiteSettings as saveSiteSettingsFirestore } from '../lib/siteSettings';
 import { describeFirebaseError, resizeImageToDataUrl } from '../lib/firebaseUtils';
-import { db } from '../lib/firebase';
+import { db, storage } from '../lib/firebase';
+import { ref as storageRef, uploadBytes, getDownloadURL } from '../lib/storage-compat';
 import { onSnapshot } from '../lib/firestoreGuard';
 import { getAllUsers, banUser as apiBanUser, unbanUser as apiUnbanUser, deleteUserProfile, setUserRole, addUserBalance, UserProfile } from '../lib/auth';
 import {
@@ -3366,6 +3367,36 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     }
   };
 
+  // Logo tên phim (PNG nền trong suốt) cho banner PC: ưu tiên tải lên Storage, lỗi thì lưu dạng ảnh nhúng (đã thu nhỏ)
+  const titleLogoInputRef = useRef<HTMLInputElement>(null);
+  const [titleLogoBusy, setTitleLogoBusy] = useState(false);
+  const handleTitleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { showToast('Chỉ nhận file ảnh (PNG/WebP/SVG)', 'error'); return; }
+    if (file.size > 5 * 1024 * 1024) { showToast('File quá lớn! Tối đa 5MB', 'error'); return; }
+    setTitleLogoBusy(true);
+    try {
+      let url = '';
+      try {
+        const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+        const r = storageRef(storage, `title-logos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`);
+        await uploadBytes(r, file, { contentType: file.type });
+        url = await getDownloadURL(r);
+      } catch {
+        url = await resizeImageToDataUrl(file, 720);
+        if (url.length > 600 * 1024) { showToast('Logo quá nặng, hãy dùng ảnh nhỏ hơn hoặc dán link ảnh.', 'error'); return; }
+      }
+      setMovieForm(f => ({ ...f, titleLogoUrl: url }));
+      showToast('Đã tải logo tên phim! Nhớ bấm Lưu phim.');
+    } catch {
+      showToast('Không đọc được file ảnh này!', 'error');
+    } finally {
+      setTitleLogoBusy(false);
+    }
+  };
+
   const submitMovie = async () => {
     const validEpisodes = movieEpisodes.filter(e => e.embedUrl.trim());
     const firstEpisodeUrl = validEpisodes[0]?.embedUrl || movieForm.embedUrl || '';
@@ -3392,6 +3423,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
           isUpcoming: movieForm.isUpcoming || false,
           pinBanner: movieForm.pinBanner || false,
           bannerImageUrl: movieForm.bannerImageUrl || '',
+          titleLogoUrl: movieForm.titleLogoUrl || '',
           releaseDate: movieForm.releaseDate || '',
           upcomingType: movieForm.upcomingType || 'movie',
           airingDay: movieForm.airingDay || '',
@@ -3420,6 +3452,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
           isUpcoming: movieForm.isUpcoming || false,
           pinBanner: movieForm.pinBanner || false,
           bannerImageUrl: movieForm.bannerImageUrl || '',
+          titleLogoUrl: movieForm.titleLogoUrl || '',
           releaseDate: movieForm.releaseDate || '',
           upcomingType: movieForm.upcomingType || 'movie',
           airingDay: movieForm.airingDay || '',
@@ -3848,6 +3881,30 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
                           className="input-field text-sm" placeholder="https://... (tỉ lệ 16:9). Bỏ trống = dùng poster" />
                       </div>
                     )}
+                    <div>
+                      <label className="text-xs text-slate-400 font-semibold mb-1 block">Logo tên phim trên banner PC (tuỳ chọn)</label>
+                      <div className="flex gap-2">
+                        <input value={(movieForm.titleLogoUrl || '').startsWith('data:') ? '(ảnh đã tải lên)' : (movieForm.titleLogoUrl || '')}
+                          onChange={e => setMovieForm(f => ({ ...f, titleLogoUrl: e.target.value }))}
+                          className="input-field text-sm flex-1 min-w-0" placeholder="Dán link PNG nền trong suốt hoặc bấm Tải lên" />
+                        <button type="button" disabled={titleLogoBusy} onClick={() => titleLogoInputRef.current?.click()}
+                          className="shrink-0 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-bold inline-flex items-center gap-1.5">
+                          <Upload size={14} /> {titleLogoBusy ? 'Đang tải…' : 'Tải lên'}
+                        </button>
+                        {movieForm.titleLogoUrl && (
+                          <button type="button" onClick={() => setMovieForm(f => ({ ...f, titleLogoUrl: '' }))}
+                            className="shrink-0 px-3 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-sm">Xóa</button>
+                        )}
+                        <input ref={titleLogoInputRef} type="file" accept="image/png,image/webp,image/svg+xml,image/*" className="hidden" onChange={handleTitleLogoUpload} />
+                      </div>
+                      <p className="text-[10px] text-slate-500 mt-1">Hiện thay chữ tên phim ở banner lớn trên máy tính (điện thoại vẫn hiện chữ). Nên dùng PNG/WebP nền trong suốt, ngang khoảng 800px.</p>
+                      {movieForm.titleLogoUrl && (
+                        <div className="mt-2 rounded-xl border border-slate-700 p-3 bg-[linear-gradient(135deg,#0b1020,#1e293b)]">
+                          <img src={movieForm.titleLogoUrl} alt="Xem trước logo" className="max-h-24 max-w-full object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]"
+                            onError={e => { (e.currentTarget as HTMLImageElement).style.opacity = '.25'; }} />
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {/* ── Phim sắp chiếu ── */}
