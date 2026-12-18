@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════════
    Thanh icon dọc bên trái (máy tính, ≥1024px) — kiểu auraflix:
    Trang chủ · Phim Hàn · Phim Trung · Duyệt tìm · Xem TV · Xem chung ·
-   Thư viện · Shorts · Music · Truyện tranh. Ẩn ở trang xem phim / tin nhắn.
+   Thư viện · Shorts · Music · Truyện tranh. Hiện ở mọi trang (trừ trang quản trị).
    Khi hiện, thêm class `has-rail` cho <html> để nội dung chừa lề trái.
    ════════════════════════════════════════════════════════════════════ */
 import React, { useEffect } from 'react';
@@ -20,7 +20,7 @@ const ITEMS = [
   { to: '/music', label: 'Music', Icon: Music2 },
   { to: '/truyen-tranh', label: 'Truyện Tranh', Icon: BookOpen },
 ];
-const HIDE = ['/watch', '/watch-room', '/watch-manual', '/tin-nhan', '/daophim'];
+const HIDE = ['/daophim/admin']; // chỉ ẩn ở trang quản trị (có khung riêng) — mọi trang khác đều hiện
 
 export default function SideRail() {
   const { pathname } = useLocation();

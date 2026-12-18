@@ -26,6 +26,18 @@ export const DEFAULT_VIP_PRICES: VipPrices = {
   SSVIP: 49000,
 };
 
+/** Chuẩn hoá giá VIP đã lưu: thiếu gói / sai kiểu / số âm → dùng giá mặc định của gói đó. */
+export function normalizeVipPrices(raw: any): VipPrices {
+  const out = { ...DEFAULT_VIP_PRICES };
+  if (raw && typeof raw === 'object') {
+    (Object.keys(out) as VipTier[]).forEach(k => {
+      const n = Number(raw[k]);
+      if (Number.isFinite(n) && n >= 0) out[k] = n;
+    });
+  }
+  return out;
+}
+
 export const VIP_DAYS: Record<VipTier, number> = {
   UVIP:  3,
   SVIP:  7,
@@ -61,7 +73,7 @@ export const VIP_META: Record<VipTier, { label: string; color: string; gradient:
 export async function getVipPrices(): Promise<VipPrices> {
   try {
     const snap = await getDoc(doc(db, 'site_config', 'vip_prices'));
-    return snap.exists() ? (snap.data() as VipPrices) : { ...DEFAULT_VIP_PRICES };
+    return snap.exists() ? normalizeVipPrices(snap.data()) : { ...DEFAULT_VIP_PRICES };
   } catch { return { ...DEFAULT_VIP_PRICES }; }
 }
 
@@ -75,7 +87,7 @@ export function useVipPrices(): VipPrices {
   useEffect(() => {
     const unsub = onSnapshot(
       doc(db, 'site_config', 'vip_prices'),
-      snap => { if (snap.exists()) setPrices(snap.data() as VipPrices); },
+      snap => { setPrices(snap.exists() ? normalizeVipPrices(snap.data()) : { ...DEFAULT_VIP_PRICES }); },
       () => {}
     );
     return unsub;
@@ -174,7 +186,7 @@ export async function purchaseVip(
     if (!userSnap.exists()) return { ok: false, error: 'Không tìm thấy tài khoản!' };
     const user = userSnap.data();
     const prices: VipPrices = pricesSnap.exists()
-      ? (pricesSnap.data() as VipPrices)
+      ? normalizeVipPrices(pricesSnap.data())
       : { ...DEFAULT_VIP_PRICES };
 
     const price = prices[tier];

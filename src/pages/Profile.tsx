@@ -97,7 +97,7 @@ function useMovieSearch(q: string, fallbackType: string) {
     const t = setTimeout(async () => {
       setBusy(true);
       try {
-        const r = q.trim() ? await movieApi.searchMovies(encodeURIComponent(q.trim()), 1, 36) : await movieApi.getMoviesByType(fallbackType, 1, 36);
+        const r = q.trim() ? await movieApi.searchMovies(q.trim(), 1, 36) : await movieApi.getMoviesByType(fallbackType, 1, 36);
         const list = (r.items || []).filter(m => vImg(m) || hImg(m));
         listCache.set(key, list);
         if (!dead) setItems(list);
@@ -146,7 +146,7 @@ function AvatarTab({ draft, set, perks, uid }: { draft: Draft; set: (d: Partial<
 
   return (
     <div className="flex flex-col gap-4">
-      <SubTabs value={sub} onChange={setSub} items={[
+      <SubTabs value={sub} onChange={v => setSub(v as any)} items={[
         { id: 'pack', label: 'Bộ sưu tập nhân vật', icon: Sparkles, n: AVATAR_COUNT },
         { id: 'movie', label: 'Từ phim & anime', icon: Film },
         { id: 'link', label: 'Link ảnh / Tải lên', icon: Link2 },
@@ -277,7 +277,7 @@ function BannerTab({ draft, set, uid, oldBanner }: { draft: Draft; set: (d: Part
 
   return (
     <div className="flex flex-col gap-4">
-      <SubTabs value={sub} onChange={setSub} items={[
+      <SubTabs value={sub} onChange={v => setSub(v as any)} items={[
         { id: 'movie', label: 'Banner phim & anime', icon: Film },
         { id: 'fx', label: 'Hiệu ứng động', icon: Sparkles, n: BANNER_THEMES.length },
         { id: 'upload', label: 'Tải ảnh / GIF', icon: Upload },
@@ -353,7 +353,7 @@ function FrameTab({ draft, set, perks }: { draft: Draft; set: (d: Partial<Draft>
 
   return (
     <div className="flex flex-col gap-4">
-      <SubTabs value={sub} onChange={setSub} items={[
+      <SubTabs value={sub} onChange={v => setSub(v as any)} items={[
         { id: 'static', label: 'Khung tĩnh', icon: ImageIcon, n: counts.static },
         { id: 'anim', label: 'Khung động', icon: Sparkles, n: counts.anim },
         { id: 'orbit', label: 'Quỹ đạo 3D', icon: OrbitIcon, n: counts.orbit + 1 },

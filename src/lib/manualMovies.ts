@@ -39,6 +39,7 @@ export interface ManualMovie {
   watermarkText?: string;      // Nội dung dòng chữ chạy
   watermarkLogoUrl?: string;   // URL logo bảo vệ riêng (nếu không điền dùng logo site)
   watermarkPosition?: 'top' | 'bottom' | 'random'; // vị trí dòng chữ chạy
+  genres?: string[];           // thể loại (tuỳ chọn)
 }
 
 const COL = 'manual_movies';

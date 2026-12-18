@@ -54,3 +54,19 @@ export function usePageTitle(pageTitle?: string) {
     };
   }, [pageTitle]);
 }
+
+/**
+ * Đọc JSON từ localStorage an toàn: dữ liệu hỏng / sai kiểu / trình duyệt chặn storage
+ * → trả giá trị mặc định thay vì làm sập trang. Mặc định là mảng thì kết quả luôn là mảng.
+ */
+export function lsJSON<T = any>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw == null || raw === '') return fallback;
+    const v = JSON.parse(raw);
+    if (Array.isArray(fallback) && !Array.isArray(v)) return fallback;
+    return (v ?? fallback) as T;
+  } catch {
+    return fallback;
+  }
+}

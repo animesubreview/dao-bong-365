@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { History as HistoryIcon, Trash2, Play, Clock, ChevronRight } from 'lucide-react';
 import { historyWatchLink, historyDetailLink, episodeLabel, readProgress, formatClock } from '../lib/watchHistory';
 import { movieApi } from '../services/api';
-import { cn } from '../lib/utils';
+import { cn, lsJSON } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function History() {
@@ -12,8 +12,8 @@ export default function History() {
   const [history, setHistory] = useState<any[]>([]);
 
   useEffect(() => {
-    const savedHistory = JSON.parse(localStorage.getItem('watchHistory') || '[]');
-    setHistory(savedHistory);
+    const savedHistory = lsJSON('watchHistory', []);
+    setHistory(savedHistory.filter((h: any) => h && typeof h === 'object'));
   }, []);
 
   const clearHistory = () => {

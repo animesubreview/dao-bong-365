@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Play, Plus, MessageCircle, ChevronDown, ChevronUp, Users, Search, ArrowUpDown, Share2, Film, Mic, Server, Check, Star, Clock, X } from 'lucide-react';
 import { movieApi, getNguonCDetail, mergeNguonCEpisodes, nguonCToMovie, getOPhimDetail, mergeOPhimEpisodes, getXinkDetail, mergeXinkEpisodes, getExtraServers, mergeExtraEpisodes, dedupeEpisodes } from '../services/api';
 import { Movie, Episode } from '../types';
-import { cn, withTimeout } from '../lib/utils';
+import { cn, withTimeout, lsJSON } from '../lib/utils';
 import PopupAd from '../components/PopupAd';
 import CommentSection from '../components/CommentSection';
 import MovieRating from '../components/MovieRating';
@@ -112,7 +112,7 @@ export default function MovieDetail() {
         setMovie(mergeOverride(movieData, override));
         // Merge OPhim vào cuối
         setEpisodes(mergeCustomServers(dedupeEpisodes(mergeExtraEpisodes(mergeXinkEpisodes(mergeOPhimEpisodes(baseEpisodes, ophim), xink), extra)), override));
-        const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        const favorites = lsJSON('favorites', []);
         setIsFavorite(favorites.some((f: any) => f.slug === slug));
       } catch (error) {
         console.error('Error:', error);
@@ -126,7 +126,7 @@ export default function MovieDetail() {
 
   const toggleFavorite = () => {
     if (!movie) return;
-    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    const favorites = lsJSON('favorites', []);
     if (isFavorite) {
       localStorage.setItem('favorites', JSON.stringify(favorites.filter((f: any) => f.slug !== slug)));
     } else {

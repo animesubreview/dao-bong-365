@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Play, Info, Heart } from 'lucide-react';
 import { Movie } from '../types';
 import { movieApi } from '../services/api';
-import { cn } from '../lib/utils';
+import { cn, lsJSON } from '../lib/utils';
 import PosterImg from './PosterImg';
 
 // Decode HTML entities (&#039; → ', &amp; → &, etc.)
@@ -33,7 +33,7 @@ export default function Banner({ movies }: BannerProps) {
   const [idx, setIdx] = useState(0);
   const [favSlugs, setFavSlugs] = useState<string[]>([]);
   const [detailMap, setDetailMap] = useState<Record<string, Movie>>({});
-  const timerRef = useRef<ReturnType<typeof setInterval>>();
+  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const baseItems = movies.slice(0, 10);
   // Trộn dữ liệu chi tiết (content, category) đã fetch thêm vào — danh sách
   // "phim mới cập nhật" mặc định không kèm mô tả/thể loại như trang chi tiết.
@@ -132,8 +132,8 @@ export default function Banner({ movies }: BannerProps) {
   // Đọc danh sách yêu thích để tô đậm icon trái tim (đồng bộ với trang Favorites)
   const readFavs = useCallback(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem('favorites') || '[]');
-      const manualFavs = JSON.parse(localStorage.getItem('manual_favorites') || '[]');
+      const raw = lsJSON('favorites', []);
+      const manualFavs = lsJSON('manual_favorites', []);
       setFavSlugs([
         ...(Array.isArray(raw) ? raw.map((m: any) => m.slug) : []),
         ...(Array.isArray(manualFavs) ? manualFavs.map((id: string) => `manual-${id}`) : []),
@@ -146,12 +146,12 @@ export default function Banner({ movies }: BannerProps) {
     try {
       if ((movie as any).isManual) {
         const id = (movie as any).manualId as string;
-        const favs: string[] = JSON.parse(localStorage.getItem('manual_favorites') || '[]');
+        const favs: string[] = lsJSON('manual_favorites', []);
         localStorage.setItem('manual_favorites', JSON.stringify(favs.includes(id) ? favs.filter(f => f !== id) : [...favs, id]));
         readFavs();
         return;
       }
-      const raw = JSON.parse(localStorage.getItem('favorites') || '[]');
+      const raw = lsJSON('favorites', []);
       const list: any[] = Array.isArray(raw) ? raw : [];
       const exists = list.some(m => m.slug === movie.slug);
       const updated = exists ? list.filter(m => m.slug !== movie.slug) : [...list, movie];

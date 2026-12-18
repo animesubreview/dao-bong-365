@@ -200,7 +200,7 @@ export function Toaster() {
 
 /* ─── Long-press (giữ tay) cho cảm ứng ─── */
 export function useLongPress(cb: () => void, ms = 450) {
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const fired = useRef(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const clear = () => { clearTimeout(timer.current); start.current = null; };

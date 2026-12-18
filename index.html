@@ -151,26 +151,61 @@
     </div>
 
     <div id="root"></div>
-    <!-- ─── TẠM THỜI: hiện lỗi JS thật ra màn hình thay vì trắng/đen im lặng (để debug lỗi
-         "màn hình đen"). Sau khi hết lỗi, có thể xóa khối script này đi. ────────────────── -->
+    <!-- ─── Bắt lỗi toàn trang. Người xem KHÔNG bao giờ thấy mã lỗi thô:
+         · lỗi lặt vặt (1 ảnh, 1 API, 1 thành phần) → chỉ ghi console, trang vẫn chạy bình thường
+         · trang thật sự không dựng được (#root trống) → bảng thông báo thân thiện + nút Tải lại
+         · thêm ?debug=1 vào link để xem chi tiết lỗi kỹ thuật (dành cho admin/dev) ────────────── -->
     <script>
       (function () {
+        var DEBUG = /[?&]debug=1\b/.test(location.search);
+        try { if (DEBUG) localStorage.setItem('dp_debug', '1'); else if (/[?&]debug=0\b/.test(location.search)) localStorage.removeItem('dp_debug'); DEBUG = DEBUG || localStorage.getItem('dp_debug') === '1'; } catch (_) {}
+        var LOG = window.__dpErrors = window.__dpErrors || [];
+        function rootEmpty() { var r = document.getElementById('root'); return !r || r.children.length === 0; }
+        function friendly(msg) {
+          if (document.getElementById('__err_overlay__')) { var d = document.getElementById('__err_detail__'); if (d) d.textContent += '\n\n' + msg; return; }
+          var el = document.createElement('div');
+          el.id = '__err_overlay__';
+          el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#07090f;color:#e2e8f0;display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;';
+          el.innerHTML = '<div style="max-width:420px;width:100%;text-align:center">' +
+            '<div style="font-size:44px;margin-bottom:8px">🎬</div>' +
+            '<div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:6px">Trang chưa tải được</div>' +
+            '<div style="opacity:.75;margin-bottom:18px">Trang gặp sự cố khi tải. Bấm nút bên dưới để tải lại bản mới nhất, dữ liệu của bạn vẫn được giữ nguyên.</div>' +
+            '<button id="__err_reload__" style="background:#22c55e;color:#06220f;font-weight:800;border:0;border-radius:999px;padding:11px 22px;cursor:pointer;font-size:15px">Tải lại trang</button>' +
+            '<details style="margin-top:18px;text-align:left;opacity:.6;font-size:12px"><summary style="cursor:pointer">Chi tiết kỹ thuật</summary><pre id="__err_detail__" style="white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;margin-top:8px"></pre></details>' +
+            '</div>';
+          document.documentElement.appendChild(el);
+          document.getElementById('__err_detail__').textContent = msg;
+          document.getElementById('__err_reload__').onclick = function () { try { sessionStorage.removeItem('__asset_reload'); } catch (_) {} hardReload(); };
+          // Mạng chậm nhưng cuối cùng trang vẫn dựng được → tự gỡ bảng thông báo.
+          var iv = setInterval(function () { if (!rootEmpty()) { clearInterval(iv); try { el.remove(); } catch (_) {} } }, 500);
+        }
         function showErr(msg) {
-          var el = document.getElementById('__err_overlay__');
+          LOG.push({ t: Date.now(), msg: String(msg).slice(0, 2000), url: location.pathname });
+          if (LOG.length > 30) LOG.shift();
+          try { console.error('[Đảo Phim]', msg); } catch (_) {}
+          if (DEBUG) { debugBox(msg); return; }
+          // Chỉ báo cho người xem khi trang KHÔNG dựng được gì; lỗi nhỏ thì để trang tiếp tục chạy.
+          setTimeout(function () { if (rootEmpty()) friendly(msg); }, 1200);
+        }
+        function debugBox(msg) {
+          var el = document.getElementById('__err_debug__');
           if (!el) {
             el = document.createElement('div');
-            el.id = '__err_overlay__';
-            el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#1a0000;color:#ff8080;' +
-              'font:13px/1.5 monospace;padding:16px;overflow:auto;white-space:pre-wrap;';
-            document.documentElement.appendChild(el); // gắn vào <html> để không bị chặn bởi bất cứ gì trong <body>
+            el.id = '__err_debug__';
+            el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;max-height:45vh;z-index:2147483647;background:rgba(26,0,0,.95);color:#ff9b9b;' +
+              'font:12px/1.5 monospace;padding:12px 12px 8px;overflow:auto;white-space:pre-wrap;border:1px solid #552222;border-radius:12px;';
+            var x = document.createElement('button');
+            x.textContent = '✕ Đóng'; x.style.cssText = 'position:sticky;top:0;float:right;background:#552222;color:#fff;border:0;border-radius:8px;padding:2px 8px;cursor:pointer';
+            x.onclick = function () { el.remove(); };
+            el.appendChild(x);
+            document.documentElement.appendChild(el);
           }
           var p = document.createElement('div');
-          p.style.marginBottom = '12px';
-          p.style.borderBottom = '1px solid #552222';
-          p.style.paddingBottom = '12px';
+          p.style.cssText = 'margin-bottom:10px;border-bottom:1px solid #552222;padding-bottom:10px';
           p.textContent = msg;
           el.appendChild(p);
         }
+        window.__dpReportError = showErr;
         // Tự phục hồi khi file JS/CSS của web không tải được (thường do trình duyệt/CDN còn giữ bản cũ sau khi deploy):
         // xóa cache + tải lại, tối đa 3 lần/phiên. Trả về true nếu đã bắt đầu tải lại.
         var CHUNK_RE = /dynamically imported module|importing a module script failed|unable to preload|failed to load module script|error loading dynamically/i;
@@ -240,6 +275,16 @@
             recover(u);
           } else {
             if (CHUNK_RE.test(String(e.message || '')) && recover(e.message)) return;
+            // Lỗi từ script BÊN THỨ BA (quảng cáo, thống kê, tiện ích trình duyệt…) — trình duyệt chỉ báo
+            // "Script error." không kèm file/dòng. Không phải lỗi của web → chỉ ghi console, không báo người xem.
+            var fn = String(e.filename || '');
+            var own = !fn || fn.indexOf(location.origin) === 0;
+            if (/^script error\.?$/i.test(String(e.message || '').trim()) || !own || /^(chrome|moz|safari)-extension:/.test(fn)) {
+              try { console.warn('Bỏ qua lỗi script bên ngoài:', e.message, fn); } catch (_) {}
+              return;
+            }
+            // ResizeObserver loop… là cảnh báo vô hại của trình duyệt
+            if (/ResizeObserver loop/i.test(String(e.message || ''))) return;
             showErr('LỖI JS: ' + (e.message || '') + '\n' + (e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || '') + '\n' + (e.error && e.error.stack || ''));
           }
         }, true);
@@ -261,9 +306,9 @@
         setTimeout(function () {
           var root = document.getElementById('root');
           if (root && root.children.length === 0 && !document.getElementById('__err_overlay__')) {
-            showErr('Trang không tự crash (không bắt được lỗi JS/lỗi tải file nào), nhưng sau 6 giây #root vẫn trống.\nCó thể do: file JS bị chặn bởi Content-Security-Policy, hoặc script không được nhúng vào trang.');
+            showErr('Sau 12 giây trang vẫn chưa dựng được (#root trống). Có thể do mạng quá chậm, file JS bị chặn (Content-Security-Policy) hoặc trình duyệt quá cũ.');
           }
-        }, 6000);
+        }, 12000);
       })();
     </script>
 

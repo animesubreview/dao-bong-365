@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Play, Heart, Share2, Plus, Film, ChevronRight, ChevronDown, ChevronUp, Star, Clock, Globe, Layers, Bell, Users, Search, ArrowUpDown } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn, lsJSON } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import CommentSection from '../components/CommentSection';
 import AdBanner from '../components/AdBanner';
@@ -19,6 +19,7 @@ type Tab = 'episodes' | 'comments' | 'info' | 'actors' | 'suggest';
 export default function ManualMovieDetail() {
   const { id } = useParams<{ id: string }>();
   const [movie, setMovie] = useState<ManualMovie | null>(null);
+  const [missing, setMissing] = useState(false);
   const [related, setRelated] = useState<ManualMovie[]>([]);
   const [isFavorite, setIsFavorite] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('episodes');
@@ -40,22 +41,25 @@ export default function ManualMovieDetail() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    let alive = true;
+    setMissing(false);
     const fetchData = async () => {
       if (!id) return;
-      const found = await getManualMovie(id);
-      if (found) {
-        setMovie(found);
-        const all = await getAllManualMovies();
-        setRelated(all.filter(m => m.id !== id && m.type === found.type).slice(0, 6));
-        const favs = JSON.parse(localStorage.getItem('manual_favorites') || '[]');
-        setIsFavorite(favs.includes(id));
-      }
+      // Lỗi mạng / máy chủ → báo "không tải được" thay vì để lỗi Promise văng ra ngoài
+      const found = await getManualMovie(id).catch(err => { console.warn('[Manual] lỗi tải phim:', err); return null; });
+      if (!alive) return;
+      if (!found) { setMissing(true); return; }
+      setMovie(found);
+      try { setIsFavorite((lsJSON('manual_favorites', []) as string[]).includes(id)); } catch { setIsFavorite(false); }
+      const all = await getAllManualMovies().catch(() => [] as ManualMovie[]);
+      if (alive) setRelated((all || []).filter(m => m.id !== id && m.type === found.type).slice(0, 6));
     };
     fetchData();
+    return () => { alive = false; };
   }, [id]);
 
   const toggleFavorite = () => {
-    const favs: string[] = JSON.parse(localStorage.getItem('manual_favorites') || '[]');
+    const favs: string[] = lsJSON('manual_favorites', []);
     const newFavs = isFavorite ? favs.filter(f => f !== id) : [...favs, id!];
     localStorage.setItem('manual_favorites', JSON.stringify(newFavs));
     setIsFavorite(!isFavorite);
@@ -67,6 +71,15 @@ export default function ManualMovieDetail() {
     else navigator.clipboard?.writeText(window.location.href).catch(() => {});
   };
 
+  if (!movie && missing) return (
+    <div className="min-h-[60vh] flex items-center justify-center flex-col gap-4 px-4 text-center">
+      <p className="text-slate-300 font-bold">Không tìm thấy phim hoặc chưa tải được dữ liệu</p>
+      <div className="flex gap-3">
+        <button onClick={() => window.location.reload()} className="px-4 py-2 rounded-full bg-white/[0.08] text-white text-sm font-bold">Thử lại</button>
+        <Link to="/" className="px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-sm font-bold">Về trang chủ</Link>
+      </div>
+    </div>
+  );
   if (!movie) return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center">
       <div className="w-10 h-10 border-4 border-green-500 border-t-transparent rounded-full animate-spin" />

@@ -13,11 +13,14 @@ export interface PublicProfile {
   uid: string;
   username: string;
   avatar: string;
-  role?: string;
-  vipTier?: string | null;
+  role?: 'user' | 'admin';
+  vipTier?: 'UVIP' | 'SVIP' | 'SSVIP' | null;
   banner?: string;
   bannerTheme?: string;
   createdAt?: number;
+  frame?: string;
+  nameFx?: string;
+  vipExpiry?: number | null;
 }
 
 export type FriendStatus = 'pending' | 'accepted' | 'blocked';
@@ -73,16 +76,19 @@ export const otherOf = (c: { user_a: string; user_b: string }, uid: string) => (
 
 // ─── Hồ sơ công khai (có cache) ─────────────────────────────────────────────────
 const profileCache = new Map<string, PublicProfile>();
-const PROFILE_COLS = 'doc_id, username:data->>username, avatar:data->>avatar, role:data->>role, vipTier:data->>vipTier, banner:data->>banner, bannerTheme:data->>bannerTheme, createdAt:data->>createdAt';
+const PROFILE_COLS = 'doc_id, username:data->>username, avatar:data->>avatar, role:data->>role, vipTier:data->>vipTier, banner:data->>banner, bannerTheme:data->>bannerTheme, createdAt:data->>createdAt, frame:data->>frame, nameFx:data->>nameFx, vipExpiry:data->vipExpiry';
 const toProfile = (r: any): PublicProfile => ({
   uid: r.doc_id,
   username: r.username || 'Người dùng',
   avatar: r.avatar || `https://api.dicebear.com/7.x/thumbs/svg?seed=${encodeURIComponent(r.doc_id)}`,
-  role: r.role || 'user',
-  vipTier: r.vipTier || null,
+  role: r.role === 'admin' ? 'admin' : 'user',
+  vipTier: (['UVIP', 'SVIP', 'SSVIP'].includes(r.vipTier) ? r.vipTier : null) as PublicProfile['vipTier'],
   banner: r.banner || undefined,
   bannerTheme: r.bannerTheme || undefined,
   createdAt: r.createdAt ? Number(r.createdAt) : undefined,
+  frame: r.frame || undefined,
+  nameFx: r.nameFx || undefined,
+  vipExpiry: r.vipExpiry != null && r.vipExpiry !== '' ? Number(r.vipExpiry) : null,
 });
 
 export async function getProfiles(uids: string[]): Promise<Record<string, PublicProfile>> {
@@ -92,7 +98,7 @@ export async function getProfiles(uids: string[]): Promise<Record<string, Public
     for (let i = 0; i < need.length; i += 80) {
       const chunk = need.slice(i, i + 80);
       const { data } = await supabase.from('firestore_docs').select(PROFILE_COLS).eq('collection_path', 'users').in('doc_id', chunk);
-      for (const r of (data || []) as any[]) { const p = toProfile(r); profileCache.set(p.uid, p); out[p.uid] = p; }
+      for (const r of (Array.isArray(data) ? data : []) as any[]) { const p = toProfile(r); profileCache.set(p.uid, p); out[p.uid] = p; }
     }
   }
   return out;
@@ -107,7 +113,7 @@ export async function searchUsers(q: string, limit = 20): Promise<PublicProfile[
   const { data, error } = await supabase.from('firestore_docs').select(PROFILE_COLS)
     .eq('collection_path', 'users').ilike('data->>username', `%${term}%`).limit(limit);
   if (error) return [];
-  const list = (data || []).map(toProfile);
+  const list = (Array.isArray(data) ? data : []).map(toProfile);
   list.forEach(p => profileCache.set(p.uid, p));
   return list.filter(p => p.uid !== me());
 }
@@ -119,7 +125,7 @@ export async function getOnline(uids: string[]): Promise<Set<string>> {
   const { data } = await supabase.from('firestore_docs').select('uid:data->>uid, lastSeen:data->>lastSeen')
     .eq('collection_path', 'presence').in('data->>uid', uids.slice(0, 200));
   const cutoff = Date.now() - 3.5 * 60_000;
-  for (const r of (data || []) as any[]) {
+  for (const r of (Array.isArray(data) ? data : []) as any[]) {
     const t = Number(r.lastSeen) || Date.parse(r.lastSeen) || 0;
     if (r.uid && t > cutoff) set.add(r.uid);
   }
@@ -132,7 +138,7 @@ export async function listFriendships(): Promise<Friendship[]> {
   const { data, error } = await supabase.from('friendships').select('*')
     .or(`requester.eq.${uid},addressee.eq.${uid}`).order('updated_at', { ascending: false }).limit(1000);
   if (error) fail(error);
-  return (data || []) as Friendship[];
+  return (Array.isArray(data) ? data : []) as Friendship[];
 }
 
 export function relationOf(uid: string, list: Friendship[]): { rel: Relation; row?: Friendship } {
@@ -188,7 +194,7 @@ export async function listConversations(): Promise<Conversation[]> {
   const { data, error } = await supabase.from('dm_conversations').select('*')
     .or(`user_a.eq.${uid},user_b.eq.${uid}`).order('last_at', { ascending: false }).limit(100);
   if (error) fail(error);
-  return (data || []) as Conversation[];
+  return (Array.isArray(data) ? data : []) as Conversation[];
 }
 
 /** Số tin chưa đọc theo từng cuộc trò chuyện */
@@ -197,7 +203,7 @@ export async function unreadByConversation(): Promise<Record<string, number>> {
   const { data } = await supabase.from('dm_messages').select('conversation_id')
     .eq('recipient', uid).is('read_at', null).eq('deleted', false).limit(1000);
   const out: Record<string, number> = {};
-  for (const r of (data || []) as any[]) out[r.conversation_id] = (out[r.conversation_id] || 0) + 1;
+  for (const r of (Array.isArray(data) ? data : []) as any[]) out[r.conversation_id] = (out[r.conversation_id] || 0) + 1;
   return out;
 }
 
@@ -220,7 +226,7 @@ export async function loadMessages(convId: string, before?: string, limit = 40):
   if (before) q = q.lt('created_at', before);
   const { data, error } = await q;
   if (error) fail(error);
-  return ((data || []) as DMessage[]).reverse();
+  return ((Array.isArray(data) ? data : []) as DMessage[]).reverse();
 }
 
 export async function sendMessage(other: string, msg: { body?: string; kind?: MessageKind; meta?: Record<string, any>; reply_to?: string | null }): Promise<DMessage> {

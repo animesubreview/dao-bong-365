@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Heart, Film, ChevronRight, ChevronLeft, List, ExternalLink, Info, Server, ShieldAlert } from 'lucide-react';
-import { cn, usePageTitle } from '../lib/utils';
+import { cn, usePageTitle, lsJSON } from '../lib/utils';
 import { motion } from 'motion/react';
 import CommentSection from '../components/CommentSection';
 import { getManualMovie, ManualMovie, ManualEpisode } from '../lib/manualMovies';
@@ -77,7 +77,7 @@ function HlsPlayer({ src, movie, resumeKey }: { src: string; movie: ManualMovie;
       if (resumed) return;
       resumed = true;
       try {
-        const d = JSON.parse(localStorage.getItem(storeKey) || 'null');
+        const d = lsJSON(storeKey, null);
         if (d && typeof d.time === 'number' && d.time > 10 && (!vid.duration || d.time < vid.duration * 0.95)) {
           vid.currentTime = d.time;
         }
@@ -365,19 +365,22 @@ export default function WatchManual() {
   useEffect(() => {
     window.scrollTo(0, 0);
     setEmbedError(false);
+    let alive = true;
     const fetchData = async () => {
-      if (!id) return;
-      const found = await getManualMovie(id);
-      if (found) {
+      if (!id) { setLoading(false); return; }
+      // Lỗi mạng / máy chủ → hiện "Không tìm thấy phim" thay vì quay vòng mãi + lỗi Promise văng ra ngoài
+      const found = await getManualMovie(id).catch(err => { console.warn('[Manual] lỗi tải phim:', err); return null; });
+      if (!alive) return;
+      if (found) try {
         setMovie(found);
-        const favs = JSON.parse(localStorage.getItem('manual_favorites') || '[]');
+        const favs = lsJSON('manual_favorites', []);
         setIsFavorite(favs.includes(id));
 
         const episodes = getEpisodes(found);
         const epIdx = getEpIndex(episodes);
         const currentEp = episodes[epIdx];
 
-        const history = JSON.parse(localStorage.getItem('watchHistory') || '[]');
+        const history = lsJSON('watchHistory', []);
         const newHistory = history.filter((h: any) => h.id !== found.id);
         newHistory.unshift({
           id: found.id, name: found.name, slug: `__manual__${found.id}`,
@@ -385,14 +388,15 @@ export default function WatchManual() {
           isManual: true, updatedAt: Date.now(),
         });
         localStorage.setItem('watchHistory', JSON.stringify(newHistory.slice(0, 20)));
-      }
+      } catch (e) { console.warn('[Manual] lỗi lưu lịch sử:', e); }
       setLoading(false);
     };
     fetchData();
+    return () => { alive = false; };
   }, [id, ep]);
 
   const toggleFavorite = () => {
-    const favs: string[] = JSON.parse(localStorage.getItem('manual_favorites') || '[]');
+    const favs: string[] = lsJSON('manual_favorites', []);
     const newFavs = isFavorite ? favs.filter(f => f !== id) : [...favs, id!];
     localStorage.setItem('manual_favorites', JSON.stringify(newFavs));
     setIsFavorite(!isFavorite);

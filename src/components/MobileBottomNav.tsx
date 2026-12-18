@@ -5,7 +5,7 @@
    - Ô sáng trượt theo mục đang chọn, rung nhẹ khi chạm (máy hỗ trợ)
    - Chấm đỏ ở "Tôi" khi có tin nhắn / lời mời kết bạn mới
    ════════════════════════════════════════════════════════════════════ */
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, Tv, Library, BookOpen, CircleUserRound } from 'lucide-react';
 import { useSocial } from '../lib/social';
@@ -24,25 +24,7 @@ export default function MobileBottomNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const social = useSocial();
-  const [hidden, setHidden] = useState(false);
-  const lastY = useRef(0);
-
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const dy = y - lastY.current;
-        if (Math.abs(dy) > 6) { setHidden(dy > 0 && y > 140); lastY.current = y; }
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
-  }, []);
-  useEffect(() => { setHidden(false); lastY.current = window.scrollY; }, [pathname]);
-
-  if (pathname.startsWith('/tin-nhan/') || pathname.startsWith('/watch')) return null;
+  // Thanh điều hướng dưới luôn hiện ở MỌI trang (kể cả trang xem phim, tin nhắn) và không tự ẩn khi cuộn.
 
   const active = ITEMS.findIndex(i => i.match(pathname));
   const badge = (social.unread || 0) + (social.incoming?.length || 0);
@@ -56,7 +38,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Điều hướng chính"
-      className={`v2-dock-wrap af-dock md:hidden ${hidden ? 'is-hidden' : ''}`}
+      className="v2-dock-wrap af-dock md:hidden"
     >
       <div className="v2-dock">
         {active >= 0 && !ITEMS[active].center && (

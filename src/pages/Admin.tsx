@@ -43,7 +43,7 @@ import {
 } from '../lib/upcomingMovies';
 import {
   subscribeLiveConfig, updateLiveConfig, LiveConfig, DEFAULT_LIVE_CONFIG,
-  subscribeLiveChat, deleteLiveChatMessage, clearLiveChat, LiveChatMessage,
+  subscribeLiveChat, deleteLiveChatMessage, clearLiveChat,
   subscribeRegistrations, decideRegistration, removeRegistration, RoomRegistration,
   subscribeRoomViewerCount,
 } from '../lib/livestream';
@@ -102,6 +102,14 @@ const DEFAULT_SETTINGS = {
   accentColor: 'indigo',
   adminPassword: '',
   isLocked: false,
+  // Các trường tuỳ chọn (có thể chưa có trong dữ liệu đã lưu)
+  instagramUrl: '' as string | undefined,
+  discordUrl: '' as string | undefined,
+  discordBannerText: '' as string | undefined,
+  discordBannerImage: '' as string | undefined,
+  videoAdUrl: '' as string | undefined,
+  videoAdSkipSeconds: 5 as number | undefined,
+  videoAdLink: '' as string | undefined,
 };
 
 const DEFAULT_MOVIES = (): ManualMovie[] => [];
@@ -2510,7 +2518,7 @@ function GeoblockSection() {
 // ─── Navigation sections map ─────────────────────────────────────────────────
 
 // ─── Livestream Section (bật/tắt phát trực tiếp + chat realtime) ─────────────
-function LivestreamAdminSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error') => void }) {
+function LivestreamAdminSection({ onToast }: { onToast: (msg: string, t?: 'success' | 'error') => void }) {
   const [config, setConfig] = useState<LiveConfig>(DEFAULT_LIVE_CONFIG);
   const [form, setForm] = useState<LiveConfig>(DEFAULT_LIVE_CONFIG);
   const [saving, setSaving] = useState(false);

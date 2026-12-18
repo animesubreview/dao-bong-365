@@ -713,10 +713,24 @@ export function mergeOPhimEpisodes(
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Chuẩn hoá danh sách phim trả về từ API: dữ liệu null / thiếu trường / sai cấu trúc
+ * → vẫn trả { status, items: [], pagination } hợp lệ thay vì làm sập trang.
+ */
+function toList(data: any, page = 1, limit = 24): APIResponse<Movie> {
+  const raw = Array.isArray(data?.items) ? data.items : Array.isArray(data?.data?.items) ? data.data.items : [];
+  const items = raw.filter((m: any) => m && typeof m === 'object' && typeof m.slug === 'string' && m.slug);
+  const pg = data?.pagination || data?.data?.params?.pagination;
+  const pagination = pg && typeof pg === 'object'
+    ? { totalItems: Number(pg.totalItems) || items.length, totalItemsPerPage: Number(pg.totalItemsPerPage) || limit, currentPage: Number(pg.currentPage) || page, totalPages: Math.max(1, Number(pg.totalPages) || 1) }
+    : { totalItems: items.length, totalItemsPerPage: limit, currentPage: page, totalPages: 1 };
+  return { ...(data && typeof data === 'object' && !Array.isArray(data) ? data : {}), status: data?.status !== false && !!data, items, pagination };
+}
+
 export const movieApi = {
   getNewUpdates: async (page: number = 1): Promise<APIResponse<Movie>> => {
     const response = await apiFetch(`/danh-sach/phim-moi-cap-nhat?page=${page}`);
-    return response.json();
+    return toList(await response.json().catch(() => null), page);
   },
 
   /**
@@ -805,24 +819,13 @@ export const movieApi = {
   },
 
   searchMovies: async (keyword: string, page: number = 1, limit: number = 20): Promise<APIResponse<Movie>> => {
-    const response = await apiFetch(`/v1/api/tim-kiem?keyword=${keyword}&page=${page}&limit=${limit}`);
-    const data = await response.json();
-    // The search API structure is slightly different in items
-    return {
-      status: data.status,
-      items: data.data.items,
-      pagination: data.data.params.pagination
-    };
+    const response = await apiFetch(`/v1/api/tim-kiem?keyword=${encodeURIComponent(keyword)}&page=${page}&limit=${limit}`);
+    return toList(await response.json().catch(() => null), page, limit);
   },
 
   getMoviesByType: async (type: string, page: number = 1, limit: number = 20): Promise<APIResponse<Movie>> => {
     const response = await apiFetch(`/v1/api/danh-sach/${type}?page=${page}&limit=${limit}`);
-    const data = await response.json();
-    return {
-      status: data.status,
-      items: data.data.items,
-      pagination: data.data.params.pagination
-    };
+    return toList(await response.json().catch(() => null), page, limit);
   },
 
   // Filter phim nâng cao - thể loại, quốc gia, năm, sắp xếp
@@ -841,12 +844,7 @@ export const movieApi = {
     if (country) path += `&country=${country}`;
     if (year) path += `&year=${year}`;
     const response = await apiFetch(path);
-    const data = await response.json();
-    return {
-      status: data.status,
-      items: data.data?.items || [],
-      pagination: data.data?.params?.pagination || { totalItems: 0, totalItemsPerPage: limit, currentPage: page, totalPages: 1 }
-    };
+    return toList(await response.json().catch(() => null), page, limit);
   },
 
   /**
@@ -871,12 +869,7 @@ export const movieApi = {
     const empty = { status: true, items: [] as Movie[], pagination: { totalItems: 0, totalItemsPerPage: limit, currentPage: page, totalPages: 1 } };
     try {
       const response = await apiFetch(`${base}?${q.toString()}`);
-      const data = await response.json();
-      return {
-        status: data.status,
-        items: data.data?.items || [],
-        pagination: data.data?.params?.pagination || empty.pagination,
-      };
+      return toList(await response.json().catch(() => null), page, limit);
     } catch { return empty; }
   },
 
@@ -1023,13 +1016,8 @@ export const movieApi = {
   }> => {
     const [kkRes, ncItems] = await Promise.allSettled([
       (async () => {
-        const response = await fetch(`${BASE_URL}/v1/api/tim-kiem?keyword=${keyword}&page=${page}&limit=${limit}`);
-        const data = await response.json();
-        return {
-          status: data.status,
-          items: (data.data?.items || []) as Movie[],
-          pagination: data.data?.params?.pagination as APIResponse<Movie>['pagination'],
-        };
+        const response = await fetch(`${BASE_URL}/v1/api/tim-kiem?keyword=${encodeURIComponent(keyword)}&page=${page}&limit=${limit}`);
+        return toList(await response.json().catch(() => null), page, limit);
       })(),
       movieApi.searchNguonC(keyword),
     ]);

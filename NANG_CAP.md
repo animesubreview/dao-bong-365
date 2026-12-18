@@ -12,6 +12,28 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 0.6 Sửa lỗi hiện mã lỗi + thanh điều hướng hiện ở mọi trang
+
+**Không còn bảng đỏ "LỖI JS / LỖI PROMISE" hiện mã lỗi cho người xem**
+- Lỗi lặt vặt (1 ảnh, 1 API, 1 script quảng cáo, mạng chập chờn) chỉ được ghi vào console. Trang vẫn chạy bình thường.
+- Lỗi "Script error." từ script bên thứ ba (quảng cáo, thống kê, tiện ích trình duyệt) bị bỏ qua hẳn vì không phải lỗi của web.
+- Một trang bị lỗi chỉ hiện thẻ "Trang này đang gặp trục trặc" (nút Thử lại / Trang chủ). Header và thanh điều hướng vẫn còn, chuyển trang khác là hết.
+- Widget phụ bị lỗi (chat nổi, quảng cáo, thông báo, trợ lý…) chỉ ẩn riêng widget đó.
+- Khi cả web không dựng được thì hiện bảng thân thiện "Trang chưa tải được" kèm nút Tải lại. Chi tiết kỹ thuật được thu gọn.
+- **Admin/dev muốn xem lỗi chi tiết:** thêm `?debug=1` vào link (VD `https://ten-mien/?debug=1`). Khung lỗi đỏ nhỏ sẽ hiện ở cuối màn hình và có nút Đóng. Tắt bằng `?debug=0`. Danh sách lỗi gần nhất nằm trong `window.__dpErrors`.
+
+**Lỗi thật đã sửa**
+- Chặn IP nhầm: khi dịch vụ dò quốc gia bị quá tải và trả nội dung lạ, web từng coi người xem ở Việt Nam là "nước ngoài" và chặn luôn. Giờ chỉ tin mã quốc gia hợp lệ 2 chữ cái, nếu không thì thử dịch vụ khác hoặc cho vào.
+- Trang phim thủ công (`/manual/...`, `/watch-manual/...`) văng lỗi Promise khi máy chủ lỗi, và trang xem thì quay vòng mãi. Giờ hiện "Không tìm thấy phim / chưa tải được" kèm nút Thử lại.
+- Dữ liệu `localStorage` hỏng (yêu thích, lịch sử xem) từng làm sập trang Yêu thích, Lịch sử, Chi tiết phim, Xem phim. Giờ đọc an toàn bằng `lsJSON()`.
+- Hồ sơ người khác (`/u/:uid`) không tải khung avatar, hiệu ứng tên và hạn VIP nên không hiện. Đã sửa.
+- TypeScript: **44 lỗi → 0** (`npm run lint` sạch). Đã cài `@types/react` và `@types/react-dom`, thêm `src/vite-env.d.ts`, bỏ file chết `src/pages/Cinema.tsx` (không có route nào dùng).
+
+**Thanh điều hướng hiện ở mọi trang**
+- Thanh icon dọc bên trái (máy tính) giờ hiện cả ở trang xem phim, phòng xem chung, tin nhắn. Chỉ trang quản trị có khung riêng.
+- Thanh dưới (điện thoại) hiện ở mọi trang, kể cả xem phim và đoạn chat, và **không còn tự ẩn khi cuộn**.
+- Trang Tin nhắn chừa chỗ cho cả 2 thanh, không bị che.
+
 ## 0.5 Thêm các trang và tính năng kiểu auraflix
 
 | Trang / tính năng | Đường dẫn | Ghi chú |

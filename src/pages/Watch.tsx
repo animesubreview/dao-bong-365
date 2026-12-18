@@ -4,7 +4,7 @@ import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Play, ChevronRight, ChevronLeft, Heart, SkipForward, List, Server, Mic, BookmarkPlus, Image as ImageIcon, Users, Copy, Check, X, Loader2, ArrowRightCircle } from 'lucide-react';
 import { movieApi, getNguonCDetail, mergeNguonCEpisodes, nguonCToMovie, getOPhimDetail, mergeOPhimEpisodes, getXinkDetail, mergeXinkEpisodes, getExtraServers, mergeExtraEpisodes, dedupeEpisodes } from '../services/api';
 import { Movie, Episode } from '../types';
-import { cn, usePageTitle, withTimeout } from '../lib/utils';
+import { cn, usePageTitle, withTimeout, lsJSON } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import CommentSection from '../components/CommentSection';
 import MovieCard from '../components/MovieCard';
@@ -187,7 +187,7 @@ export default function Watch() {
         }
 
         // Save history
-        const history = JSON.parse(localStorage.getItem('watchHistory') || '[]');
+        const history = lsJSON('watchHistory', []);
         const newHistory = history.filter((h: any) => h.slug !== slug);
         newHistory.unshift({
           id: movieData._id, name: movieData.name, slug: movieData.slug,
@@ -202,7 +202,7 @@ export default function Watch() {
         trackWatchStart(movieData.slug);
         announceWatching({ movieName: movieData.name, episodeName: ep?.name, link: `/watch/${movieData.slug}/${ep?.slug || ''}`, key: `${movieData.slug}:${ep?.slug || ''}`, thumb: movieApi.getImageUrl(movieData.thumb_url || movieData.poster_url || '') || undefined });
 
-        const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        const favorites = lsJSON('favorites', []);
         setIsFavorite(favorites.some((f: any) => f.slug === slug));
       } catch (error) {
         console.error('Error:', error);
@@ -216,7 +216,7 @@ export default function Watch() {
 
   const toggleFavorite = () => {
     if (!movie) return;
-    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    const favorites = lsJSON('favorites', []);
     if (isFavorite) {
       localStorage.setItem('favorites', JSON.stringify(favorites.filter((f: any) => f.slug !== slug)));
     } else {
@@ -502,7 +502,7 @@ export default function Watch() {
         {movie.content && (
           <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.06 }}
             className="dp-glass rounded-3xl p-4">
-            <p className="text-slate-400 text-xs leading-relaxed line-clamp-4">{movie.content}</p>
+            <p className="text-slate-400 text-xs leading-relaxed line-clamp-4">{String(movie.content || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()}</p>
             <Link to={`/phim/${movie.slug}`} className="text-green-400 hover:text-green-300 text-xs font-semibold mt-2 inline-block">
               Thông tin phim ›
             </Link>

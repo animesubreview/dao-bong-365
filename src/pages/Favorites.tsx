@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Heart, Trash2, Play, Star, ChevronRight } from 'lucide-react';
 import { movieApi } from '../services/api';
 import MovieCard from '../components/MovieCard';
-import { cn } from '../lib/utils';
+import { cn, lsJSON } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function Favorites() {
@@ -12,8 +12,8 @@ export default function Favorites() {
   const [favorites, setFavorites] = useState<any[]>([]);
 
   useEffect(() => {
-    const savedFavorites = JSON.parse(localStorage.getItem('favorites') || '[]');
-    setFavorites(savedFavorites);
+    const savedFavorites = lsJSON('favorites', []);
+    setFavorites(savedFavorites.filter((f: any) => f && typeof f === 'object'));
   }, []);
 
   const clearFavorites = () => {

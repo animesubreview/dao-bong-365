@@ -462,8 +462,7 @@ export default function Messages() {
   const friendMatches = f ? store.friendIds.filter(id => (profiles[id]?.username || '').toLowerCase().includes(f) && !convUids.includes(id)) : [];
 
   return (
-    <div className={cn('fixed inset-x-0 z-30 flex bg-slate-950 md:bg-transparent md:px-4 md:pb-4',
-      other ? 'bottom-0' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)] md:bottom-0')}
+    <div className="dp-msg-shell fixed inset-x-0 z-30 flex bg-slate-950 md:bg-transparent md:px-4 md:pb-4 bottom-[calc(env(safe-area-inset-bottom)+76px)] md:bottom-0"
       style={{ top: 'var(--app-header-h, 64px)' }}>
       <div className="flex-1 flex min-w-0 md:rounded-3xl md:border md:border-white/[0.07] md:bg-slate-900/60 overflow-hidden md:shadow-2xl md:shadow-black/30 max-w-[1600px] mx-auto">
 

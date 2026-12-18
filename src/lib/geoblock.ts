@@ -114,7 +114,7 @@ function fetchTimeout(url: string, ms: number): Promise<Response> {
 async function checkWithIpApi(): Promise<string> {
   const res = await fetchTimeout('https://ipapi.co/country/', 5000);
   if (!res.ok) throw new Error('fail');
-  return (await res.text()).trim().toUpperCase();
+  return (await res.text()).trim().slice(0, 8).toUpperCase();
 }
 
 async function checkWithIpApiFallback(): Promise<string> {
@@ -136,7 +136,10 @@ export async function detectCountry(): Promise<'vn' | 'foreign' | 'error'> {
   for (let i = 0; i < apis.length; i++) {
     try {
       const code = await apis[i]();
-      if (code) return code === 'VN' ? 'vn' : 'foreign';
+      // Chỉ tin mã quốc gia hợp lệ 2 chữ cái (VD "VN", "US"). Dịch vụ bị quá tải đôi khi vẫn trả 200
+      // kèm nội dung lỗi ("RateLimited", "Undefined", JSON lỗi…) → bỏ qua, thử dịch vụ kế,
+      // tránh chặn nhầm người xem ở Việt Nam là "nước ngoài".
+      if (/^[A-Z]{2}$/.test(code) && code !== 'XX' && code !== 'ZZ') return code === 'VN' ? 'vn' : 'foreign';
     } catch (_) { /* thử API kế */ }
   }
   return 'error';

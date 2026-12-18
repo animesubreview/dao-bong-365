@@ -52,6 +52,7 @@ const Shorts = lazy(() => import('./pages/Shorts'));
 const Music = lazy(() => import('./pages/Music'));
 const MovieAssistant = lazy(() => import('./components/v2/MovieAssistant'));
 import MaintenancePage from './components/MaintenancePage';
+import { PageBoundary, SafeZone } from './components/ErrorBoundary';
 import GeoBlockPage from './components/GeoBlockPage';
 import TVOptimizer from './components/TVOptimizer';
 import { subscribeMaintenanceConfig, MaintenanceConfig, DEFAULT_MAINTENANCE } from './lib/maintenance';
@@ -169,22 +170,25 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
   // Header/Footer/MobileBottomNav/quảng cáo của website chính đè lên nữa.
   if (isAdminPage) {
     return (
+      <PageBoundary resetKey={location.pathname}>
       <Suspense fallback={<RouteFallback />}>
 <Routes>
         <Route path="/daophim/admin" element={<Admin />} />
       </Routes>
 </Suspense>
+      </PageBoundary>
     );
   }
 
   return (
       <div className="min-h-screen bg-slate-950 flex flex-col">
-        <ClickAd />
-        <TVOptimizer />
-        <Header />
-        <SideRail />
-        <NotificationDisplay />
+        <SafeZone name="ClickAd"><ClickAd /></SafeZone>
+        <SafeZone name="TVOptimizer"><TVOptimizer /></SafeZone>
+        <SafeZone name="Header" resetKey={location.pathname}><Header /></SafeZone>
+        <SafeZone name="SideRail" resetKey={location.pathname}><SideRail /></SafeZone>
+        <SafeZone name="NotificationDisplay"><NotificationDisplay /></SafeZone>
         <div ref={pageRef} className="dp-page flex-1 pb-20 md:pb-0" style={{ paddingTop: 'var(--app-header-h, 4rem)' }}>
+          <PageBoundary resetKey={location.pathname}>
           <Suspense fallback={<RouteFallback />}>
 <Routes>
             <Route path="/" element={<Home />} />
@@ -238,31 +242,32 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
             <Route path="*" element={<NotFound />} />
           </Routes>
 </Suspense>
+          </PageBoundary>
         </div>
-        {!isMessenger && !location.pathname.startsWith('/shorts') && <Footer />}
-        <MobileBottomNav />
-        <LiveNotice />
-        <ThemeStudioDrawer />
-        <CommandPalette />
-        <QuickView />
-        <Toaster />
-        <Snowfall />
-        <SocialHub />
-        <AppUtilities />
-        <Suspense fallback={null}><MovieAssistant /></Suspense>
-        {/* Kênh Chat Tổng: quả cầu nổi + khung chat (ẩn ở trang admin, xem phim, đăng nhập, Đoạn chat) */}
-        {!isAdminPage && !isMessenger && <Suspense fallback={null}><ChatTong /></Suspense>}
+        {!isMessenger && !location.pathname.startsWith('/shorts') && <SafeZone name="Footer"><Footer /></SafeZone>}
+        <SafeZone name="MobileBottomNav" resetKey={location.pathname}><MobileBottomNav /></SafeZone>
+        <SafeZone name="LiveNotice"><LiveNotice /></SafeZone>
+        <SafeZone name="ThemeStudio"><ThemeStudioDrawer /></SafeZone>
+        <SafeZone name="CommandPalette"><CommandPalette /></SafeZone>
+        <SafeZone name="QuickView"><QuickView /></SafeZone>
+        <SafeZone name="Toaster"><Toaster /></SafeZone>
+        <SafeZone name="Snowfall"><Snowfall /></SafeZone>
+        <SafeZone name="SocialHub"><SocialHub /></SafeZone>
+        <SafeZone name="AppUtilities"><AppUtilities /></SafeZone>
+        <SafeZone name="MovieAssistant"><Suspense fallback={null}><MovieAssistant /></Suspense></SafeZone>
+        {/* Kênh Chat Tổng: quả cầu nổi + khung chat (ẩn ở trang admin, Đoạn chat) */}
+        {!isAdminPage && !isMessenger && <SafeZone name="ChatTong"><Suspense fallback={null}><ChatTong /></Suspense></SafeZone>}
         {/* Banner QC cố định cuối màn hình — hiển thị mọi trang (PC & Mobile),
             trừ trang admin và trang xem phim (tránh che player) */}
         {!isAdminPage && !isMessenger && !location.pathname.startsWith('/watch') && (
-          <AdBanner position="sticky" />
+          <SafeZone name="AdBanner"><AdBanner position="sticky" /></SafeZone>
         )}
         {/* Banner 2 bên sidebar trái/phải — hiện cả mobile & PC, trừ trang admin */}
         {!isAdminPage && (
-          <>
+          <SafeZone name="AdBannerSide">
             <AdBanner position="left" />
             <AdBanner position="right" />
-          </>
+          </SafeZone>
         )}
       </div>
   );
