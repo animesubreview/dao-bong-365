@@ -19,6 +19,7 @@ const buckets = new Map(); // key: `${ip}:${scope}` -> { count, resetAt }
 export function checkRateLimit(ip, scope, limit = 60, windowMs = 60_000) {
   const key = `${scope}:${ip || 'unknown'}`;
   const now = Date.now();
+  sweep(now);
   const bucket = buckets.get(key);
 
   if (!bucket || now > bucket.resetAt) {
@@ -32,15 +33,18 @@ export function checkRateLimit(ip, scope, limit = 60, windowMs = 60_000) {
 
 /** Lấy IP thật của client từ header (Vercel luôn gắn sẵn x-forwarded-for) */
 export function getClientIp(req) {
+  const cf = req.headers?.get?.('cf-connecting-ip'); // Cloudflare Worker
+  if (cf) return cf;
   const fwd = req.headers?.['x-forwarded-for'] || req.headers?.get?.('x-forwarded-for');
   if (fwd) return String(fwd).split(',')[0].trim();
   return req.headers?.['x-real-ip'] || req.headers?.get?.('x-real-ip') || 'unknown';
 }
 
-// Dọn bucket cũ định kỳ để tránh rò rỉ bộ nhớ khi instance sống lâu
-setInterval(() => {
-  const now = Date.now();
+// Dọn bucket cũ ngay trong lúc gọi (KHÔNG dùng setInterval ở phạm vi toàn cục:
+// Cloudflare Workers cấm gọi setInterval ngoài request → Worker sẽ không khởi động được).
+function sweep(now) {
+  if (buckets.size < 2000) return;
   for (const [key, bucket] of buckets) {
     if (now > bucket.resetAt) buckets.delete(key);
   }
-}, 5 * 60_000).unref?.();
+}

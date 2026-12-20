@@ -1,11 +1,32 @@
 # Hướng dẫn SEO & nộp sơ đồ trang web (sitemap) lên Google
 
+## ⚠️ 0. Sửa lỗi "Không thể tìm nạp" (làm TRƯỚC TIÊN)
+Đã kiểm tra ngày 20/12/2026:
+- `https://www.daophim.online` → **vào được** (đang chạy trên Cloudflare Worker `dao-bong-365`).
+- `https://daophim.online` (không có www) → **không truy cập được**: tên miền chính chưa trỏ vào Worker,
+  hoặc đang trỏ vào hosting cũ đã tắt. Mọi sitemap và tài sản trong Search Console đều dùng tên miền này,
+  nên Google báo "Không thể tìm nạp".
+- `api.daophim.online` → **chết**, làm 3 sitemap động bị lỗi Cloudflare 1016. Code mới đã sửa: Worker tự tạo sitemap,
+  không cần tên miền này nữa.
+
+**Cách sửa trên Cloudflare (khoảng 5 phút):**
+1. Vào dash.cloudflare.com → **Workers & Pages** → chọn Worker **dao-bong-365** → **Settings** → **Domains & Routes**.
+2. Bấm **+ Add** → **Custom domain** → gõ `daophim.online` → **Add domain**.
+3. Nếu báo lỗi đã có bản ghi DNS: vào **DNS → Records** của tên miền `daophim.online`, **xoá** bản ghi A/AAAA/CNAME
+   có tên `daophim.online` (hoặc `@`), thường đang trỏ về hosting cũ (ví dụ Vercel), rồi làm lại bước 2.
+4. Xoá luôn bản ghi `api` (api.daophim.online) nếu nó trỏ về hosting cũ, vì không còn dùng nữa.
+5. Deploy code mới (file zip) lên Worker như bình thường.
+6. Mở thử trên điện thoại hoặc máy tính: `https://daophim.online/sitemap-index.xml` phải hiện danh sách sitemap.
+7. Vào Search Console → **Sơ đồ trang web** → bấm vào từng sitemap báo lỗi → **Gửi lại** (hoặc gửi lại `sitemap-index.xml`).
+   Trạng thái sẽ chuyển sang **Thành công** sau vài giờ đến vài ngày.
+
 ## 1. Sau khi deploy, kiểm tra các link này mở được
 - https://daophim.online/robots.txt
 - https://daophim.online/sitemap-index.xml  ← **file chính để nộp cho Google**
 - https://daophim.online/sitemap.xml (trang chính, thể loại, quốc gia, chủ đề, trọn bộ, diễn viên — tự sinh khi build)
-- https://daophim.online/sitemap-movies.xml (phim thủ công + ~2000 phim mới, tự cập nhật)
-- https://daophim.online/sitemap-categories.xml, https://daophim.online/sitemap-images.xml
+- https://daophim.online/sitemap-movies.xml (phim thủ công + ~100 phim vừa cập nhật)
+- https://daophim.online/sitemap-movies-phim-bo-1.xml … (40 file kho phim, ~5.000 phim, Worker tự tạo và lưu cache 12 giờ)
+- https://daophim.online/sitemap-categories.xml
 
 ## 2. Nộp sitemap vào Google Search Console
 1. Vào **https://search.google.com/search-console** bằng tài khoản Google quản lý web.

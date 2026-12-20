@@ -12,6 +12,14 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.1 Sửa lỗi Google "Không thể tìm nạp" sitemap
+- **Nguyên nhân:** tên miền chính `daophim.online` không truy cập được (chỉ `www` chạy), và `api.daophim.online` đã chết nên sitemap động bị lỗi Cloudflare 1016. **Phần tên miền phải sửa trên Cloudflare: xem mục 0 trong `SEO_GOOGLE.md`.**
+- Cloudflare Worker (`worker/index.js`) nay **tự tạo** sitemap phim, thể loại, RSS và trang xem trước cho bot, không gọi sang server khác. Có lưu cache Cloudflare (sitemap 12 giờ, RSS 30 phút).
+- Sitemap phim **chia nhỏ** (`worker/movieSitemaps.js`): `sitemap-movies.xml` (phim thủ công + phim vừa cập nhật) và 40 file `sitemap-movies-<loại>-<số>.xml`, tổng khoảng 5.000 phim (trước khoảng 2.000). Mỗi file chỉ tốn khoảng 3ms CPU, an toàn với gói Workers miễn phí (giới hạn 10ms).
+- `public/sitemap-index.xml` tự sinh khi build, liệt kê đủ 43 sitemap.
+- `api/_rateLimit.js`: bỏ `setInterval` ở phạm vi toàn cục (Cloudflare Workers không cho phép); nhận IP thật từ Cloudflare.
+- Lưu ý: các file sitemap phim chia nhỏ chỉ chạy trên Cloudflare Worker (hosting đang dùng thật). Bản Vercel/Netlify cũ không có.
+
 ## 1.0 Tối ưu SEO + sơ đồ trang web cho Google
 - **Sitemap mới** `public/sitemap.xml` (153 trang): trang chính, loại phim, 24 thể loại `/the-loai/*`, 24 quốc gia `/quoc-gia/*`, chủ đề, trọn bộ, diễn viên, lịch chiếu… Tự sinh lại mỗi lần `npm run build` (script `scripts/gen-sitemap.mjs`, đọc từ `src/lib/taxonomy.ts` + `src/lib/afData.ts`).
 - **Sitemap thể loại** (`sitemap-categories.xml`) sửa lại: trước đây toàn link `/type/...?category=` bị canonical về trang khác nên Google bỏ qua; nay dùng link chuẩn `/the-loai/*`, `/quoc-gia/*`.

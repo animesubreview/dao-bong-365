@@ -19,6 +19,7 @@ async function load(file) {
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+const { MOVIE_SITEMAP_PATHS } = await import(pathToFileURL(join(ROOT, 'worker/movieSitemaps.js')).href);
 const tax = await load('src/lib/taxonomy.ts');
 const af = await load('src/lib/afData.ts');
 const today = new Date().toISOString().slice(0, 10);
@@ -58,3 +59,14 @@ ${urls.join('\n')}
 `;
 writeFileSync(join(ROOT, 'public/sitemap.xml'), xml);
 console.log(`[sitemap] public/sitemap.xml: ${urls.length} URL`);
+
+// Chỉ mục sitemap: nộp DUY NHẤT file này trong Google Search Console
+const maps = ['/sitemap.xml', '/sitemap-categories.xml', '/sitemap-movies.xml', ...MOVIE_SITEMAP_PATHS];
+const index = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tự sinh bởi scripts/gen-sitemap.mjs. Sitemap phim do Cloudflare Worker tạo (worker/movieSitemaps.js) -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${maps.map(m => `  <sitemap><loc>${SITE}${m}</loc><lastmod>${today}</lastmod></sitemap>`).join('\n')}
+</sitemapindex>
+`;
+writeFileSync(join(ROOT, 'public/sitemap-index.xml'), index);
+console.log(`[sitemap] public/sitemap-index.xml: ${maps.length} sitemap`);

@@ -72,7 +72,12 @@ import { checkRateLimit, getClientIp } from './_rateLimit.js';
 
 const ALLOWED_SITES = ['https://daophim.online', 'https://www.daophim.online', 'https://test.daophim.online'];
 
+// Cloudflare Worker truyền vào hàm fallback (trả trang SPA từ ASSETS) thay vì fetch lại index.html qua mạng
+const FALLBACK = new WeakMap();
+
 async function passThrough(request) {
+  const fb = FALLBACK.get(request);
+  if (fb) return fb();
   // Khi được gọi từ Cloudflare Worker, __site chỉ tới web thật (chỉ nhận domain trong allowlist)
   const reqUrl = new URL(request.url);
   const site = reqUrl.searchParams.get('__site');
@@ -81,7 +86,8 @@ async function passThrough(request) {
   return new Response(await res.text(), { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
-export default async function handler(request) {
+export default async function handler(request, fallback) {
+  if (typeof fallback === 'function') FALLBACK.set(request, fallback);
   const url = new URL(request.url);
   // Cloudflare Worker truyền đường dẫn gốc qua ?__path=
   const overridePath = url.searchParams.get('__path');

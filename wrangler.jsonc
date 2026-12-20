@@ -10,8 +10,9 @@
     // Chỉ các đường dẫn này mới chạy Worker (tiết kiệm quota 100k request/ngày)
     "run_worker_first": [
       "/phim/*", "/watch/*", "/watch-manual/*", "/manual/*", "/type/*", "/movie/*",
-      "/sitemap-movies.xml", "/sitemap-categories.xml", "/sitemap-images.xml", "/rss.xml"
+      "/sitemap-movies.xml", "/sitemap-movies-*", "/sitemap-categories.xml", "/sitemap-images.xml", "/rss.xml"
     ]
   },
-  "vars": { "API_BASE": "https://api.daophim.online" }
+  // Worker tự tạo sitemap/RSS/trang cho bot (không cần server API riêng nữa)
+  "vars": {}
 }
