@@ -12,7 +12,7 @@
 import { useEffect } from 'react';
 
 const SITE_NAME  = 'Đảo Phim';
-export const HOME_TITLE = 'Đảo Phim - Phim Hay Online Miễn Phí, Phim 4K, Song Ngữ, Thuyết Minh, Vietsub';
+export const HOME_TITLE = 'Đảo Phim - Xem Phim Online Miễn Phí Full HD Vietsub, Thuyết Minh';
 const SITE_URL   = 'https://daophim.online';
 const DEFAULT_IMG = 'https://sf-static.upanhlaylink.com/img/image_2026051206bab16347f075d07864efb55a5224ea.jpg';
 
@@ -123,7 +123,10 @@ export function useSEO({ title, fullTitle, description, image, url, type = 'webs
     }
 
     const pageImg  = image || DEFAULT_IMG;
-    const pageUrl  = url ? `${SITE_URL}${url}` : SITE_URL;
+    // Không truyền url → dùng đúng đường dẫn hiện tại (KHÔNG để canonical trỏ về trang chủ,
+    // nếu không Google coi trang đó là bản sao của trang chủ và bỏ qua).
+    const curPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const pageUrl  = `${SITE_URL}${url || curPath}`;
     const ogType   = type === 'movie' ? 'video.movie'
                    : type === 'video.tv_show' ? 'video.tv_show'
                    : 'website';

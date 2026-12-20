@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { usePageTitle } from '../lib/utils';
+import { useSEO } from '../hooks/useSEO';
 
 interface Section { h: string; p: string[]; }
 interface PageContent { title: string; intro: string; sections: Section[]; }
@@ -43,6 +44,7 @@ export default function InfoPage() {
   const { type = 'faq' } = useParams<{ type: string }>();
   const content = CONTENT[type] || CONTENT.faq;
   usePageTitle(content.title);
+  useSEO({ title: content.title, description: content.intro?.slice(0, 160), url: `/info/${CONTENT[type] ? type : 'faq'}` });
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 pb-16">

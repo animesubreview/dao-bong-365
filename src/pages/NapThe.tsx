@@ -11,6 +11,7 @@ import {
   CardTelco,
 } from '../lib/manualTopup';
 import { onAuthChange, getUserProfile, UserProfile } from '../lib/auth';
+import { useSEO } from '../hooks/useSEO';
 
 function StatusBadge({ status }: { status: ManualTopupRequest['status'] }) {
   const info = getStatusInfo(status);
@@ -24,6 +25,7 @@ function StatusBadge({ status }: { status: ManualTopupRequest['status'] }) {
 }
 
 export default function NapThe() {
+  useSEO({ title: 'Nạp tiền', url: '/nap-tien', noIndex: true });
   const [user, setUser] = useState<UserProfile | null | undefined>(undefined); // undefined = đang load
   const [tab, setTab] = useState<'form' | 'history'>('form');
   const [telco, setTelco]   = useState<CardTelco>('VIETTEL');

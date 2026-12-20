@@ -1,29 +1,27 @@
+# Đảo Phim — robots.txt
 User-agent: *
 Allow: /
-Allow: /phim/
-Allow: /type/
-Allow: /search
-Allow: /truyen-tranh
-Allow: /cinema
 
-# Không index trang không cần SEO
-Disallow: /daophim/admin
+# Trang riêng tư / không có giá trị tìm kiếm → không cho bot thu thập
+Disallow: /daophim/
 Disallow: /admin
-Disallow: /movie/
 Disallow: /watch/
 Disallow: /watch-manual/
+Disallow: /watch-room/
 Disallow: /auth
 Disallow: /profile
 Disallow: /history
-Disallow: /live
-Disallow: /watch-room/
+Disallow: /favorites
+Disallow: /thu-vien
+Disallow: /notifications
+Disallow: /tin-nhan
+Disallow: /ban-be
+Disallow: /chat
+Disallow: /nap-tien
+Disallow: /mua-vip
+Disallow: /giao-dien
+Disallow: /u/
+Disallow: /*?debug=
 
-# Crawl delay nhẹ
-Crawl-delay: 1
-
-# Sitemaps
+# Sitemap — Google/Bing tự đọc từ đây; nộp sitemap-index.xml trong Google Search Console
 Sitemap: https://daophim.online/sitemap-index.xml
-Sitemap: https://daophim.online/sitemap.xml
-Sitemap: https://daophim.online/sitemap-movies.xml
-Sitemap: https://daophim.online/sitemap-categories.xml
-Sitemap: https://daophim.online/sitemap-images.xml

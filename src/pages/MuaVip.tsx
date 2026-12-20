@@ -12,8 +12,10 @@ import {
 import { redeemVipKey } from '../lib/vipKeys';
 import { formatVND } from '../lib/topup';
 import { onAuthChange, getUserProfile, UserProfile } from '../lib/auth';
+import { useSEO } from '../hooks/useSEO';
 
 export default function MuaVip() {
+  useSEO({ title: 'Mua VIP', url: '/mua-vip', noIndex: true });
   const [session, setSession] = useState<UserProfile | null>(null);
   const vipPrices = useVipPrices();
   const [vipLoading, setVipLoading] = useState(false);

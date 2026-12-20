@@ -1,103 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-
-  <!-- ═══ TRANG CHỦ ═══════════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-    <image:image>
-      <image:loc>https://sf-static.upanhlaylink.com/img/image_20260510d047c66836dd0eabdce7a4722908feaf.jpg</image:loc>
-      <image:title>Đảo Phim - Xem Phim Miễn Phí HD Vietsub</image:title>
-    </image:image>
-  </url>
-
-  <!-- ═══ TÌM KIẾM ════════════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/search</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- ═══ PHIM BỘ ═══════════════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/type/phim-bo</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- ═══ PHIM LẺ ═══════════════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/type/phim-le</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- ═══ HOẠT HÌNH ════════════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/type/hoat-hinh</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- ═══ PHIM CHIẾU RẠP ══════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/type/phim-chieu-rap</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- ═══ PHIM THEO QUỐC GIA ═════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/type/phim-bo?country=han-quoc</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-
-  <url>
-    <loc>https://daophim.online/type/phim-bo?country=trung-quoc</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-
-  <url>
-    <loc>https://daophim.online/type/phim-le?country=au-my</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://daophim.online/type/phim-bo?country=thai-lan</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.75</priority>
-  </url>
-
-  <url>
-    <loc>https://daophim.online/type/hoat-hinh?country=nhat-ban</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- ═══ TRUYỆN TRANH ════════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/truyen-tranh</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- ═══ CINEMA / RẠP PHIM ════════════════════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/cinema</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <!-- ═══ SƠ ĐỒ TRANG WEB (HTML sitemap) ═══════════════════════════════════ -->
-  <url>
-    <loc>https://daophim.online/site-map</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
+<!-- Tự sinh bởi scripts/gen-sitemap.mjs — đừng sửa tay, sửa dữ liệu trong src/lib rồi build lại -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://daophim.online/</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://daophim.online/type/phim-bo</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://daophim.online/type/phim-le</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://daophim.online/type/hoat-hinh</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://daophim.online/type/tv-shows</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://daophim.online/type/phim-chieu-rap</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://daophim.online/loc-phim</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/lich-chieu</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/tron-bo</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/dien-vien</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/truyen-tranh</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/tv-truc-tuyen</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/xem-chung</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://daophim.online/app-tv</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://daophim.online/site-map</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://daophim.online/info/faq</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://daophim.online/the-loai/hanh-dong</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/tinh-cam</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/hai-huoc</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/co-trang</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/tam-ly</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/hinh-su</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/chien-tranh</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/the-thao</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/vo-thuat</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/vien-tuong</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/phieu-luu</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/khoa-hoc</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/kinh-di</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/am-nhac</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/than-thoai</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/tai-lieu</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/gia-dinh</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/chinh-kich</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/bi-an</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/hoc-duong</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/kinh-dien</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/lich-su</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/mien-tay</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/the-loai/tre-em</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/han-quoc</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/trung-quoc</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/au-my</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/nhat-ban</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/thai-lan</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/viet-nam</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/dai-loan</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/hong-kong</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/an-do</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/anh</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/phap</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/canada</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/duc</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/tay-ban-nha</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/tho-nhi-ky</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/nga</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/uc</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/philippines</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/indonesia</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/malaysia</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/brazil</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/y</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/mexico</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/quoc-gia/quoc-gia-khac</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://daophim.online/chu-de/k-drama</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/healing</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/c-historical</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/school-youth</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/anime-new</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/action</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/theatrical</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/horror</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/romance</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/martial-arts</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/crime</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/sci-fi</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/gameshow</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/comedy</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/dubbed</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/thuyet-minh</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/marvel</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/conan</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/harry-potter</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/doraemon</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/thai-lan</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/viet-nam</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/exclusive-vietsub</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/chu-de/featured-pick</loc><lastmod>2026-12-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/detective-conan</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/doraemon</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/harry-potter</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/fast-furious</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/spider-man</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/naruto</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/avengers</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/than-bai</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/one-piece</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/john-wick</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/mission-impossible</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/tron-bo/ip-man</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daophim.online/dien-vien/trieu-lo-tu</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/bach-loc</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/tieu-chien</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/vuong-nhat-bac</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/dich-le-nhiet-ba</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/duong-tu</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/duong-mich</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/trieu-le-dinh</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/luu-diec-phi</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/thanh-nghi</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/la-van-hi</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/ngo-loi</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/truong-lang-hach</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/nham-gia-luan</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/vuong-hac-de</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/ngu-thu-han</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/duong-duong</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/thanh-long</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/chau-tinh-tri</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/chan-tu-dan</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/luu-duc-hoa</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/chau-nhuan-phat</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/ly-lien-kiet</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/kim-soo-hyun</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/kim-ji-won</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/park-seo-joon</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/lee-min-ho</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/song-joong-ki</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/song-hye-kyo</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/hyun-bin</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/son-ye-jin</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/gong-yoo</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/ma-dong-seok</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/iu</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/lee-jung-jae</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/jun-ji-hyun</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/byeon-woo-seok</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/tom-holland</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/robert-downey-jr</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/keanu-reeves</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/tom-cruise</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/leonardo-dicaprio</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/dwayne-johnson</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/timothee-chalamet</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/margot-robbie</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/cillian-murphy</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/tran-thanh</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/tuan-tran</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/ly-hai</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/ngo-thanh-van</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/mario-maurer</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://daophim.online/dien-vien/bright-vachirawit</loc><lastmod>2026-12-20</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>

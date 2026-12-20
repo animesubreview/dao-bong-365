@@ -7,6 +7,7 @@ import {
   SkipBack, SkipForward, List,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useSEO } from '../hooks/useSEO';
 
 // ─── API ────────────────────────────────────────────────────────────────────
 const OTRUYEN_BASE = 'https://otruyenapi.com/v1/api';
@@ -493,6 +494,7 @@ function Skeleton() {
 
 // ─── Main page ───────────────────────────────────────────────────────────────
 export default function TruyenTranh() {
+  useSEO({ title: 'Truyện tranh online miễn phí', description: 'Đọc truyện tranh, manga, manhwa, manhua online miễn phí, cập nhật chương mới mỗi ngày trên Đảo Phim.', url: '/truyen-tranh' });
   const [comics, setComics] = useState<Comic[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);

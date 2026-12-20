@@ -15,6 +15,7 @@ import {
 import { getCurrentUser, getUserProfile, onAuthChange, UserProfile } from '../lib/auth';
 import { usePageTitle } from '../lib/utils';
 import { useRoomWatchGuard, RoomWatchGuardOverlay } from '../components/RoomWatchGuard';
+import { useSEO } from '../hooks/useSEO';
 
 function timeAgo(ts: number): string {
   const diff = Math.floor((Date.now() - ts) / 1000);
@@ -643,6 +644,7 @@ export default function LiveStreamPage() {
   const prevRegStatusRef = useRef<string | null>(null);
 
   usePageTitle('Phát trực tiếp');
+  useSEO({ title: 'Phát trực tiếp', description: 'Xem phát trực tiếp và trò chuyện cùng cộng đồng Đảo Phim.', url: '/truc-tiep' });
 
   useEffect(() => {
     const unsub = subscribeLiveConfig(cfg => { setConfig(cfg); setLoading(false); });

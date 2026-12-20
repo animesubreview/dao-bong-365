@@ -37,7 +37,7 @@ export function getSiteSettings() {
   } catch { return {}; }
 }
 
-const HOME_PAGE_TITLE = 'Đảo Phim - Phim Hay Online Miễn Phí, Phim 4K, Song Ngữ, Thuyết Minh, Vietsub';
+const HOME_PAGE_TITLE = 'Đảo Phim - Xem Phim Online Miễn Phí Full HD Vietsub, Thuyết Minh';
 
 export function usePageTitle(pageTitle?: string) {
   useEffect(() => {

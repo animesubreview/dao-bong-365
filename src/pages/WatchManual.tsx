@@ -17,6 +17,7 @@ function useSiteSettings() {
 }
 
 import { buildEmbedUrl } from '../lib/embedUrl';
+import { useSEO } from '../hooks/useSEO';
 
 // ── HLS / M3U8 Player ────────────────────────────────────────────────────────
 function HlsPlayer({ src, movie, resumeKey }: { src: string; movie: ManualMovie; resumeKey?: string }) {
@@ -347,6 +348,8 @@ export default function WatchManual() {
   const copyWarning = settings.manualCopyWarningEnabled !== false ? (settings.manualCopyWarning || '') : '';
 
   usePageTitle(movie ? movie.name : undefined);
+  // Trang xem không cần index — trang chính để Google xếp hạng là /manual/:id
+  useSEO({ title: movie ? `${movie.name} ${movie.lang || 'Vietsub'} HD` : undefined, url: id ? `/manual/${id}` : undefined, noIndex: true });
 
   // Compute the episode list and current episode index
   const getEpisodes = (m: ManualMovie): ManualEpisode[] => {

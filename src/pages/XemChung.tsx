@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, LogIn, Plus, RefreshCw, Tv, Users, Clock } from 'lucide-react';
 import { subscribeActiveWatchRooms, WatchRoom } from '../lib/watchRoom';
 import { usePageTitle } from '../lib/utils';
+import { useSEO } from '../hooks/useSEO';
 
 function createdMs(r: WatchRoom): number {
   const c: any = r.createdAt;
@@ -23,6 +24,7 @@ function parseRoomId(v: string) {
 
 export default function XemChung() {
   usePageTitle('Xem chung trực tuyến');
+  useSEO({ title: 'Xem chung phim online cùng bạn bè', description: 'Tạo phòng xem chung, xem phim đồng bộ cùng bạn bè và trò chuyện trực tiếp miễn phí trên Đảo Phim.', url: '/xem-chung' });
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [rooms, setRooms] = useState<WatchRoom[] | null>(null);

@@ -9,6 +9,7 @@ import {
   CommunityConfig, DEFAULT_COMMUNITY, subscribeCommunityConfig, COMMUNITY_VOICE_ROOM, countVoiceUsers,
   MovieRequest, subscribeMovieRequests, addMovieRequest,
 } from '../lib/communityRoom';
+import { useSEO } from '../hooks/useSEO';
 
 function timeAgo(ts: number): string {
   const diff = Math.floor((Date.now() - ts) / 1000);
@@ -26,6 +27,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 
 export default function ChatPage() {
   usePageTitle('Chat cộng đồng');
+  useSEO({ title: 'Chat cộng đồng', url: '/chat', noIndex: true });
   const [cfg, setCfg] = useState<CommunityConfig>(DEFAULT_COMMUNITY);
   const [tab, setTab] = useState<'chat' | 'request'>('chat');
   const [messages, setMessages] = useState<LiveChatMessage[]>([]);

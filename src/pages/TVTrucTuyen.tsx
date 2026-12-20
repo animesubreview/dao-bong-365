@@ -4,6 +4,7 @@ import { Tv, Loader2, RadioTower, Volume2, VolumeX, Settings, Maximize, Minimize
 import { getTVChannelsCached, TVChannel, TV_CATEGORIES } from '../lib/liveTV';
 import { buildLiveEmbed } from '../lib/livestream';
 import { usePageTitle } from '../lib/utils';
+import { useSEO } from '../hooks/useSEO';
 
 /* ─── Player — tự nhận diện m3u8 (hls.js, custom control) hoặc iframe (youtube/facebook/nhúng khác) ── */
 function TVPlayer({ url }: { url: string }) {
@@ -185,6 +186,7 @@ function TVPlayer({ url }: { url: string }) {
 
 export default function TVTrucTuyen() {
   usePageTitle('TV Trực Tuyến - Xem Truyền Hình Trực Tiếp Miễn Phí');
+  useSEO({ title: 'TV Trực Tuyến - Xem Truyền Hình Trực Tiếp Miễn Phí', description: 'Xem truyền hình trực tuyến miễn phí: nhiều kênh giải trí, thể thao, tin tức chất lượng HD ngay trên Đảo Phim.', url: '/tv-truc-tuyen' });
   const [channels, setChannels] = useState<TVChannel[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [category, setCategory] = useState(TV_CATEGORIES[0].value);

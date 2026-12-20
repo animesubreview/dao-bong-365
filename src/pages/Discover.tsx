@@ -89,7 +89,9 @@ export default function Discover() {
   const title = titleParts.length ? `Phim ${titleParts.join(' · ')}` : 'Khám phá phim';
   useSEO({
     title: `${title} Vietsub HD`,
-    description: `Lọc và khám phá ${title.toLowerCase()} Vietsub, thuyết minh, lồng tiếng chất lượng cao tại Đảo Phim.`,
+    description: titleParts.length
+      ? `Xem ${title} Vietsub, thuyết minh, lồng tiếng Full HD miễn phí tại Đảo Phim. Tuyển chọn ${title} mới và hay nhất, cập nhật mỗi ngày.`
+      : 'Lọc phim theo thể loại, quốc gia, năm phát hành và ngôn ngữ. Hàng nghìn phim Vietsub, thuyết minh Full HD miễn phí tại Đảo Phim.',
     url: params.genre ? `/the-loai/${params.genre}` : params.country ? `/quoc-gia/${params.country}` : '/loc-phim',
   });
 

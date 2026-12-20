@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, Loader2 } from 'lucide-react';
 import { movieApi } from '../services/api';
 import { Movie } from '../types';
+import { useSEO } from '../hooks/useSEO';
 
 function dec(s: string) {
   return (s || '').replace(/&#039;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
@@ -65,6 +66,7 @@ function ScheduleRow({ movie }: { movie: Movie }) {
 }
 
 export default function SchedulePage() {
+  useSEO({ title: 'Lịch chiếu phim mới mỗi ngày', description: 'Lịch cập nhật tập mới phim bộ, anime, phim chiếu rạp Vietsub theo từng ngày trong tuần tại Đảo Phim.', url: '/lich-chieu' });
   const days = useMemo(() => buildLastDays(7), []);
   const [selectedDay, setSelectedDay] = useState(days[days.length - 1].key); // mặc định hôm nay
   const [byDate, setByDate] = useState<Map<string, Movie[]>>(new Map());

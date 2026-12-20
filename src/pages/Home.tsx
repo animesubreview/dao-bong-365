@@ -39,7 +39,7 @@ export default function Home() {
 
   useSEO({
     fullTitle: HOME_TITLE,
-    description: 'Đảo Phim - Xem phim online miễn phí chất lượng HD. Phim bộ, phim lẻ, hoạt hình, anime, phim chiếu rạp Vietsub, thuyết minh, lồng tiếng. Cập nhật liên tục mỗi ngày.',
+    description: 'Xem phim online miễn phí Full HD tại Đảo Phim: phim bộ, phim lẻ, chiếu rạp, anime Vietsub, thuyết minh, 4K song ngữ. Cập nhật mỗi ngày – vào xem ngay!',
     url: '/',
     type: 'website',
   });

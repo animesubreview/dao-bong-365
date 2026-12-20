@@ -12,6 +12,17 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.0 Tối ưu SEO + sơ đồ trang web cho Google
+- **Sitemap mới** `public/sitemap.xml` (153 trang): trang chính, loại phim, 24 thể loại `/the-loai/*`, 24 quốc gia `/quoc-gia/*`, chủ đề, trọn bộ, diễn viên, lịch chiếu… Tự sinh lại mỗi lần `npm run build` (script `scripts/gen-sitemap.mjs`, đọc từ `src/lib/taxonomy.ts` + `src/lib/afData.ts`).
+- **Sitemap thể loại** (`sitemap-categories.xml`) sửa lại: trước đây toàn link `/type/...?category=` bị canonical về trang khác nên Google bỏ qua; nay dùng link chuẩn `/the-loai/*`, `/quoc-gia/*`.
+- **Sitemap phim** (`sitemap-movies.xml`) thêm toàn bộ **phim up thủ công** `/manual/:id` kèm ảnh.
+- **Sửa lỗi canonical**: trang nào không khai báo `url` trước đây canonical trỏ về trang chủ (Google coi là bản sao) → nay tự dùng đúng đường dẫn hiện tại.
+- Thêm tiêu đề/mô tả SEO cho: Lịch chiếu, Truyện tranh, TV trực tuyến, Xem chung, Trực tiếp, Trang thông tin; chặn index các trang riêng tư (Mua VIP, Nạp tiền, Chat, Phòng xem chung, trang xem phim thủ công).
+- Tiêu đề + mô tả trang chủ ngắn gọn, có lời mời "vào xem ngay" (hiển thị trọn trên Google). Mô tả trang thể loại/quốc gia viết lại.
+- `robots.txt` gọn lại: chặn trang riêng tư, bỏ Crawl-delay (làm Bing thu thập chậm), chỉ khai báo `sitemap-index.xml`. Cho phép `/movie/` để Google đi theo chuyển hướng 301 sang `/phim/`.
+- Schema WebSite thêm tên gọi khác (DaoPhim, Dao Phim…) giúp Google hiện đúng tên web; bỏ preload ảnh banner cũ không còn dùng (trang tải nhanh hơn).
+- **Nộp sitemap lên Google Search Console: xem `SEO_GOOGLE.md`.**
+
 ## 0.9 Logo tên phim trên banner PC (phim thủ công)
 - Admin → Phim thủ công → khung "📌 Ghim lên banner trang chủ" có thêm ô **Logo tên phim trên banner PC**: dán link ảnh hoặc bấm **Tải lên** (có xem trước, nút Xóa).
 - Tải lên: lưu vào Storage (thư mục `title-logos/`); nếu Storage lỗi thì tự thu nhỏ ảnh và lưu kèm phim.

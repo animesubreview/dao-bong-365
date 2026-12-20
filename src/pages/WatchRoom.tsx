@@ -18,6 +18,7 @@ import { cn } from '../lib/utils';
 import SyncPlayer from '../components/SyncPlayer';
 import { VoiceChat, VoicePeer } from '../lib/voiceChat';
 import RoomOverlay from '../components/RoomOverlay';
+import { useSEO } from '../hooks/useSEO';
 
 const epLabel = (name?: string) => {
   const n = String(name ?? '').trim();
@@ -33,6 +34,7 @@ function timeAgo(ts: number): string {
 }
 
 export default function WatchRoomPage() {
+  useSEO({ title: 'Phòng xem chung', url: '/xem-chung', noIndex: true });
   const { roomId } = useParams<{ roomId: string }>();
   const navigate = useNavigate();
 
