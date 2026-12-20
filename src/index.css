@@ -1086,3 +1086,67 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
 @keyframes dp-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 /* Tin nhắn: chừa chỗ cho thanh icon dọc bên trái (máy tính) */
 @media (min-width: 1024px) { html.has-rail .dp-msg-shell { left: 78px; } }
+
+/* ════════════════════════════════════════════════════════════════════
+   MÙA NOEL (html.dp-xmas — tự bật 1/12 → 10/1, xem Xmas.tsx)
+   Tuyết đọng trên thanh điều hướng, poster, chữ nhấn tiêu đề, footer;
+   mục "Giáng Sinh" đỏ–xanh; nón Noel trên mục đang chọn.
+   ════════════════════════════════════════════════════════════════════ */
+:root {
+  --xmas-snow: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2026%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2015%20Q8%204%2022%209%20Q34%201%2050%208%20Q64%200%2080%208%20Q96%202%20110%209%20Q126%200%20142%208%20Q158%202%20172%209%20Q188%203%20200%2015%20L200%2018%20Q196%2021%20190%2018%20L150%2018%20Q148%2025%20143%2025%20Q138%2025%20137%2018%20L64%2018%20Q62%2023%2058%2023%20Q54%2023%2053%2018%20L0%2018%20Z%27%20fill%3D%27white%27/%3E%3C/svg%3E");
+}
+
+/* Thanh điều hướng dưới (điện thoại) */
+html.dp-xmas .af-dock .v2-dock::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 15px; z-index: 0; pointer-events: none;
+  background: var(--xmas-snow) 0 0 / 230px 100% repeat-x; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+}
+.dock-lights { position: absolute !important; left: 4px; right: 4px; top: 2px; height: 14px !important; z-index: 0; opacity: .9; }
+.dock-lights .xmas-bulb { width: 5px; height: 7px; }
+.dock-lights .xmas-bulb::before { left: 1px; top: -2px; width: 3px; height: 3px; }
+.dock-hat { position: absolute; z-index: 4; width: 19px; left: -6px; top: -11px; pointer-events: none; }
+html.dp-xmas .af-dock .v2-dock-item.is-on { color: #fff; text-shadow: 0 0 10px rgba(239,68,68,.55); }
+html.dp-xmas .af-dock .v2-dock-item.is-on svg { filter: drop-shadow(0 0 6px rgba(74,222,128,.55)); }
+
+/* Thanh bên trái (máy tính) */
+.rail-hat { position: absolute; z-index: 2; width: 19px; left: -7px; top: -11px; pointer-events: none; }
+.af-rail-item.is-xmas-item { color: #86efac; }
+.af-rail-item.is-xmas-item svg { filter: drop-shadow(0 0 6px rgba(74,222,128,.6)); animation: xmas-twinkle 2.4s ease-in-out infinite; }
+.af-rail-item.is-xmas-item span:last-child { background: linear-gradient(90deg, #fca5a5, #86efac); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+@keyframes xmas-twinkle { 0%, 100% { filter: drop-shadow(0 0 4px rgba(74,222,128,.45)); } 50% { filter: drop-shadow(0 0 10px rgba(250,204,21,.9)); } }
+
+/* Menu & tab "Giáng Sinh" */
+.v2-nav-xmas { gap: 6px; color: #fff !important; background: linear-gradient(90deg, rgba(220,38,38,.32), rgba(22,163,74,.32)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.v2-nav-xmas:hover { background: linear-gradient(90deg, rgba(220,38,38,.5), rgba(22,163,74,.5)); }
+.bh-tab.is-xmas { color: #fff; border-color: rgba(255,255,255,.25); background: linear-gradient(90deg, #b91c1c, #15803d); box-shadow: 0 6px 16px -6px rgba(220,38,38,.7); }
+.bh-tab.is-xmas.is-on { box-shadow: 0 0 0 2px #fff, 0 6px 16px -6px rgba(220,38,38,.7); }
+.bh-topic.is-xmas { background: linear-gradient(135deg, #dc2626, #991b1b 45%, #166534); box-shadow: 0 8px 22px -10px #dc2626; }
+.bh-topic.is-xmas::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 16px; z-index: 1; pointer-events: none;
+  background: var(--xmas-snow) 0 0 / 132px 100% repeat-x;
+}
+.bh-topic.is-xmas .bh-topic-t::after { content: ' 🎄'; }
+
+/* Tuyết đọng trên mép trên poster phim */
+html.dp-xmas :is(.v2-poster, .bh-img)::after {
+  content: ''; position: absolute; left: 0; right: 0; top: -7px; height: 17px; z-index: 3; pointer-events: none;
+  background: var(--xmas-snow) 0 0 / 100% 100% no-repeat; opacity: .95; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35));
+}
+
+/* Chữ nhấn tiêu đề mục: chỏm tuyết nhỏ phía trên (không che dấu tiếng Việt) */
+html.dp-xmas .dp-accent::before {
+  content: ''; position: absolute; left: -2px; right: -2px; top: -.36em; height: .5em; pointer-events: none;
+  background: var(--xmas-snow) 0 0 / 2.4em 100% repeat-x; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3));
+}
+
+/* Footer: tuyết phủ mép trên + lời chúc */
+.dp-footer.is-xmas::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -11px; height: 18px; pointer-events: none;
+  background: var(--xmas-snow) 0 0 / 240px 100% repeat-x; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+}
+.xmas-greet { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 800; color: #fff;
+  background: linear-gradient(90deg, rgba(220,38,38,.85), rgba(21,128,61,.85)); box-shadow: 0 8px 22px -10px rgba(220,38,38,.8), inset 0 0 0 1px rgba(255,255,255,.18); }
+.xmas-greet:hover { filter: brightness(1.08); }
+
+@media (prefers-reduced-motion: reduce) { .af-rail-item.is-xmas-item svg { animation: none; } }
+html.dp-reduce-motion .af-rail-item.is-xmas-item svg { animation: none; }

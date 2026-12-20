@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Send, Facebook, Instagram, Youtube, Phone, MapPin } from 'lucide-react';
 import { subscribeSiteSettings } from '../lib/siteSettings';
+import { useXmas } from './v2/Xmas';
 
 function useSiteSettings() {
   const [s, setS] = useState<Record<string, any>>({});
@@ -54,21 +55,34 @@ export default function Footer() {
   ].filter(s => s.url);
 
 
+  const { season: xmas } = useXmas();
   const head = 'text-[16px] font-bold text-white mb-4';
   const lnk = 'text-[14px] text-slate-400 hover:text-white transition-colors';
   const tag = 'text-[12px] text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] px-2.5 py-1 rounded-md transition-colors';
   const ico = 'w-9 h-9 rounded-xl bg-[rgba(var(--accent-rgb),.12)] text-[var(--primary-light)] flex items-center justify-center shrink-0';
 
   return (
-    <footer className="dp-footer relative mt-16 border-t border-[var(--v2-ring)] bg-black/20">
+    <footer className={`dp-footer relative mt-16 border-t border-[var(--v2-ring)] bg-black/20 ${xmas ? 'is-xmas' : ''}`}>
       <div className="relative v2-container pt-12 pb-28 md:pb-10">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
           {/* Thương hiệu */}
           <div className="flex flex-col items-start gap-4">
-            <img src="/assets/logo-daophim.png" alt={siteName} className="h-12 w-auto object-contain" />
+            {xmas ? (
+              <picture>
+                <source srcSet="/assets/logo-daophim-noel.webp" type="image/webp" />
+                <img src="/assets/logo-daophim-noel.png" alt={siteName} width={788} height={220} loading="lazy" decoding="async" className="h-14 w-auto object-contain" />
+              </picture>
+            ) : (
+              <img src="/assets/logo-daophim.png" alt={siteName} className="h-12 w-auto object-contain" />
+            )}
             <p className="text-slate-400 text-[14.5px] leading-relaxed max-w-sm">
               Trải nghiệm điện ảnh đỉnh cao ngay tại nhà. Hàng ngàn bộ phim bom tấn, phim bộ và show truyền hình hấp dẫn đang chờ bạn khám phá.
             </p>
+            {xmas && (
+              <Link to="/chu-de/giang-sinh" className="xmas-greet">
+                <span aria-hidden>🎄</span> Đảo Phim chúc bạn Giáng Sinh an lành &amp; năm mới thật vui! <span aria-hidden>🎅</span>
+              </Link>
+            )}
             <div className="flex items-center gap-2.5">
               {(socials.length ? socials : [{ url: `mailto:${contactEmail}`, icon: Mail, label: 'Email' }]).map(s => (
                 <a key={s.label} href={s.url} target="_blank" rel="noopener" aria-label={s.label}

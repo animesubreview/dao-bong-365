@@ -146,7 +146,8 @@
     <div id="initial-loader"></div>
     <!-- Splash tĩnh: hiện ngay khi HTML tới, React tự ẩn khi đã vẽ xong (không còn chờ cố định 3 giây) -->
     <div id="dp-splash" aria-hidden="true">
-      <div class="dps-box"><img src="/assets/logo-daophim.png" alt="" width="180" height="64" /></div>
+      <div class="dps-box"><img id="dps-logo" src="/assets/logo-daophim.png" alt="" width="180" height="64" /></div>
+      <script>/* Mùa Noel (1/12 → 10/1): dùng logo Noel */ (function () { try { var d = new Date(), m = d.getMonth(); if (m === 11 || (m === 0 && d.getDate() <= 10) || /[?&]noel=1\b/.test(location.search)) { var i = document.getElementById('dps-logo'); i.src = '/assets/logo-daophim-noel.png'; i.width = 200; } } catch (_) {} })();</script>
       <div class="dps-bar"><i></i></div>
     </div>
 

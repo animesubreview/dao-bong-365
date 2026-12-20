@@ -2,7 +2,7 @@
    Trang trí Noel: tuyết rơi (canvas nhẹ), nón Noel trên logo, dây đèn nháy,
    nút bật/tắt tuyết. Tự bật trong mùa lễ (1/12 → 10/1), người xem có thể tắt.
    ════════════════════════════════════════════════════════════════════ */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Snowflake } from 'lucide-react';
 import { isLiteDevice } from '../../lib/perf';
 
@@ -38,32 +38,35 @@ export function useXmas() {
 
 /* ─── Nón Noel (SVG) ─── */
 export function SantaHat({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
+  // id gradient riêng cho từng nón: nếu trùng id mà bản đầu nằm trong phần tử ẩn (display:none)
+  // thì Chrome không tô được màu → nón trong suốt.
+  const uid = useId().replace(/:/g, '');
+  const red = `sh-red-${uid}`, fur = `sh-fur-${uid}`;
   return (
     <svg viewBox="0 0 64 56" className={className} style={style} aria-hidden>
       <defs>
-        <linearGradient id="sh-red" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={red} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ff4d5e" /><stop offset=".55" stopColor="#e11d2e" /><stop offset="1" stopColor="#9f1220" />
         </linearGradient>
-        <radialGradient id="sh-fur" cx=".35" cy=".3" r=".8">
+        <radialGradient id={fur} cx=".35" cy=".3" r=".8">
           <stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dbe3ee" />
         </radialGradient>
       </defs>
       {/* thân nón cong về bên phải */}
-      <path d="M8 40 C 12 22, 24 8, 40 6 C 50 5, 58 12, 56 22 C 52 18, 46 17, 42 20 C 46 26, 50 33, 54 40 Z" fill="url(#sh-red)" />
+      <path d="M8 40 C 12 22, 24 8, 40 6 C 50 5, 58 12, 56 22 C 52 18, 46 17, 42 20 C 46 26, 50 33, 54 40 Z" fill={`url(#${red})`} />
       <path d="M14 36 C 18 24, 27 13, 39 10" stroke="#ffffff" strokeOpacity=".25" strokeWidth="2.5" fill="none" strokeLinecap="round" />
       {/* viền lông trắng */}
-      <rect x="4" y="36" width="54" height="13" rx="6.5" fill="url(#sh-fur)" />
+      <rect x="4" y="36" width="54" height="13" rx="6.5" fill={`url(#${fur})`} />
       <circle cx="12" cy="42" r="1.6" fill="#cbd5e1" /><circle cx="26" cy="44" r="1.4" fill="#cbd5e1" /><circle cx="42" cy="41.5" r="1.5" fill="#cbd5e1" />
       {/* quả bông */}
-      <circle cx="56" cy="24" r="6.5" fill="url(#sh-fur)" />
+      <circle cx="56" cy="24" r="6.5" fill={`url(#${fur})`} />
     </svg>
   );
 }
 
 /* ─── Dây đèn nháy dưới thanh header ─── */
 const BULBS = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ef4444', '#facc15', '#22c55e', '#3b82f6'];
-export function XmasLights({ className = '' }: { className?: string }) {
-  const n = 22;
+export function XmasLights({ className = '', n = 22 }: { className?: string; n?: number }) {
   return (
     <div className={`xmas-lights ${className}`} aria-hidden>
       <svg className="absolute inset-x-0 top-0 w-full h-[14px]" preserveAspectRatio="none" viewBox={`0 0 ${n * 40} 14`}>
@@ -95,8 +98,14 @@ export function SnowToggle({ className = '' }: { className?: string }) {
 interface Flake { x: number; y: number; r: number; vy: number; vx: number; ph: number; a: number; star: boolean }
 
 export function Snowfall() {
-  const { snow } = useXmas();
+  const { snow, season } = useXmas();
   const ref = useRef<HTMLCanvasElement>(null);
+
+  // Bật trang trí Noel bằng CSS cho toàn web (navbar, poster, tiêu đề, footer…) — xem "html.dp-xmas" trong index.css
+  useEffect(() => {
+    document.documentElement.classList.toggle('dp-xmas', season);
+    return () => document.documentElement.classList.remove('dp-xmas');
+  }, [season]);
 
   useEffect(() => {
     if (!snow) return;
@@ -173,4 +182,23 @@ export function Snowfall() {
 
   if (!snow) return null;
   return <canvas ref={ref} className="fixed inset-0 z-[70] pointer-events-none" aria-hidden />;
+}
+
+/* ─── Mục "Giáng Sinh" dùng chung cho menu, thanh bên, tab, trang chủ ─── */
+export const XMAS_TOPIC_PATH = '/chu-de/giang-sinh';
+
+/** Phim Giáng Sinh / Noel: gộp nhiều từ khoá, bỏ trùng; lưu trong bộ nhớ để không gọi lại */
+let xmasCache: Promise<any[]> | null = null;
+export function fetchXmasMovies(search: (q: string, page: number, limit: number) => Promise<{ items?: any[] }>): Promise<any[]> {
+  if (!xmasCache) {
+    xmasCache = Promise.all(['Giáng Sinh', 'Noel', 'Christmas'].map(q => search(q, 1, 24).then(r => r.items || []).catch(() => [])))
+      .then(lists => {
+        const seen = new Set<string>(); const out: any[] = [];
+        // xen kẽ kết quả các từ khoá cho hàng phim đa dạng
+        for (let i = 0; i < 24; i++) for (const l of lists) { const m = l[i]; if (m?.slug && !seen.has(m.slug)) { seen.add(m.slug); out.push(m); } }
+        if (!out.length) xmasCache = null;
+        return out;
+      });
+  }
+  return xmasCache;
 }

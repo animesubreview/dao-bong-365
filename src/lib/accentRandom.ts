@@ -19,12 +19,25 @@ const PALETTE: [string, string][] = [
   ['#818cf8', '#22d3ee'], // chàm → xanh lơ
 ];
 
+// Mùa Noel: bảng màu đỏ – xanh lá – vàng kim – trắng tuyết
+const XMAS_PALETTE: [string, string][] = [
+  ['#f87171', '#4ade80'], // đỏ → xanh lá
+  ['#fbbf24', '#ef4444'], // vàng kim → đỏ
+  ['#4ade80', '#fde68a'], // xanh lá → vàng
+  ['#ef4444', '#fecaca'], // kẹo gậy đỏ trắng
+  ['#22c55e', '#bbf7d0'], // xanh thông
+  ['#facc15', '#fef9c3'], // ánh sao vàng
+  ['#93c5fd', '#f0f9ff'], // băng tuyết
+  ['#fb7185', '#facc15'], // hồng đỏ → vàng
+];
+
 let last = -1;
 function pick(): [string, string] {
-  let i = Math.floor(Math.random() * PALETTE.length);
-  if (i === last) i = (i + 1 + Math.floor(Math.random() * (PALETTE.length - 1))) % PALETTE.length;
+  const list = document.documentElement.classList.contains('dp-xmas') ? XMAS_PALETTE : PALETTE;
+  let i = Math.floor(Math.random() * list.length);
+  if (i === last) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
   last = i;
-  const [a, b] = PALETTE[i];
+  const [a, b] = list[i];
   return Math.random() < 0.5 ? [a, b] : [b, a];
 }
 

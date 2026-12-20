@@ -18,6 +18,22 @@ import { PosterTile, ContinueTile } from '../components/v2/MovieTile';
 import { CategoryTabs, TopicTiles, LoginPromo, Top10Today, CountryPanel, StyledRow, STYLED_ROWS } from '../components/v2/HomeBlocks';
 import { AfHead, FranchiseTabs, CommunityBox, CollectionsRow, Bilingual4K } from '../components/v2/AuraBlocks';
 import { useFavorites, useHistory, removeHistory } from '../lib/library';
+import { useLazyFetch } from '../components/v2/HomeFeed';
+import { useXmas, fetchXmasMovies, XMAS_TOPIC_PATH } from '../components/v2/Xmas';
+
+/** Mùa Noel: hàng phim Giáng Sinh / Noel (gộp nhiều từ khoá) */
+function XmasRow() {
+  const { ref, movies } = useLazyFetch(() => fetchXmasMovies((q, p, l) => movieApi.searchMovies(q, p, l)));
+  if (movies && !movies.length) return null;
+  return (
+    <section ref={ref as any} className="v2-section xmas-row" style={{ minHeight: movies ? undefined : 280 }}>
+      <AfHead title="🎄 Phim" accent="Giáng Sinh" to={XMAS_TOPIC_PATH} sub="Ấm áp mùa lễ hội cùng gia đình và người thương" />
+      {movies
+        ? <Rail>{movies.slice(0, 24).map((m: Movie) => <PosterTile key={m.slug} m={m} />)}</Rail>
+        : <div className="flex gap-3 overflow-hidden">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="dp-skeleton rounded-xl shrink-0 w-[140px] md:w-[180px]" style={{ aspectRatio: '2/3' }} />)}</div>}
+    </section>
+  );
+}
 
 function manualToMovie(m: ManualMovie): Movie {
   return {
@@ -36,6 +52,7 @@ export default function Home() {
   const apiPins = useBannerPins();
   const favorites = useFavorites();
   const history = useHistory();
+  const { season: xmas } = useXmas();
 
   useSEO({
     fullTitle: HOME_TITLE,
@@ -87,6 +104,9 @@ export default function Home() {
 
         {/* Bạn đang quan tâm gì? */}
         <TopicTiles />
+
+        {/* Mùa Noel: phim Giáng Sinh */}
+        {xmas && <XmasRow />}
 
         {/* Mời đăng nhập (chỉ hiện khi chưa đăng nhập) */}
         <LoginPromo />

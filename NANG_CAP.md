@@ -12,6 +12,24 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.3 Hiệu ứng Noel cho navbar & các mục
+Tự bật từ 1/12 → 10/1 (xem thử ngoài mùa: thêm `?noel=1` vào link). Ngoài mùa mọi thứ tự ẩn.
+- **Thanh điều hướng dưới (mobile):** tuyết đọng trên mép, dây đèn nháy, nón Noel trên mục đang chọn.
+- **Thanh bên (PC):** thêm mục "Giáng Sinh" (icon cây thông, nhấp nháy), nón Noel trên mục đang chọn.
+- **Header:** nút "🎄 Giáng Sinh" màu đỏ–xanh. **Tab mobile:** tab "🎄 Giáng Sinh".
+- **Chủ đề:** thêm chủ đề "Phim Giáng Sinh" (`/chu-de/giang-sinh`), xếp đầu tiên trong mùa, có tuyết.
+- **Trang chủ:** hàng mới "🎄 Phim Giáng Sinh" lấy phim thật (tìm "Giáng Sinh", "Noel", "Christmas", bỏ trùng).
+- **Poster & tiêu đề:** tuyết đọng trên poster và chữ màu tiêu đề; màu chữ random đổi sang bảng màu Noel (đỏ/xanh lá/vàng/băng).
+- **Footer:** tuyết đọng + lời chúc Giáng Sinh (bấm vào mở chủ đề Giáng Sinh), logo Noel.
+- Sửa lỗi nón Noel bị trong suốt (trùng id gradient SVG).
+- Người dùng bật "giảm chuyển động" thì đèn/nón không nháy.
+
+## 1.2 Logo Noel mới
+- Logo Noel mới (nón Noel, tuyết, dây đèn) đã tách nền đen thành trong suốt: `public/assets/logo-daophim-noel.png` và `.webp`.
+- Tự dùng trong mùa Noel (1/12 → 10/1) ở header (PC và điện thoại), footer và màn hình chờ lúc mở web. Hết mùa thì tự quay về logo thường `logo-daophim.png`.
+- Bỏ chiếc nón Noel vẽ thêm đè lên logo cũ (logo mới đã có sẵn nón).
+- Xem thử ngoài mùa Noel: thêm `?noel=1` vào cuối link.
+
 ## 1.1 Sửa lỗi Google "Không thể tìm nạp" sitemap
 - **Nguyên nhân:** tên miền chính `daophim.online` không truy cập được (chỉ `www` chạy), và `api.daophim.online` đã chết nên sitemap động bị lỗi Cloudflare 1016. **Phần tên miền phải sửa trên Cloudflare: xem mục 0 trong `SEO_GOOGLE.md`.**
 - Cloudflare Worker (`worker/index.js`) nay **tự tạo** sitemap phim, thể loại, RSS và trang xem trước cho bot, không gọi sang server khác. Có lưu cache Cloudflare (sitemap 12 giờ, RSS 30 phút).

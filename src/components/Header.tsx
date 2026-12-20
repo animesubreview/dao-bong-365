@@ -16,7 +16,7 @@ import { Movie } from '../types';
 import AccountMenu from './AccountMenu';
 import LanguagePicker from './LanguagePicker';
 import { useLang } from '../lib/i18n';
-import { SantaHat, XmasLights, SnowToggle, useXmas } from './v2/Xmas';
+import { XmasLights, SnowToggle, useXmas, XMAS_TOPIC_PATH } from './v2/Xmas';
 import { logout, onAuthChange, getUserProfile, UserProfile } from '../lib/auth';
 import { createWatchRoom } from '../lib/watchRoom';
 import { useCommunityConfig } from '../lib/communityRoom';
@@ -39,11 +39,23 @@ function useSiteSettings() {
 
 // ── Logo Đảo Phim — ảnh local duy nhất, nền trong suốt (icon + chữ + tagline) ──
 const SITE_LOGO_URL = '/assets/logo-daophim.png';
+// Logo Noel (đã có sẵn nón Noel, tuyết, dây đèn) — tự dùng trong mùa Noel (1/12 → 10/1)
+export const NOEL_LOGO_PNG = '/assets/logo-daophim-noel.png';
+export const NOEL_LOGO_WEBP = '/assets/logo-daophim-noel.webp';
 
 function Logo({ settings }: { settings: any }) {
   const name: string = settings.siteName || 'ĐẢO PHIM';
   const { season: xmas } = useXmas();
 
+  if (xmas) {
+    return (
+      <picture className="relative flex items-center">
+        <source srcSet={NOEL_LOGO_WEBP} type="image/webp" />
+        <img src={NOEL_LOGO_PNG} alt={name} width={788} height={220} decoding="async"
+          className="h-10 md:h-12 w-auto object-contain shrink-0" />
+      </picture>
+    );
+  }
   return (
     <div className="relative flex items-center">
       <img
@@ -51,7 +63,6 @@ function Logo({ settings }: { settings: any }) {
         alt={name}
         className="h-9 w-auto object-contain shrink-0"
       />
-      {xmas && <SantaHat className="xmas-hat absolute -left-[3px] -top-[15px] w-[34px] pointer-events-none" />}
     </div>
   );
 }
@@ -210,6 +221,12 @@ export default function Header() {
 
           {/* Menu chính (PC) */}
           <nav ref={navMenuRef} className="hidden lg:flex items-center gap-0.5 xl:gap-1 ml-2 xl:ml-4 shrink-0" aria-label="Menu chính">
+            {xmasSeason && (
+              <Link to={XMAS_TOPIC_PATH} aria-current={location.pathname.startsWith(XMAS_TOPIC_PATH) ? 'page' : undefined}
+                className={cn('v2-nav-link v2-nav-xmas relative', location.pathname.startsWith(XMAS_TOPIC_PATH) && 'is-on')}>
+                <span aria-hidden>🎄</span> Giáng Sinh
+              </Link>
+            )}
             {[
               { to: '/type/phim-le', label: 'Phim Lẻ' },
               { to: '/type/phim-bo', label: 'Phim Bộ' },

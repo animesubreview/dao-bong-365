@@ -21,6 +21,7 @@ import PosterImg from '../PosterImg';
 import { cdn, dec, vImg, hImg, detailPath, getDetailCached, useLongPress, toStr } from './kit';
 import { openQuickView } from './QuickView';
 import { useLazyFetch } from './HomeFeed';
+import { useXmas, XMAS_TOPIC_PATH } from './Xmas';
 
 /* ─── Nhãn "PĐ. 8" / "TM. Full" / "LT. 11" ─── */
 export function epBadge(m: Partial<Movie>): string {
@@ -93,12 +94,15 @@ const TABS = [
 ];
 export function CategoryTabs({ className = '' }: { className?: string }) {
   const { pathname } = useLocation();
+  const { season: xmas } = useXmas();
+  const tabs: { label: string; to: string; isNew?: boolean; xmas?: boolean }[] = xmas
+    ? [TABS[0], { label: '🎄 Giáng Sinh', to: XMAS_TOPIC_PATH, xmas: true }, ...TABS.slice(1)] : TABS;
   return (
     <nav aria-label="Danh mục" className={`bh-tabs ${className}`}>
-      {TABS.map(t => {
+      {tabs.map(t => {
         const on = t.to === '/' ? pathname === '/' : pathname.startsWith(t.to);
         return (
-          <Link key={t.to} to={t.to} className={`bh-tab ${on ? 'is-on' : ''}`} aria-current={on ? 'page' : undefined}>
+          <Link key={t.to} to={t.to} className={`bh-tab ${on ? 'is-on' : ''} ${t.xmas ? 'is-xmas' : ''}`} aria-current={on ? 'page' : undefined}>
             {t.label}
             {t.isNew && <span className="bh-new">MỚI</span>}
           </Link>
@@ -113,13 +117,16 @@ export const TOPICS = TOPIC_DEFS.map(t => ({ title: t.title, to: `/chu-de/${t.sl
 export function TopicTiles() {
   const [all, setAll] = useState(false);
   const FIRST = 5;
-  const list = all ? TOPICS.slice(0, 12) : TOPICS.slice(0, FIRST);
+  const { season: xmas } = useXmas();
+  // Mùa Noel: ô "Phim Giáng Sinh" lên đầu
+  const ordered = xmas ? [...TOPICS.filter(t => t.to === XMAS_TOPIC_PATH), ...TOPICS.filter(t => t.to !== XMAS_TOPIC_PATH)] : TOPICS.filter(t => t.to !== XMAS_TOPIC_PATH);
+  const list = all ? ordered.slice(0, 12) : ordered.slice(0, FIRST);
   return (
     <section className="v2-section">
       <h2 className="af-h mb-3 md:mb-4">Bạn đang <span className="dp-accent">quan tâm gì?</span></h2>
       <div className="bh-topics af-topics">
         {list.map(t => (
-          <Link key={t.title} to={t.to} className="bh-topic" style={{ ['--c' as any]: t.c }}>
+          <Link key={t.title} to={t.to} className={`bh-topic ${t.to === XMAS_TOPIC_PATH ? 'is-xmas' : ''}`} style={{ ['--c' as any]: t.c }}>
             <span className="bh-topic-t">{t.title}</span>
             <span className="bh-topic-go">Xem toàn bộ <ChevronRight size={13} /></span>
           </Link>
