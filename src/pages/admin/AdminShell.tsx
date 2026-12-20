@@ -74,6 +74,51 @@ export const NAV_GROUPS_APP: NavGroup[] = [
 
 export const NAV_SECTIONS: NavItem[] = [...NAV_GROUPS, ...NAV_GROUPS_APP].flatMap(g => g.items);
 
+/* ─── Đường dẫn riêng cho từng mục: /daophim/admin/<slug> ───────────────────
+ *  Mỗi lần chuyển mục là 1 trang trong lịch sử trình duyệt → bấm "Quay lại"
+ *  sẽ về mục trước đó chứ không thoát khỏi Admin; tải lại trang vẫn ở đúng mục. */
+export const ADMIN_BASE = '/daophim/admin';
+export const SECTION_SLUGS: Record<string, string> = {
+  'section-realtime':      '',                 // /daophim/admin
+  'section-movies':        'up-phim-thu-cong',
+  'section-upcoming':      'phim-sap-chieu',
+  'section-override':      'sua-phim-api',
+  'section-pinned':        'ghim-phim',
+  'section-bilingual':     'phim-song-ngu',
+  'section-tv':            'tv-truc-tuyen',
+  'section-livestream':    'livestream',
+  'section-notifications': 'thong-bao',
+  'section-ads':           'quang-cao',
+  'section-brand':         'logo-thuong-hieu',
+  'section-members':       'thanh-vien',
+  'section-manual-topup':  'nap-the',
+  'section-vip':           'goi-vip',
+  'section-vipkeys':       'key-vip',
+  'section-community':     'chat-cong-dong',
+  'section-live-notice':   'thong-bao-live',
+  'section-maintenance':   'bao-tri',
+  'section-geoblock':      'chan-ip',
+  'section-guide':         'huong-dan',
+  'app-home':              'app/trang-chu',
+  'app-movies':            'app/sua-phim',
+  'app-notice':            'app/thong-bao',
+  'app-download':          'app/nut-tai-app',
+};
+
+/** id mục → đường dẫn đầy đủ, vd 'section-movies' → '/daophim/admin/up-phim-thu-cong' */
+export function adminPathFor(id: string): string {
+  const slug = SECTION_SLUGS[id] ?? '';
+  return slug ? `${ADMIN_BASE}/${slug}` : ADMIN_BASE;
+}
+
+/** Đường dẫn hiện tại → id mục. Trả null nếu slug không tồn tại. */
+export function sectionFromPath(pathname: string): string | null {
+  const rest = pathname.replace(/\/+$/, '').slice(ADMIN_BASE.length).replace(/^\/+/, '');
+  if (!rest) return 'section-realtime';
+  const found = Object.entries(SECTION_SLUGS).find(([, slug]) => slug && slug === decodeURIComponent(rest));
+  return found ? found[0] : null;
+}
+
 // 4 mục hay dùng nhất hiện ở thanh điều hướng dưới (mobile)
 const BOTTOM_TABS = ['section-realtime', 'section-movies', 'section-members', 'section-manual-topup'];
 const APP_TABS = ['app-home', 'app-movies', 'app-notice', 'app-download'];

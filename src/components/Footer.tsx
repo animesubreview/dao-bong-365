@@ -39,6 +39,9 @@ const FOOTER_COUNTRIES = [
 export default function Footer() {
   const settings = useSiteSettings();
   const siteName = settings.siteName || 'ĐẢO PHIM';
+  // Dòng đối tác cuối footer — Admin chỉnh trong Cài đặt. Chưa từng lưu → chữ mặc định; lưu rỗng → ẩn.
+  const partnerText = String(settings.footerPartnerText ?? 'Đối tác Hi88 QQ88 PATRICK - BOOK SITE- Cỏ Mực - THÁNG 10').trim();
+  const partnerLink = /^https?:\/\//i.test(String(settings.footerPartnerLink || '').trim()) ? String(settings.footerPartnerLink).trim() : '';
   const adsEmail  = settings.adsEmail  || 'adsdaophim@gmail.com';
   const adsTelegram = settings.adsTelegram || '';
   const hotline = settings.phone || '';
@@ -150,7 +153,9 @@ export default function Footer() {
 
         <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-3 text-[12.5px] text-slate-500">
           <p>© {new Date().getFullYear()} {siteName}. All rights reserved.</p>
-          <p className="text-slate-500 text-[11.5px] text-center leading-relaxed">Đối tác Hi88 QQ88 PATRICK - BOOK SITE- Cỏ Mực - THÁNG 10</p>
+          {partnerText && (partnerLink
+            ? <a href={partnerLink} target="_blank" rel="noopener noreferrer sponsored" className="text-slate-500 hover:text-slate-300 text-[11.5px] text-center leading-relaxed transition-colors">{partnerText}</a>
+            : <p className="text-slate-500 text-[11.5px] text-center leading-relaxed">{partnerText}</p>)}
         </div>
       </div>
     </footer>

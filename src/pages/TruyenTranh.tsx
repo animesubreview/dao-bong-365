@@ -7,9 +7,14 @@ import {
   SkipBack, SkipForward, List,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { Link } from 'react-router-dom';
 import { useSEO } from '../hooks/useSEO';
 
 // ─── API ────────────────────────────────────────────────────────────────────
+/** otruyenapi.com đã đóng cửa (12/2026: trang chủ báo "website has been stopped", mọi API + ảnh trả 404).
+ *  Đặt true → trang hiện thông báo bảo trì, KHÔNG gọi API chết. Khi có nguồn mới: đổi về false
+ *  (và thêm lại '/truyen-tranh' vào scripts/gen-sitemap.mjs). */
+const MANGA_SOURCE_PAUSED = true;
 const OTRUYEN_BASE = 'https://otruyenapi.com/v1/api';
 
 // CDN chính xác: https://img.otruyenapi.com
@@ -493,7 +498,7 @@ function Skeleton() {
 }
 
 // ─── Main page ───────────────────────────────────────────────────────────────
-export default function TruyenTranh() {
+function TruyenTranhBrowser() {
   useSEO({ title: 'Truyện tranh online miễn phí', description: 'Đọc truyện tranh, manga, manhwa, manhua online miễn phí, cập nhật chương mới mỗi ngày trên Đảo Phim.', url: '/truyen-tranh' });
   const [comics, setComics] = useState<Comic[]>([]);
   const [loading, setLoading] = useState(true);
@@ -700,4 +705,41 @@ export default function TruyenTranh() {
       )}
     </div>
   );
+}
+
+// ─── Bảo trì: nguồn truyện đã ngừng ──────────────────────────────────────────
+function MangaMaintenance() {
+  useSEO({ title: 'Truyện tranh – đang đổi nguồn', description: 'Mục truyện tranh của Đảo Phim đang được bảo trì để chuyển sang nguồn truyện mới.', url: '/truyen-tranh', noIndex: true });
+  return (
+    <div className="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-16">
+      <div className="relative overflow-hidden rounded-3xl border border-green-500/20 bg-gradient-to-br from-slate-900 via-slate-900 to-green-950/40 px-6 py-10 md:px-12 md:py-14 text-center shadow-2xl">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-green-500/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl" aria-hidden />
+        <div className="relative mx-auto mb-6 w-16 h-16 rounded-2xl bg-green-500/15 border border-green-500/30 flex items-center justify-center">
+          <BookOpen size={30} className="text-green-400" />
+          <span className="absolute -right-1.5 -top-1.5 w-6 h-6 rounded-full bg-slate-900 border border-green-500/40 flex items-center justify-center">
+            <Loader2 size={13} className="text-green-300 animate-spin" />
+          </span>
+        </div>
+        <h1 className="relative text-white font-black text-2xl md:text-3xl mb-3">Truyện tranh đang đổi nguồn</h1>
+        <p className="relative text-slate-300 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
+          Nguồn truyện cũ của Đảo Phim đã ngừng hoạt động nên tạm thời chưa đọc được truyện.
+          Đội ngũ đang tìm nguồn mới ổn định hơn — mục này sẽ mở lại sớm nhất có thể.
+        </p>
+        <p className="relative text-slate-500 text-xs mt-3">Trong lúc chờ, bạn xem phim hoạt hình hoặc phim mới nhé!</p>
+        <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link to="/" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-green-600 hover:bg-green-500 text-white text-sm font-bold shadow-lg shadow-green-600/30 transition-colors">
+            <ArrowLeft size={15} /> Về trang chủ
+          </Link>
+          <Link to="/type/hoat-hinh" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold transition-colors">
+            <Sparkles size={15} className="text-green-400" /> Xem phim hoạt hình
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function TruyenTranh() {
+  return MANGA_SOURCE_PAUSED ? <MangaMaintenance /> : <TruyenTranhBrowser />;
 }

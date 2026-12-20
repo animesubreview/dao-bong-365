@@ -77,7 +77,8 @@ import {
   GeoblockConfig, DEFAULT_GEOBLOCK,
 } from '../lib/geoblock';
 
-import { AdminShell, NAV_SECTIONS } from './admin/AdminShell';
+import { AdminShell, NAV_SECTIONS, ADMIN_BASE, adminPathFor, sectionFromPath } from './admin/AdminShell';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Dashboard } from './admin/Dashboard';
 
 const ADMIN_USERNAME = 'daophim';
@@ -111,6 +112,9 @@ const DEFAULT_SETTINGS = {
   videoAdUrl: '' as string | undefined,
   videoAdSkipSeconds: 5 as number | undefined,
   videoAdLink: '' as string | undefined,
+  // Dòng chữ đối tác ở cuối footer (để trống = ẩn), link tuỳ chọn
+  footerPartnerText: 'Đối tác Hi88 QQ88 PATRICK - BOOK SITE- Cỏ Mực - THÁNG 10' as string | undefined,
+  footerPartnerLink: '' as string | undefined,
 };
 
 const DEFAULT_MOVIES = (): ManualMovie[] => [];
@@ -3327,12 +3331,28 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   // ── Sidebar navigation state ──────────────────────────────────────────────
-  const [activeSection, setActiveSection] = useState('section-realtime');
+  // Mục đang mở lấy từ URL (/daophim/admin/up-phim-thu-cong …) → nút Quay lại của trình duyệt/điện thoại
+  // chuyển về mục trước đó trong Admin, tải lại trang vẫn giữ đúng mục.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activeSection = sectionFromPath(location.pathname) ?? 'section-realtime';
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  // Gõ sai đường dẫn (vd /daophim/admin/abc) → đưa về trang Tổng quan, không tạo thêm lịch sử
+  useEffect(() => {
+    if (sectionFromPath(location.pathname) === null) navigate(ADMIN_BASE, { replace: true });
+  }, [location.pathname, navigate]);
+
+  // Tiêu đề tab theo mục đang mở
+  useEffect(() => {
+    const label = NAV_SECTIONS.find(s => s.id === activeSection)?.label || 'Tổng quan';
+    document.title = `Admin · ${label} | Đảo Phim`;
+  }, [activeSection]);
+
   const scrollToSection = (id: string) => {
-    setActiveSection(id);
     setDrawerOpen(false);
+    const to = adminPathFor(id);
+    if (to !== location.pathname.replace(/\/+$/, '')) navigate(to);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -3639,6 +3659,17 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
               <InputRow label="Mô tả Website" hint="Hiển thị ở footer">
                 <textarea rows={3} value={settings.siteDescription} onChange={e => setSettings(s => ({ ...s, siteDescription: e.target.value }))} className="input-field resize-none" placeholder="Website xem phim..." />
+              </InputRow>
+
+              <InputRow label="Dòng chữ đối tác (cuối footer)" hint="Hiện ở dòng cuối cùng của trang, cạnh © bản quyền. Để trống thì ẨN dòng này.">
+                <input type="text" value={settings.footerPartnerText ?? ''} onChange={e => setSettings(s => ({ ...s, footerPartnerText: e.target.value }))} className="input-field" placeholder="Đối tác ... - THÁNG 12" />
+                {settings.footerPartnerText?.trim() && (
+                  <p className="mt-2 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800 text-slate-500 text-[11.5px] text-center">Xem trước: {settings.footerPartnerText}</p>
+                )}
+              </InputRow>
+
+              <InputRow label="Link khi bấm vào dòng đối tác (tuỳ chọn)" hint="Có link thì dòng chữ đối tác bấm được, mở ở tab mới. Để trống = chỉ hiện chữ.">
+                <input type="url" value={settings.footerPartnerLink || ''} onChange={e => setSettings(s => ({ ...s, footerPartnerLink: e.target.value }))} className="input-field" placeholder="https://..." />
               </InputRow>
 
               <InputRow label="Email đặt quảng cáo" hint="Hiển thị ở phần liên hệ đặt ads cuối trang">

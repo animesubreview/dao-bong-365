@@ -34,7 +34,7 @@ const pages = [
   ['/chu-de', '0.8', 'weekly'],
   ['/tron-bo', '0.8', 'weekly'],
   ['/dien-vien', '0.7', 'weekly'],
-  ['/truyen-tranh', '0.6', 'weekly'],
+  // '/truyen-tranh' tạm bỏ: nguồn truyện ngừng, trang đang noindex (thêm lại khi có nguồn mới)
   ['/tv-truc-tuyen', '0.6', 'weekly'],
   ['/xem-chung', '0.5', 'monthly'],
   ['/app-tv', '0.5', 'monthly'],

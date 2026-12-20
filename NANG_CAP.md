@@ -12,6 +12,32 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.6 Admin: mỗi mục có đường dẫn riêng
+- Bấm mục nào trong Admin thì thanh địa chỉ đổi theo mục đó, ví dụ **Phim thủ công** → `daophim.online/daophim/admin/up-phim-thu-cong`.
+- Bấm **Quay lại** (trình duyệt hoặc điện thoại) sẽ về mục trước đó trong Admin, không bị thoát ra ngoài. Đang gõ dở trong form thì quay lại vẫn còn nguyên.
+- Tải lại trang (F5) vẫn ở đúng mục đang mở. Có thể lưu link mục hay dùng vào dấu trang.
+- Gõ sai đường dẫn thì tự về trang Tổng quan. Tên tab trình duyệt hiện theo mục, ví dụ "Admin · Phim thủ công".
+- Danh sách đường dẫn (sau `/daophim/admin/`):
+  - *(trống)* Tổng quan
+  - `up-phim-thu-cong` · `phim-sap-chieu` · `sua-phim-api` · `ghim-phim` · `phim-song-ngu` · `tv-truc-tuyen` · `livestream`
+  - `thong-bao` · `quang-cao` · `logo-thuong-hieu`
+  - `thanh-vien` · `nap-the` · `goi-vip` · `key-vip`
+  - `chat-cong-dong` · `thong-bao-live` · `bao-tri` · `chan-ip` · `huong-dan`
+  - App: `app/trang-chu` · `app/sua-phim` · `app/thong-bao` · `app/nut-tai-app`
+- Muốn đổi tên đường dẫn: sửa `SECTION_SLUGS` trong `src/pages/admin/AdminShell.tsx`.
+
+## 1.5 Admin: chỉnh dòng chữ đối tác cuối footer
+- Vào **Admin → Logo & thương hiệu**: thêm ô **"Dòng chữ đối tác (cuối footer)"** có xem trước, và ô **"Link khi bấm vào dòng đối tác"** (tuỳ chọn).
+- Bấm **Lưu** → mọi người đang mở web thấy ngay, không cần deploy lại (lưu chung trong `config/site_settings`).
+- Để trống ô chữ = ẩn dòng này. Nếu chưa từng lưu, web vẫn hiện chữ cũ như trước.
+- Có link thì dòng chữ bấm được, mở ở tab mới (gắn `rel="sponsored"` đúng chuẩn Google cho link quảng cáo).
+
+## 1.4 Truyện tranh: nguồn otruyenapi ngừng hoạt động → trang bảo trì
+- otruyenapi.com đã đóng cửa (trang chủ báo "website has been stopped"; mọi API và ảnh `img.otruyenapi.com` trả 404).
+- Trang `/truyen-tranh` giờ hiện thông báo **"Truyện tranh đang đổi nguồn"**, có nút về trang chủ và xem phim hoạt hình. Trang không còn gọi API đã chết nên không bị trống hay treo.
+- Trang được gắn `noindex` và tạm bỏ khỏi `sitemap.xml`, để Google không báo lỗi trang mỏng hoặc soft-404.
+- **Khi có nguồn mới:** trong `src/pages/TruyenTranh.tsx` đổi `MANGA_SOURCE_PAUSED = true` thành `false` (và sửa `OTRUYEN_BASE`), rồi thêm lại dòng `'/truyen-tranh'` trong `scripts/gen-sitemap.mjs`. Code đọc truyện cũ vẫn được giữ nguyên.
+
 ## 1.3 Hiệu ứng Noel cho navbar & các mục
 Tự bật từ 1/12 → 10/1 (xem thử ngoài mùa: thêm `?noel=1` vào link). Ngoài mùa mọi thứ tự ẩn.
 - **Thanh điều hướng dưới (mobile):** tuyết đọng trên mép, dây đèn nháy, nón Noel trên mục đang chọn.

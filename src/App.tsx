@@ -150,7 +150,7 @@ export default function App() {
 
 function AppInner({ maintenance, maintenanceLoaded }: { maintenance: MaintenanceConfig; maintenanceLoaded: boolean }) {
   const location = useLocation();
-  const isAdminPage = location.pathname === '/daophim/admin';
+  const isAdminPage = location.pathname === '/daophim/admin' || location.pathname.startsWith('/daophim/admin/');
   const isMessenger = location.pathname.startsWith('/tin-nhan');
   const pageRef = React.useRef<HTMLDivElement>(null);
   const firstPaint = React.useRef(true);
@@ -176,7 +176,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
       <PageBoundary resetKey={location.pathname}>
       <Suspense fallback={<RouteFallback />}>
 <Routes>
-        <Route path="/daophim/admin" element={<Admin />} />
+        <Route path="/daophim/admin/*" element={<Admin />} />
       </Routes>
 </Suspense>
       </PageBoundary>
@@ -201,7 +201,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
             <Route path="/history" element={<History />} />
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/type/:type" element={<MovieList />} />
-            <Route path="/daophim/admin" element={<Admin />} />
+            <Route path="/daophim/admin/*" element={<Admin />} />
             <Route path="/daophim/player-studio" element={<PlayerStudio />} />
             <Route path="/watch-manual/:id" element={<WatchManual />} />
             <Route path="/watch-manual/:id/:ep" element={<WatchManual />} />
