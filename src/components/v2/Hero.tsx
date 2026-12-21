@@ -271,24 +271,37 @@ function MobileHero({ rootRef, items, idx, go, cur, synopsis, lang, playTo, resu
   const n = items.length;
   const { season } = useXmas();
   const [drag, setDrag] = useState(0);            // độ lệch khi kéo, tính theo % chiều rộng thẻ
-  const st = useRef<{ x: number; y: number; w: number; lock?: 'x' | 'y' } | null>(null);
+  const st = useRef<{ x: number; y: number; w: number; t?: number; lock?: 'x' | 'y' } | null>(null);
   const moved = useRef(false);
+  // Phim vừa rời khỏi giữa → giữ nền của nó bên dưới trong lúc nền mới mờ dần lên
+  const [prevIdx, setPrevIdx] = useState<number | null>(null);
+  const lastIdx = useRef(idx);
+  useEffect(() => { if (lastIdx.current !== idx) { setPrevIdx(lastIdx.current); lastIdx.current = idx; } }, [idx]);
 
   const onStart = (e: React.TouchEvent) => {
     const card = (e.currentTarget as HTMLElement).querySelector('.mh-card.is-center') as HTMLElement | null;
-    st.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, w: card?.offsetWidth || 260 };
+    st.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, w: card?.offsetWidth || 260, t: Date.now() };
     moved.current = false; setPaused(true);
   };
   const onMove = (e: React.TouchEvent) => {
     const s = st.current; if (!s) return;
     const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
     if (!s.lock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) s.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    if (s.lock === 'x') { moved.current = true; setDrag(Math.max(-120, Math.min(120, (dx / s.w) * 100))); }
+    if (s.lock === 'x') {
+      moved.current = true;
+      const v = Math.max(-120, Math.min(120, (dx / s.w) * 100));
+      if (raf.current) cancelAnimationFrame(raf.current);
+      raf.current = requestAnimationFrame(() => { raf.current = 0; setDrag(v); });
+    }
   };
+  const raf = useRef(0);
   const onEnd = () => {
+    if (raf.current) { cancelAnimationFrame(raf.current); raf.current = 0; }
     const s = st.current; st.current = null; setPaused(false);
     if (s?.lock === 'x') {
-      if (drag < -18) go(idx + 1); else if (drag > 18) go(idx - 1);
+      const fast = Date.now() - (s.t || 0) < 260;            // vuốt nhanh: kéo ngắn cũng chuyển
+      const lim = fast ? 7 : 18;
+      if (drag < -lim) go(idx + 1); else if (drag > lim) go(idx - 1);
     }
     setDrag(0);
   };
@@ -301,38 +314,42 @@ function MobileHero({ rootRef, items, idx, go, cur, synopsis, lang, playTo, resu
       aria-roledescription="carousel" aria-label="Phim nổi bật">
       {/* Nền mờ theo poster đang chọn */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        {items.map((m, i) => i === idx && <div key={m.slug} className="mh-bg dp-fadein" style={{ backgroundImage: `url("${cdn(vImg(m))}")` }} />)}
+        {[prevIdx, idx].filter((v, k, a) => v != null && a.indexOf(v) === k).map(i => {
+          const m = items[i as number]; if (!m) return null;
+          return <div key={m.slug} className={`mh-bg ${i === idx ? 'is-on' : ''}`} style={{ backgroundImage: `url("${cdn(vImg(m))}")` }} />;
+        })}
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-[var(--bg)]" />
       </div>
 
       {/* Băng chuyền */}
-      <div className={`relative ${drag ? 'mh-dragging' : ''}`} style={{ height: 'calc(min(52vw, 290px) * 1.5 + 6px)' }}
+      <div className={`mh-track relative ${drag ? 'mh-dragging' : ''}`} style={{ height: 'calc(min(52vw, 290px) * 1.5 + 6px)' }}
         onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} onTouchCancel={onEnd}>
         {items.map((m: any, i) => {
           let d = i - idx;
           if (d > n / 2) d -= n; if (d < -n / 2) d += n;
-          const off = d + drag / 82;                           // bám theo ngón tay
-          const a = Math.abs(off);
           if (Math.abs(d) > 2) return null;
-          const scale = 1 - Math.min(a, 1) * 0.14;
-          const x = off * 82;                                   // poster bên ló ra ~ 1/4
+          const off = d + drag / 82;                           // bám theo ngón tay
+          const a = Math.min(Math.abs(off), 2);
           const center = d === 0;
-          const inner = <PosterImg src={cdn(vImg(m))} fallbackSrc={vImg(m)} movieSlug={m.slug} alt={dec(m.name)}
-            loading={Math.abs(d) <= 1 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover" />;
           const style: React.CSSProperties = {
-            transform: `translateX(calc(-50% + ${x}%)) scale(${scale})`,
-            zIndex: 10 - Math.round(a * 3), opacity: a > 1.6 ? 0 : 1,
+            // poster bên ló ra ~1/4, nhỏ lại, nghiêng nhẹ vào trong (3D) và tối dần
+            transform: `translate3d(calc(-50% + ${off * 82}%), ${Math.min(a, 1) * 4}%, 0) scale(${1 - Math.min(a, 1) * 0.15}) rotateY(${Math.max(-1, Math.min(1, off)) * -9}deg)`,
+            zIndex: 10 - Math.round(a * 3),
+            opacity: a > 1.55 ? 0 : 1,
+            filter: `brightness(${1 - Math.min(a, 1) * 0.45}) saturate(${1 - Math.min(a, 1) * 0.15})`,
           };
-          return center ? (
-            <Link key={m.slug} to={detailPath(m)} className="mh-card is-center" style={style}
-              onClick={e => { if (moved.current) e.preventDefault(); }} aria-label={dec(m.name)}>
-              {inner}
-              {m.quality && <span className="absolute top-3 left-3 text-[11px] font-black px-2 py-1 rounded-lg bg-black/55 backdrop-blur text-white border border-white/15">{m.quality}</span>}
-            </Link>
-          ) : (
-            <button key={m.slug} type="button" className="mh-card is-side" style={style} onClick={() => !moved.current && go(i)} aria-label={dec(m.name)}>
-              {inner}
-            </button>
+          return (
+            <div key={m.slug} className={`mh-card ${center ? 'is-center' : 'is-side'}`} style={style} aria-hidden={!center}>
+              <PosterImg src={cdn(vImg(m))} fallbackSrc={vImg(m)} movieSlug={m.slug} alt={dec(m.name)}
+                loading={Math.abs(d) <= 1 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover" />
+              <span className="mh-shine" aria-hidden />
+              {m.quality && <span className="mh-badge absolute top-3 left-3 text-[11px] font-black px-2 py-1 rounded-lg bg-black/55 backdrop-blur text-white border border-white/15">{m.quality}</span>}
+              {center ? (
+                <Link to={detailPath(m)} className="absolute inset-0" onClick={e => { if (moved.current) e.preventDefault(); }} aria-label={dec(m.name)} />
+              ) : (
+                <button type="button" className="absolute inset-0" tabIndex={-1} onClick={() => !moved.current && go(i)} aria-label={dec(m.name)} />
+              )}
+            </div>
           );
         })}
       </div>

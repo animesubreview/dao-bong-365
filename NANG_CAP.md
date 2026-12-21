@@ -12,6 +12,17 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.7 Poster lớn giữa màn hình (điện thoại): chuyển phim mượt
+- **Sửa lỗi giật:** trước đây poster đổi từ dạng "thẻ bên" sang "thẻ giữa" thì bị tạo lại từ đầu, nên nó nhảy thẳng vào giữa và ảnh bị nháy. Giờ cùng một thẻ trượt từ bên vào giữa, ảnh không tải lại.
+- **Hiệu ứng mới:**
+  - Poster hai bên nghiêng nhẹ 3D vào trong, nhỏ lại và tối dần.
+  - Poster vào giữa có vệt sáng lướt qua.
+  - Chuyển động dùng đường cong mượt kiểu iOS, kéo dài 0,75 giây.
+- **Nền mờ:** nền mới mờ dần lên trên nền cũ, không còn chớp tối khi đổi phim.
+- **Chữ:** tên phim, nút, nhãn và mô tả hiện lần lượt từng dòng, có hiệu ứng mờ sang rõ.
+- **Vuốt:** poster bám theo ngón tay, cập nhật theo từng khung hình nên không bị khựng. Vuốt nhanh thì kéo ngắn cũng chuyển phim.
+- Ai bật "giảm chuyển động" trên máy thì chỉ thấy hiệu ứng mờ dần đơn giản.
+
 ## 1.6 Admin: mỗi mục có đường dẫn riêng
 - Bấm mục nào trong Admin thì thanh địa chỉ đổi theo mục đó, ví dụ **Phim thủ công** → `daophim.online/daophim/admin/up-phim-thu-cong`.
 - Bấm **Quay lại** (trình duyệt hoặc điện thoại) sẽ về mục trước đó trong Admin, không bị thoát ra ngoài. Đang gõ dở trong form thì quay lại vẫn còn nguyên.

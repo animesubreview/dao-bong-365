@@ -609,16 +609,33 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
     background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2026%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2015%20Q8%204%2022%209%20Q34%201%2050%208%20Q64%200%2080%208%20Q96%202%20110%209%20Q126%200%20142%208%20Q158%202%20172%209%20Q188%203%20200%2015%20L200%2018%20Q196%2021%20190%2018%20L150%2018%20Q148%2025%20143%2025%20Q138%2025%20137%2018%20L64%2018%20Q62%2023%2058%2023%20Q54%2023%2053%2018%20L0%2018%20Z%27%20fill%3D%27white%27/%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2));
   }
 
-  /* Băng chuyền poster lớn (điện thoại) */
+  /* Băng chuyền poster lớn (điện thoại) — mọi thẻ dùng chung 1 phần tử, chỉ đổi transform → trượt mượt */
+  .mh-track { perspective: 1100px; perspective-origin: 50% 40%; touch-action: pan-y; }
   .mh-card { position: absolute; left: 50%; top: 0; width: min(52vw, 290px); aspect-ratio: 2 / 3; border-radius: 26px; overflow: hidden; background: #111827;
-    transition: transform .55s cubic-bezier(.22,.8,.24,1), opacity .45s ease, filter .45s ease, box-shadow .45s ease; will-change: transform; }
-  .mh-card.is-center { box-shadow: 0 0 0 3px rgba(255,255,255,.92), 0 24px 60px -12px rgba(0,0,0,.85); }
-  .mh-card.is-side { filter: brightness(.55) saturate(.9); }
+    transform-style: preserve-3d; backface-visibility: hidden; will-change: transform, filter;
+    transition: transform .75s cubic-bezier(.2,.85,.25,1), opacity .5s ease, filter .6s ease, box-shadow .6s ease;
+    box-shadow: 0 0 0 0 rgba(255,255,255,0), 0 18px 40px -14px rgba(0,0,0,.8); }
+  .mh-card.is-center { box-shadow: 0 0 0 3px rgba(255,255,255,.92), 0 26px 64px -12px rgba(0,0,0,.9); }
+  .mh-card .mh-badge { transition: opacity .4s ease; }
+  .mh-card.is-side .mh-badge { opacity: 0; }
+  /* vệt sáng lướt qua poster khi nó vào giữa */
+  .mh-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%); transform: translateX(-120%); }
+  .mh-card.is-center .mh-shine { animation: mh-shine 1.1s .35s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes mh-shine { to { transform: translateX(120%); } }
   .mh-dragging .mh-card { transition: none; }
-  .mh-bg { position: absolute; inset: -12%; background-size: cover; background-position: center; filter: blur(28px) saturate(1.3); opacity: .5; transform: scale(1.1); transition: opacity .6s ease; }
-  .mh-copy { animation: mh-in .5s cubic-bezier(.22,.8,.24,1) both; }
-  @keyframes mh-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-hat, .xmas-spin, .mh-copy { animation: none !important; } .mh-card { transition: none; } }
+  /* Nền mờ: lớp mới mờ dần lên trên lớp cũ (không chớp tối) */
+  .mh-bg { position: absolute; inset: -12%; background-size: cover; background-position: center; filter: blur(28px) saturate(1.3); opacity: 0; transform: scale(1.18); }
+  .mh-bg.is-on { animation: mh-bg-in .9s ease forwards; }
+  .mh-bg:not(.is-on) { opacity: .5; transform: scale(1.1); }
+  @keyframes mh-bg-in { from { opacity: 0; transform: scale(1.18); } to { opacity: .5; transform: scale(1.1); } }
+  /* Chữ: hiện lần lượt từng dòng, mềm như sương */
+  .mh-copy > * { animation: mh-in .6s cubic-bezier(.2,.85,.25,1) both; }
+  .mh-copy > :nth-child(2) { animation-delay: .06s; }
+  .mh-copy > :nth-child(3) { animation-delay: .12s; }
+  .mh-copy > :nth-child(4) { animation-delay: .18s; }
+  .mh-copy > :nth-child(5) { animation-delay: .24s; }
+  @keyframes mh-in { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  @media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-hat, .xmas-spin, .mh-copy > *, .mh-shine, .mh-bg.is-on { animation: none !important; } .mh-bg.is-on { opacity: .5; } .mh-card { transition: opacity .3s ease; } }
 }
 
 /* ════════════════════════════════════════════════════════════════════
