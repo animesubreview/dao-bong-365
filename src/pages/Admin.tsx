@@ -80,6 +80,7 @@ import {
 import { AdminShell, NAV_SECTIONS, ADMIN_BASE, adminPathFor, sectionFromPath } from './admin/AdminShell';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NY_DEFAULTS, readNyConfig, NY_TARGET } from '../lib/newYearEvent';
+import NyWinnersPanel from './admin/NyWinnersPanel';
 import { NewYearCard } from '../components/NewYearEvent';
 import { Dashboard } from './admin/Dashboard';
 
@@ -4853,11 +4854,17 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 <InputRow label="Quà thẻ cào" hint={'Mỗi dòng 1 giải: "Tên giải | số lượng". Ví dụ: Thẻ cào 100K | 5. Tối đa 8 dòng. Để trống = không hiện mục quà.'}>
                   <textarea rows={5} value={settings.nyPrizes ?? ''} onChange={e => setSettings(s => ({ ...s, nyPrizes: e.target.value }))} className="input-field font-mono text-sm" placeholder={NY_DEFAULTS.nyPrizes} />
                 </InputRow>
-                <InputRow label="Link tham gia" hint="Bài đăng sự kiện (Facebook, Discord, Telegram…). Để trống thì dùng link Facebook/Discord ở mục Logo & thương hiệu; không có link nào thì ẩn nút.">
+                <InputRow label="Link bài đăng sự kiện (tuỳ chọn)" hint="Người xem tham gia ngay trên web bằng tài khoản Đảo Phim. Nếu có bài đăng Facebook/Discord… dán vào đây để hiện thêm dòng 'Xem bài đăng sự kiện'.">
                   <input type="url" value={settings.nyJoinUrl ?? ''} onChange={e => setSettings(s => ({ ...s, nyJoinUrl: e.target.value }))} className="input-field" placeholder="https://facebook.com/..." />
                 </InputRow>
                 <InputRow label="Chữ trên nút">
                   <input type="text" value={settings.nyJoinLabel ?? ''} onChange={e => setSettings(s => ({ ...s, nyJoinLabel: e.target.value }))} className="input-field" placeholder={NY_DEFAULTS.nyJoinLabel} />
+                </InputRow>
+                <InputRow label="Hướng dẫn nhận thưởng" hint="Người trúng thấy dòng này trong popup chúc mừng và trang Thông báo.">
+                  <textarea rows={2} value={settings.nyClaimNote ?? ''} onChange={e => setSettings(s => ({ ...s, nyClaimNote: e.target.value }))} className="input-field resize-none text-sm" placeholder={NY_DEFAULTS.nyClaimNote} />
+                </InputRow>
+                <InputRow label="Link liên hệ nhận thưởng" hint="Nút 'Liên hệ nhận thưởng' cho người trúng (Messenger, Zalo, Telegram…). Để trống thì dùng link Facebook/Discord ở mục Logo & thương hiệu.">
+                  <input type="url" value={settings.nyClaimUrl ?? ''} onChange={e => setSettings(s => ({ ...s, nyClaimUrl: e.target.value }))} className="input-field" placeholder="https://m.me/..." />
                 </InputRow>
                 <InputRow label="Thể lệ" hint="Mỗi dòng 1 ý, tối đa 6 dòng. Người xem bấm 'Thể lệ tham gia' để mở.">
                   <textarea rows={4} value={settings.nyRules ?? ''} onChange={e => setSettings(s => ({ ...s, nyRules: e.target.value }))} className="input-field text-sm" />
@@ -4870,6 +4877,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
                 </div>
               </div>
             </SectionCard>
+            <NyWinnersPanel prizesText={String(settings.nyPrizes ?? NY_DEFAULTS.nyPrizes)} />
             <NyPreview settings={settings} />
           </div>
           )}

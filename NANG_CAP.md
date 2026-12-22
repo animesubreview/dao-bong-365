@@ -12,6 +12,27 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.9 Sự kiện Năm Mới: tham gia trên web + Admin chọn người trúng
+- **Nút "Tham gia ngay" ghi danh thẳng trên web** bằng tài khoản Đảo Phim, mỗi tài khoản 1 lần:
+  - Chưa đăng nhập: nút đổi thành **"Đăng nhập để tham gia"** và đưa sang trang đăng nhập.
+  - Bấm xong: hiện khung xanh **"Bạn đã tham gia sự kiện! Hãy chú ý mục Thông báo 🔔 — nếu trúng thưởng, Đảo Phim sẽ báo cho bạn ngay sau giao thừa."**, nút đổi thành **"Đã tham gia · Xem thông báo"**. Mở lại popup lúc nào cũng thấy trạng thái này.
+  - Trang **Thông báo** có thẻ riêng "Bạn đã tham gia sự kiện tặng thẻ cào".
+  - Tài khoản bị khoá không tham gia được. Hết giờ giao thừa thì đóng đăng ký.
+- **Admin → Sự kiện năm mới → "Người tham gia & trao giải":**
+  - Danh sách mọi người tham gia: tìm theo tên, lọc Đã trúng / Chưa trúng, xuất file CSV.
+  - Chọn giải cho từng người rồi bấm **Trao giải**, hoặc **Quay ngẫu nhiên 1 người** (chỉ quay trong số người chưa trúng, bạn xác nhận lại trước khi trao).
+  - Đếm số suất từng giải (vd 200K: 1/3); trao quá số lượng sẽ hỏi lại.
+  - Gỡ giải nếu trao nhầm, xoá người gian lận khỏi danh sách.
+  - Thấy được người trúng đã xem thông báo hay chưa.
+- **Người trúng nhận thông báo** ngay khi vào web (web tự kiểm tra lại 2 phút/lần sau giao thừa):
+  - Popup **"Bạn đã trúng thưởng"** có pháo hoa, thẻ cào "ĐÃ TRÚNG", hướng dẫn nhận thưởng và nút **Liên hệ nhận thưởng**.
+  - Chuông thông báo có chấm đỏ.
+  - Trang Thông báo có thẻ vàng "Chúc mừng! Bạn đã trúng …".
+- Admin chỉnh thêm **Hướng dẫn nhận thưởng** và **Link liên hệ nhận thưởng** (Messenger/Zalo/Telegram…; để trống thì dùng link Facebook của web). "Link bài đăng sự kiện" giờ là tuỳ chọn.
+- Không cần chạy SQL mới: dữ liệu lưu trong bảng `firestore_docs` sẵn có (mục `ny2027_entries`).
+- ⚠️ Giống các mục Admin khác hiện nay, quyền ghi dữ liệu chưa được khoá ở phía máy chủ (đăng nhập Admin đang kiểm tra trên trình duyệt). Trước khi gửi mã thẻ, hãy đối chiếu với danh sách trúng thưởng do chính bạn trao trong Admin.
+- Code: `src/lib/nyEntries.ts`, `src/pages/admin/NyWinnersPanel.tsx`, `src/components/NewYearEvent.tsx`.
+
 ## 1.8 Sự kiện Năm Mới 2027: đếm ngược + tặng thẻ cào
 - **Popup khi vào web:** hiện 1 lần mỗi phiên, gồm:
   - Hiệu ứng "~~2026~~ → **2027**" chữ vàng phát sáng.

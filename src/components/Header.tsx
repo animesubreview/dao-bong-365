@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from '../lib/siteOrigin';
+import { useNyBellCount } from './NewYearEvent';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -143,9 +144,10 @@ export default function Header() {
     return unsub;
   }, []);
 
+  const nyBell = useNyBellCount(); // +1 khi trúng thưởng sự kiện năm mới mà chưa xem
   useEffect(() => {
-    setUnreadCount(countUnread(allNotifs));
-  }, [allNotifs, location.pathname]);
+    setUnreadCount(countUnread(allNotifs) + nyBell);
+  }, [allNotifs, location.pathname, nyBell]);
 
   useEffect(() => {
     const u = onAuthChange(async user => {

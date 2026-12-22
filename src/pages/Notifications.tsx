@@ -10,6 +10,7 @@ import {
   getReadIds, SiteNotification,
 } from '../lib/notifications';
 import { cn } from '../lib/utils';
+import { NyNoticeCard } from '../components/NewYearEvent';
 
 const TYPE_CONFIG = {
   info:    { icon: Info,          color: 'text-blue-400',    bg: 'bg-blue-500/10' },
@@ -99,6 +100,9 @@ export default function Notifications() {
             <CheckCheck size={14} /> Đã đọc
           </button>
         </div>
+
+        {/* ── Thông báo riêng: sự kiện năm mới (đã tham gia / trúng thưởng) ── */}
+        <NyNoticeCard />
 
         {/* ── Tabs ── */}
         <div className="flex gap-2 mb-5">

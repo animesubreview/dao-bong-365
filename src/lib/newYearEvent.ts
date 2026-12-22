@@ -19,7 +19,9 @@ export const NY_DEFAULTS = {
   nyPrizes: 'Thẻ cào 500K | 1\nThẻ cào 200K | 3\nThẻ cào 100K | 5\nThẻ cào 50K | 10',
   nyJoinUrl: '',
   nyJoinLabel: 'Tham gia ngay',
-  nyRules: 'Bấm "Tham gia ngay" và làm theo hướng dẫn trong bài đăng sự kiện.\nMỗi người chỉ tham gia 1 lần.\nDanh sách trúng thưởng công bố ngay sau giao thừa 00:00 ngày 01/01/2027.',
+  nyRules: 'Đăng nhập tài khoản Đảo Phim rồi bấm "Tham gia ngay".\nMỗi tài khoản chỉ tham gia 1 lần, nhận đăng ký tới trước giao thừa.\nNgười trúng thưởng được báo trong mục Thông báo sau giao thừa 00:00 ngày 01/01/2027.',
+  nyClaimNote: 'Nhắn tin cho fanpage Đảo Phim kèm tên tài khoản của bạn để nhận mã thẻ cào.',
+  nyClaimUrl: '',
   nyEndDate: '2027-01-03',
 };
 
@@ -29,8 +31,10 @@ export interface NyConfig {
   title: string;
   subtitle: string;
   prizes: NyPrize[];
-  joinUrl: string;
+  joinUrl: string;      // link bài đăng sự kiện (tuỳ chọn)
   joinLabel: string;
+  claimNote: string;    // hướng dẫn nhận thưởng cho người trúng
+  claimUrl: string;     // link liên hệ nhận thưởng
   rules: string[];
   endAt: number;
 }
@@ -60,8 +64,9 @@ function safeUrl(u: string): string {
 }
 
 export function readNyConfig(s: SiteSettings): NyConfig {
-  // Chưa nhập link tham gia → dùng link Facebook/Discord của web (đã hiện ở footer)
-  const join = safeUrl(str(s.nyJoinUrl, '')) || safeUrl(str(s.facebookUrl, '')) || safeUrl(str(s.discordUrl, ''));
+  const join = safeUrl(str(s.nyJoinUrl, ''));
+  // Chưa nhập link nhận thưởng → dùng link Facebook/Discord của web (đã hiện ở footer)
+  const claim = safeUrl(str(s.nyClaimUrl, '')) || safeUrl(str(s.facebookUrl, '')) || safeUrl(str(s.discordUrl, ''));
   return {
     enabled: s.nyEnabled === undefined ? NY_DEFAULTS.nyEnabled : !!s.nyEnabled,
     title: str(s.nyTitle, NY_DEFAULTS.nyTitle).trim() || NY_DEFAULTS.nyTitle,
@@ -69,6 +74,8 @@ export function readNyConfig(s: SiteSettings): NyConfig {
     prizes: parsePrizes(str(s.nyPrizes, NY_DEFAULTS.nyPrizes)),
     joinUrl: join,
     joinLabel: str(s.nyJoinLabel, NY_DEFAULTS.nyJoinLabel).trim() || NY_DEFAULTS.nyJoinLabel,
+    claimNote: str(s.nyClaimNote, NY_DEFAULTS.nyClaimNote).trim(),
+    claimUrl: claim,
     rules: str(s.nyRules, NY_DEFAULTS.nyRules).split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6),
     endAt: endOfVnDay(str(s.nyEndDate, NY_DEFAULTS.nyEndDate)),
   };
