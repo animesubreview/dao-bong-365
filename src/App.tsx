@@ -6,6 +6,7 @@ import { AppTvPage } from './components/AppDownloadButton';
 import MobileBottomNav from './components/MobileBottomNav';
 import SideRail from './components/v2/SideRail';
 import LiveNotice from './components/LiveNotice';
+import NewYearEvent from './components/NewYearEvent';
 import NotificationDisplay from './components/NotificationDisplay';
 import Home from './pages/Home';
 // Trang chi tiết & xem phim nạp lười: hls.js + trình phát (~600KB) không còn nằm trong gói khởi động
@@ -250,6 +251,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         {!isMessenger && !location.pathname.startsWith('/shorts') && <SafeZone name="Footer"><Footer /></SafeZone>}
         <SafeZone name="MobileBottomNav" resetKey={location.pathname}><MobileBottomNav /></SafeZone>
         <SafeZone name="LiveNotice"><LiveNotice /></SafeZone>
+        <SafeZone name="NewYearEvent"><NewYearEvent /></SafeZone>
         <SafeZone name="ThemeStudio"><ThemeStudioDrawer /></SafeZone>
         <SafeZone name="CommandPalette"><CommandPalette /></SafeZone>
         <SafeZone name="QuickView"><QuickView /></SafeZone>

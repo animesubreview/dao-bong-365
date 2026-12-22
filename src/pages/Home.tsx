@@ -10,6 +10,7 @@ import type { Movie } from '../types';
 import { useManualMovies, type ManualMovie } from '../components/ManualMoviesSection';
 import CommunityPopup from '../components/CommunityPopup';
 import AdBanner from '../components/AdBanner';
+import { NewYearBanner } from '../components/NewYearEvent';
 import { AppDownloadBanner } from '../components/AppDownloadButton';
 import Hero from '../components/v2/Hero';
 import HomeFeed from '../components/v2/HomeFeed';
@@ -101,6 +102,9 @@ export default function Home() {
       <div className="v2-container relative z-10 -mt-2 md:-mt-10 flex flex-col gap-8 md:gap-11">
         <div className="lg:max-w-4xl lg:mx-auto w-full empty:hidden"><AdBanner position="top" /></div>
         <CommunityPopup />
+
+        {/* Sự kiện năm mới: đếm ngược + tặng thẻ cào (tự ẩn khi hết sự kiện) */}
+        <NewYearBanner />
 
         {/* Bạn đang quan tâm gì? */}
         <TopicTiles />

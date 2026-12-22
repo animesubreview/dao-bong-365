@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { whenPopupGateFree } from '../lib/popupGate';
 import { useNavigate } from 'react-router-dom';
 import { MessageCircle, Mic, Users, X, Sparkles, Clapperboard } from 'lucide-react';
 import { useCommunityConfig, countVoiceUsers } from '../lib/communityRoom';
@@ -26,8 +27,11 @@ export default function CommunityPopup() {
     let seen = '';
     try { seen = sessionStorage.getItem(SEEN_KEY) || ''; } catch {}
     if (seen === fingerprint) return;
-    const t = setTimeout(() => setOpen(true), 1200);
-    return () => clearTimeout(t);
+    let t2: ReturnType<typeof setTimeout> | undefined;
+    let stopWait = () => {};
+    // Đợi popup sự kiện (nếu có) đóng rồi mới hiện
+    const t = setTimeout(() => { stopWait = whenPopupGateFree(() => { t2 = setTimeout(() => setOpen(true), 600); }); }, 1200);
+    return () => { clearTimeout(t); if (t2) clearTimeout(t2); stopWait(); };
   }, [cfg.pinEnabled, fingerprint]);
 
   useEffect(() => {

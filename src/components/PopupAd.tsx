@@ -6,6 +6,7 @@ import { db } from '../lib/firebase';
 import { addDoc, updateDoc, deleteDoc } from '../lib/firestoreGuard';
 import { useVipStatus } from '../lib/vip';
 import { fetchCollectionCached, invalidateCache } from '../lib/publicCache';
+import { whenPopupGateFree } from '../lib/popupGate';
 
 export interface PopupAdData {
   id: string;
@@ -60,14 +61,16 @@ export default function PopupAd(_props: { movieKey?: string }) {
     if (!mine) return;
     try { if (sessionStorage.getItem(SEEN_KEY) === '1') return; } catch {}
     let cancelled = false;
+    let stopWait = () => {};
     fetchCollectionCached<PopupAdData>(COL, COL, [orderBy('createdAt', 'desc')]).catch(() => [] as PopupAdData[]).then(pops => {
       if (cancelled) return;
       const list = pops.filter(a => a.active && a.mediaUrl).slice(0, MAX_ITEMS);
       if (!list.length) return;
       setItems(list);
-      setTimeout(() => { if (!cancelled) setShow(true); }, 800);
+      // Popup sự kiện năm mới đang hiện thì đợi nó đóng rồi mới hiện
+      setTimeout(() => { if (!cancelled) stopWait = whenPopupGateFree(() => { if (!cancelled) setTimeout(() => { if (!cancelled) setShow(true); }, 400); }); }, 800);
     });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; stopWait(); };
   }, [mine]);
 
   const close = () => {

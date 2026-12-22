@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Activity, Film, Users, Menu as MenuIcon, X, LogOut, ExternalLink, Shield, Palette, Radio, Clock,
   Edit3, Pin, Languages, Tv, Megaphone, Bell, Crown, KeyRound, Globe, Wrench, CreditCard, Info,
-  AlertCircle, ChevronRight, LayoutGrid, Mic, Smartphone, Home as HomeIcon } from 'lucide-react';
+  AlertCircle, ChevronRight, LayoutGrid, Mic, Smartphone, PartyPopper, Home as HomeIcon } from 'lucide-react';
 import type { FirestoreErrorEvent } from '../../lib/firebaseUtils';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -36,6 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'section-notifications', label: 'Thông báo',        icon: Bell,      desc: 'Gửi thông báo tới người dùng' },
       { id: 'section-ads',           label: 'Quảng cáo',        icon: Megaphone, desc: 'Banner, popup, quảng cáo click' },
       { id: 'section-brand',         label: 'Logo & thương hiệu', icon: Palette, desc: 'Tên site, logo, liên hệ, cảnh báo copy' },
+      { id: 'section-ny-event',      label: 'Sự kiện năm mới', icon: PartyPopper, desc: 'Đếm ngược 2027, quà thẻ cào, link tham gia' },
     ],
   },
   {
@@ -90,6 +91,7 @@ export const SECTION_SLUGS: Record<string, string> = {
   'section-notifications': 'thong-bao',
   'section-ads':           'quang-cao',
   'section-brand':         'logo-thuong-hieu',
+  'section-ny-event':      'su-kien-nam-moi',
   'section-members':       'thanh-vien',
   'section-manual-topup':  'nap-the',
   'section-vip':           'goi-vip',

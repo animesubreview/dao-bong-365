@@ -9,7 +9,7 @@ import {
   RefreshCw, Link as LinkIcon, Info, Lock, LogOut, KeyRound,
   Bell, BellPlus, Users, Ban, UserCheck, Clock, Megaphone, MonitorPlay,
   Wallet, PlusCircle, MinusCircle, CreditCard, Wrench, Crown,
-  History, Search, Radio, Trash, Pin, ArrowUp, ArrowDown, Copy, Shuffle, Power, Languages, Tv, Mic, Clapperboard } from 'lucide-react';
+  History, Search, Radio, Trash, Pin, ArrowUp, ArrowDown, Copy, Shuffle, Power, Languages, Tv, Mic, Clapperboard, PartyPopper } from 'lucide-react';
 import { getAdBanners, createAdBanner, updateAdBanner, deleteAdBanner, AdBannerData } from '../components/AdBanner';
 import { createPopupAd, updatePopupAd, deletePopupAd, PopupAdData } from '../components/PopupAd';
 import { subscribeTVChannels, saveTVChannel, deleteTVChannel, TVChannel, TV_CATEGORIES } from '../lib/liveTV';
@@ -79,6 +79,8 @@ import {
 
 import { AdminShell, NAV_SECTIONS, ADMIN_BASE, adminPathFor, sectionFromPath } from './admin/AdminShell';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { NY_DEFAULTS, readNyConfig, NY_TARGET } from '../lib/newYearEvent';
+import { NewYearCard } from '../components/NewYearEvent';
 import { Dashboard } from './admin/Dashboard';
 
 const ADMIN_USERNAME = 'daophim';
@@ -115,6 +117,8 @@ const DEFAULT_SETTINGS = {
   // Dòng chữ đối tác ở cuối footer (để trống = ẩn), link tuỳ chọn
   footerPartnerText: 'Đối tác Hi88 QQ88 PATRICK - BOOK SITE- Cỏ Mực - THÁNG 10' as string | undefined,
   footerPartnerLink: '' as string | undefined,
+  // Sự kiện năm mới 2027 (đếm ngược + tặng thẻ cào)
+  ...NY_DEFAULTS,
 };
 
 const DEFAULT_MOVIES = (): ManualMovie[] => [];
@@ -169,6 +173,27 @@ function SectionCard({ id, title, icon: Icon, children, color = 'indigo' }: any)
           {children}
         </div>
       )}
+    </div>
+  );
+}
+
+function NyPreview({ settings }: { settings: Record<string, any> }) {
+  const [ph, setPh] = useState<'countdown' | 'celebrate'>('countdown');
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const cfg = readNyConfig(settings);
+  return (
+    <div className="bg-slate-900/70 border border-slate-800/60 rounded-2xl p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <p className="text-sm font-bold text-slate-200">Xem trước (chưa lưu cũng thấy)</p>
+        <div className="flex p-1 rounded-xl bg-slate-800/80 text-xs font-bold">
+          {([['countdown', 'Đang đếm ngược'], ['celebrate', 'Sau giao thừa']] as const).map(([k, l]) => (
+            <button key={k} onClick={() => setPh(k)} className={`px-3 py-1.5 rounded-lg transition ${ph === k ? 'bg-amber-500 text-slate-900' : 'text-slate-400'}`}>{l}</button>
+          ))}
+        </div>
+      </div>
+      {!cfg.enabled && <p className="mb-3 text-xs text-amber-300">Sự kiện đang TẮT — người xem sẽ không thấy.</p>}
+      <NewYearCard key={ph} cfg={cfg} phase={ph} now={ph === 'countdown' ? Math.min(now, NY_TARGET - 1000) : NY_TARGET} preview />
     </div>
   );
 }
@@ -4805,6 +4830,47 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
             </div>
 
             </SectionCard>
+          </div>
+          )}
+
+          {/* SỰ KIỆN NĂM MỚI */}
+          {activeSection === 'section-ny-event' && (
+          <div id="section-ny-event" className="flex flex-col gap-5">
+            <SectionCard title="Sự kiện năm mới 2027 – Tặng thẻ cào" icon={PartyPopper} color="amber">
+              <div className="flex flex-col gap-5 pt-4">
+                <InputRow label="Bật sự kiện" hint="Tắt thì ẩn cả popup lẫn dải đếm ngược ở trang chủ.">
+                  <button type="button" onClick={() => setSettings(s => ({ ...s, nyEnabled: !s.nyEnabled }))}
+                    className={`relative w-12 h-7 rounded-full transition-colors ${settings.nyEnabled ? 'bg-amber-500' : 'bg-slate-700'}`} aria-pressed={!!settings.nyEnabled}>
+                    <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${settings.nyEnabled ? 'translate-x-5' : ''}`} />
+                  </button>
+                </InputRow>
+                <InputRow label="Tiêu đề">
+                  <input type="text" value={settings.nyTitle ?? ''} onChange={e => setSettings(s => ({ ...s, nyTitle: e.target.value }))} className="input-field" placeholder={NY_DEFAULTS.nyTitle} />
+                </InputRow>
+                <InputRow label="Mô tả ngắn">
+                  <textarea rows={2} value={settings.nySubtitle ?? ''} onChange={e => setSettings(s => ({ ...s, nySubtitle: e.target.value }))} className="input-field resize-none" />
+                </InputRow>
+                <InputRow label="Quà thẻ cào" hint={'Mỗi dòng 1 giải: "Tên giải | số lượng". Ví dụ: Thẻ cào 100K | 5. Tối đa 8 dòng. Để trống = không hiện mục quà.'}>
+                  <textarea rows={5} value={settings.nyPrizes ?? ''} onChange={e => setSettings(s => ({ ...s, nyPrizes: e.target.value }))} className="input-field font-mono text-sm" placeholder={NY_DEFAULTS.nyPrizes} />
+                </InputRow>
+                <InputRow label="Link tham gia" hint="Bài đăng sự kiện (Facebook, Discord, Telegram…). Để trống thì dùng link Facebook/Discord ở mục Logo & thương hiệu; không có link nào thì ẩn nút.">
+                  <input type="url" value={settings.nyJoinUrl ?? ''} onChange={e => setSettings(s => ({ ...s, nyJoinUrl: e.target.value }))} className="input-field" placeholder="https://facebook.com/..." />
+                </InputRow>
+                <InputRow label="Chữ trên nút">
+                  <input type="text" value={settings.nyJoinLabel ?? ''} onChange={e => setSettings(s => ({ ...s, nyJoinLabel: e.target.value }))} className="input-field" placeholder={NY_DEFAULTS.nyJoinLabel} />
+                </InputRow>
+                <InputRow label="Thể lệ" hint="Mỗi dòng 1 ý, tối đa 6 dòng. Người xem bấm 'Thể lệ tham gia' để mở.">
+                  <textarea rows={4} value={settings.nyRules ?? ''} onChange={e => setSettings(s => ({ ...s, nyRules: e.target.value }))} className="input-field text-sm" />
+                </InputRow>
+                <InputRow label="Ẩn sự kiện sau ngày" hint="Sau giao thừa popup đổi sang 'Chúc mừng năm mới' + pháo hoa, rồi tự ẩn hẳn khi hết ngày này (giờ VN).">
+                  <input type="date" value={settings.nyEndDate ?? ''} min="2027-01-01" onChange={e => setSettings(s => ({ ...s, nyEndDate: e.target.value }))} className="input-field" />
+                </InputRow>
+                <div className="flex justify-end">
+                  <button onClick={saveSettings} className="btn-primary flex items-center gap-2 px-8"><Save size={18} /> Lưu sự kiện</button>
+                </div>
+              </div>
+            </SectionCard>
+            <NyPreview settings={settings} />
           </div>
           )}
 

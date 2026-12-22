@@ -12,6 +12,26 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.8 Sự kiện Năm Mới 2027: đếm ngược + tặng thẻ cào
+- **Popup khi vào web:** hiện 1 lần mỗi phiên, gồm:
+  - Hiệu ứng "~~2026~~ → **2027**" chữ vàng phát sáng.
+  - Đồng hồ đếm ngược Ngày : Giờ : Phút : Giây có hiệu ứng lật số. 60 giây cuối khung số chuyển đỏ nhấp nháy.
+  - Dãy thẻ cào nhiều màu, có dải bạc "CÀO NGAY" ánh kim và số lượng giải.
+  - Thể lệ bấm để mở, nút vàng **Tham gia ngay** có vệt sáng lướt qua, và nút **Để sau**.
+- **Đúng 00:00 ngày 01/01/2027 (giờ Việt Nam):** popup tự đổi sang "Chúc Mừng Năm Mới 2027!" kèm **pháo hoa** và nút "Xem kết quả trao thưởng". Nội dung này hiện lại 1 lần cho mỗi người.
+- **Dải đếm ngược ở trang chủ** (ngay dưới poster lớn): bấm vào sẽ mở lại popup.
+- **Tự ẩn hẳn** sau ngày kết thúc (mặc định hết ngày 03/01/2027), hoặc khi Admin tắt sự kiện.
+- Giờ giao thừa luôn tính theo **giờ Việt Nam (GMT+7)**, dù người xem ở nước nào.
+- Không hiện popup ở trang xem phim, phòng xem chung, Shorts, Admin và đăng nhập. Người xem sẽ thấy khi sang trang khác.
+- **Không chồng popup:** popup "Đối tác tài trợ" và "Cộng đồng" đợi người xem đóng popup sự kiện rồi mới hiện.
+- **Admin → Sự kiện năm mới** (`/daophim/admin/su-kien-nam-moi`), có khung xem trước 2 trạng thái "Đang đếm ngược" và "Sau giao thừa". Chỉnh được:
+  - Bật/tắt sự kiện, tiêu đề, mô tả.
+  - Danh sách quà: mỗi dòng `Tên giải | số lượng`, ví dụ `Thẻ cào 100K | 5`.
+  - Link tham gia, chữ trên nút, thể lệ, ngày kết thúc.
+- ⚠️ **Quà, số lượng và thể lệ hiện tại chỉ là MẪU** — sửa lại đúng giải thật trước khi deploy.
+- Web **không tự trao thẻ cào**: người xem bấm "Tham gia ngay" sẽ sang link bài đăng sự kiện của bạn (Facebook/Discord/Telegram…), và bạn tự chọn người trúng rồi gửi mã thẻ. Chưa nhập link tham gia thì nút dùng link Facebook ở mục Logo & thương hiệu.
+- Code: `src/components/NewYearEvent.tsx`, `src/lib/newYearEvent.ts`, `src/lib/popupGate.ts`.
+
 ## 1.7 Poster lớn giữa màn hình (điện thoại): chuyển phim mượt
 - **Sửa lỗi giật:** trước đây poster đổi từ dạng "thẻ bên" sang "thẻ giữa" thì bị tạo lại từ đầu, nên nó nhảy thẳng vào giữa và ảnh bị nháy. Giờ cùng một thẻ trượt từ bên vào giữa, ảnh không tải lại.
 - **Hiệu ứng mới:**
