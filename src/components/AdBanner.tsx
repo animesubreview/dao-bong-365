@@ -180,33 +180,43 @@ export default function AdBanner({ position, className = '', inHeader = false }:
   }
 
   // ── Banner catfish (sticky) dính cuối màn hình — mọi trang, cả PC lẫn Mobile.
+  // PC: mỗi banner cao tối đa 90px (chuẩn 728×90), cả khối tối đa 38% màn hình (dư thì cuộn) →
+  // không bao giờ che hết màn hình và nút X luôn nằm trong vùng nhìn thấy.
   if (position === 'sticky') {
     if (allClosed) return null;
+    const mediaCls = 'block w-full h-auto max-h-16 sm:max-h-20 md:max-h-[90px] md:w-auto md:max-w-full mx-auto object-contain cursor-pointer';
     return (
-      <div className={`fixed inset-x-0 bottom-[64px] md:bottom-0 z-[45] flex justify-center px-2.5 pb-1 md:px-4 md:pb-3 pointer-events-none ${className}`}>
-        <div className="relative w-full md:w-[94%] md:max-w-[760px] pointer-events-auto">
+      <div className={`fixed inset-x-0 bottom-[64px] md:bottom-0 z-[45] flex justify-center px-2.5 pb-1 md:px-4 md:pb-2 pointer-events-none ${className}`}>
+        <div className="relative w-full md:w-[min(94vw,728px)] pointer-events-auto">
           <button
             onClick={() => setAllClosed(true)}
-            className="absolute -top-3 right-1 md:-top-3.5 md:right-0 z-10 w-6 h-6 md:w-7 md:h-7 bg-black/80 hover:bg-black rounded-full flex items-center justify-center border border-slate-600/60 shadow-md"
-            title="Đóng tất cả quảng cáo"
+            className="absolute -top-3 right-1 md:top-1.5 md:right-1.5 z-10 w-6 h-6 md:w-7 md:h-7 bg-black/80 hover:bg-red-600 rounded-full flex items-center justify-center border border-white/25 shadow-md transition-colors"
+            title="Đóng tất cả quảng cáo" aria-label="Đóng quảng cáo"
           >
             <X size={14} className="text-white" />
           </button>
-          <div className="flex flex-col w-full divide-y divide-slate-800 border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)]">
+          <div className="flex flex-col w-full md:max-h-[38vh] md:overflow-y-auto divide-y divide-slate-800 border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)]"
+            style={{ scrollbarWidth: 'thin' }}>
             {visible.map(banner => (
-              <div key={banner.id} className="relative w-full bg-black/95 md:bg-black overflow-hidden">
+              <div key={banner.id} className="relative group w-full shrink-0 bg-black/95 md:bg-black overflow-hidden">
                 <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="flex items-center justify-center w-full">
                   {banner.mediaType === 'mp4' ? (
-                    <video src={banner.mediaUrl} autoPlay loop muted playsInline className="w-full h-auto max-h-16 sm:max-h-20 md:max-h-none object-contain cursor-pointer" />
+                    <video src={banner.mediaUrl} autoPlay loop muted playsInline className={mediaCls} />
                   ) : (
                     <img
                       src={banner.mediaUrl}
                       alt={banner.title || 'Quảng cáo'}
-                      className="w-full h-auto max-h-16 sm:max-h-20 md:max-h-none object-contain cursor-pointer"
+                      className={mediaCls}
                       onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                     />
                   )}
                 </a>
+                {visible.length > 1 && (
+                  <button onClick={() => dismiss(banner.id)} title="Đóng banner này"
+                    className="hidden md:flex absolute top-1.5 left-1.5 w-5 h-5 bg-black/70 hover:bg-black rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <X size={11} className="text-white" />
+                  </button>
+                )}
               </div>
             ))}
           </div>

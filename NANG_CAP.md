@@ -12,6 +12,12 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.10 Sửa banner catfish trên máy tính quá to, mất nút X
+- PC: mỗi banner catfish cao tối đa 90px, khối rộng 728px (chuẩn banner catfish). Cả khối không cao quá 38% màn hình, nhiều banner thì cuộn bên trong.
+- Nút X "Đóng tất cả" chuyển vào góc trên bên phải bên trong khối, luôn nhìn thấy và bấm được, rê chuột vào thì đỏ. Khi có nhiều banner, rê chuột vào từng banner sẽ hiện thêm nút X nhỏ để đóng riêng banner đó.
+- Điện thoại giữ như cũ.
+- Mẹo: ảnh catfish đẹp nhất là ảnh ngang tỉ lệ khoảng 728×90 hoặc 970×90; ảnh vuông/dọc sẽ bị thu nhỏ còn 90px chiều cao.
+
 ## 1.9 Sự kiện Năm Mới: tham gia trên web + Admin chọn người trúng
 - **Nút "Tham gia ngay" ghi danh thẳng trên web** bằng tài khoản Đảo Phim, mỗi tài khoản 1 lần:
   - Chưa đăng nhập: nút đổi thành **"Đăng nhập để tham gia"** và đưa sang trang đăng nhập.
