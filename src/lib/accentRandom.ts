@@ -31,9 +31,22 @@ const XMAS_PALETTE: [string, string][] = [
   ['#fb7185', '#facc15'], // hồng đỏ → vàng
 ];
 
+// Mùa Năm Mới: vàng kim – tím hoàng gia – hồng pháo hoa – xanh lơ ánh bạc
+const NY_PALETTE: [string, string][] = [
+  ['#ffd166', '#f472b6'], // vàng kim → hồng
+  ['#fde68a', '#c084fc'], // champagne → tím
+  ['#fbbf24', '#fff7d6'], // vàng → ánh kim
+  ['#f472b6', '#a78bfa'], // hồng → tím
+  ['#67e8f9', '#ffd166'], // ánh bạc xanh → vàng
+  ['#fb923c', '#fde047'], // pháo hoa cam → vàng
+  ['#e879f9', '#ffd166'], // tím hồng → vàng
+  ['#ffe4a8', '#fb7185'], // champagne → hồng đỏ
+];
+
 let last = -1;
 function pick(): [string, string] {
-  const list = document.documentElement.classList.contains('dp-xmas') ? XMAS_PALETTE : PALETTE;
+  const cl = document.documentElement.classList;
+  const list = cl.contains('dp-ny') ? NY_PALETTE : cl.contains('dp-xmas') ? XMAS_PALETTE : PALETTE;
   let i = Math.floor(Math.random() * list.length);
   if (i === last) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
   last = i;

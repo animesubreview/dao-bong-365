@@ -6,11 +6,13 @@
    ════════════════════════════════════════════════════════════════════ */
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, MonitorPlay, Clapperboard, LayoutGrid, Tv, Users, Library, Music2, BookOpen, Smartphone, TreePine } from 'lucide-react';
+import { Home, MonitorPlay, Clapperboard, LayoutGrid, Tv, Users, Library, Music2, BookOpen, Smartphone, TreePine, PartyPopper } from 'lucide-react';
 import { useXmas, SantaHat, XMAS_TOPIC_PATH } from './Xmas';
+import { useNySeason, PartyHat, NY_TOPIC_PATH } from './NewYear';
 
-type RailItem = { to: string; label: string; Icon: typeof Home; match?: (p: string) => boolean; xmas?: boolean };
+type RailItem = { to: string; label: string; Icon: typeof Home; match?: (p: string) => boolean; xmas?: boolean; ny?: boolean };
 const XMAS_ITEM: RailItem = { to: XMAS_TOPIC_PATH, label: 'Giáng Sinh', Icon: TreePine, xmas: true };
+const NY_ITEM: RailItem = { to: NY_TOPIC_PATH, label: 'Năm Mới', Icon: PartyPopper, ny: true };
 
 const ITEMS: RailItem[] = [
   { to: '/', label: 'Trang chủ', Icon: Home, match: (p: string) => p === '/' },
@@ -30,21 +32,23 @@ export default function SideRail() {
   const { pathname } = useLocation();
   const show = !HIDE.some(h => pathname.startsWith(h));
   const { season: xmas } = useXmas();
+  const { season: ny } = useNySeason();
   // Mùa Noel: thêm mục "Giáng Sinh" ngay dưới Trang chủ
-  const items = xmas ? [ITEMS[0], XMAS_ITEM, ...ITEMS.slice(1)] : ITEMS;
+  const items = ny ? [ITEMS[0], NY_ITEM, ...ITEMS.slice(1)] : xmas ? [ITEMS[0], XMAS_ITEM, ...ITEMS.slice(1)] : ITEMS;
   useEffect(() => {
     document.documentElement.classList.toggle('has-rail', show);
     return () => document.documentElement.classList.remove('has-rail');
   }, [show]);
   if (!show) return null;
   return (
-    <nav className={`af-rail ${xmas ? 'is-xmas' : ''}`} aria-label="Lối tắt">
+    <nav className={`af-rail ${xmas ? 'is-xmas' : ''} ${ny ? 'is-ny' : ''}`} aria-label="Lối tắt">
       {items.map(it => {
         const on = it.match ? it.match(pathname) : pathname.startsWith(it.to);
         return (
-          <Link key={it.to} to={it.to} className={`af-rail-item ${on ? 'is-on' : ''} ${it.xmas ? 'is-xmas-item' : ''}`} aria-current={on ? 'page' : undefined} title={it.label}>
+          <Link key={it.to} to={it.to} className={`af-rail-item ${on ? 'is-on' : ''} ${it.xmas ? 'is-xmas-item' : ''} ${it.ny ? 'is-ny-item' : ''}`} aria-current={on ? 'page' : undefined} title={it.label}>
             <span className="relative">
               {xmas && on && <SantaHat className="xmas-hat rail-hat" />}
+              {ny && on && <PartyHat className="ny-hat rail-hat" />}
               <it.Icon size={20} strokeWidth={on ? 2.3 : 1.9} />
             </span>
             <span>{it.label}</span>

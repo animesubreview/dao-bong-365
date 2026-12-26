@@ -18,6 +18,7 @@ import AccountMenu from './AccountMenu';
 import LanguagePicker from './LanguagePicker';
 import { useLang } from '../lib/i18n';
 import { XmasLights, SnowToggle, useXmas, XMAS_TOPIC_PATH } from './v2/Xmas';
+import { useNySeason, NyLogo, NyGarland, NyFxToggle, NyHeaderCountdown, NY_TOPIC_PATH } from './v2/NewYear';
 import { logout, onAuthChange, getUserProfile, UserProfile } from '../lib/auth';
 import { createWatchRoom } from '../lib/watchRoom';
 import { useCommunityConfig } from '../lib/communityRoom';
@@ -47,7 +48,9 @@ export const NOEL_LOGO_WEBP = '/assets/logo-daophim-noel.webp';
 function Logo({ settings }: { settings: any }) {
   const name: string = settings.siteName || 'ĐẢO PHIM';
   const { season: xmas } = useXmas();
+  const { season: ny } = useNySeason();
 
+  if (ny) return <NyLogo src={SITE_LOGO_URL} alt={name} className="h-9" />;
   if (xmas) {
     return (
       <picture className="relative flex items-center">
@@ -82,6 +85,7 @@ export const COUNTRIES = [
 
 export default function Header() {
   const { season: xmasSeason } = useXmas();
+  const { season: nySeason } = useNySeason();
   const [session, setSession] = useState<UserProfile | null>(null);
   const communityCfg = useCommunityConfig();
   const communityCfgRef = React.useRef(communityCfg);
@@ -223,6 +227,12 @@ export default function Header() {
 
           {/* Menu chính (PC) */}
           <nav ref={navMenuRef} className="hidden lg:flex items-center gap-0.5 xl:gap-1 ml-2 xl:ml-4 shrink-0" aria-label="Menu chính">
+            {nySeason && (
+              <Link to={NY_TOPIC_PATH} aria-current={location.pathname.startsWith(NY_TOPIC_PATH) ? 'page' : undefined}
+                className={cn('v2-nav-link v2-nav-ny relative', location.pathname.startsWith(NY_TOPIC_PATH) && 'is-on')}>
+                <span aria-hidden>🎆</span> Năm Mới
+              </Link>
+            )}
             {xmasSeason && (
               <Link to={XMAS_TOPIC_PATH} aria-current={location.pathname.startsWith(XMAS_TOPIC_PATH) ? 'page' : undefined}
                 className={cn('v2-nav-link v2-nav-xmas relative', location.pathname.startsWith(XMAS_TOPIC_PATH) && 'is-on')}>
@@ -238,7 +248,7 @@ export default function Header() {
               const on = location.pathname.startsWith(l.to);
               return (
                 <Link key={l.to} to={l.to} aria-current={on ? 'page' : undefined}
-                  className={cn('v2-nav-link relative', on && 'is-on', l.wide && 'hidden min-[1760px]:inline-flex', l.xxl && 'hidden min-[1600px]:inline-flex', l.xl && 'hidden xl:inline-flex')}>
+                  className={cn('v2-nav-link relative', on && 'is-on', l.wide && 'hidden min-[1760px]:inline-flex', l.xxl && (nySeason || xmasSeason ? 'hidden min-[1760px]:inline-flex' : 'hidden min-[1600px]:inline-flex'), l.xl && 'hidden xl:inline-flex')}>
                   {l.label}
                   {l.isNew && <span className="bh-new bh-new-nav">MỚI</span>}
                 </Link>
@@ -345,7 +355,8 @@ export default function Header() {
             <span className="hidden md:contents"><AppDownloadHeaderButton /></span>
             <span className="hidden 2xl:contents"><LanguagePicker /></span>
 
-            <button onClick={openThemeStudio} className="v2-hbtn hidden 2xl:flex" aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
+            {/* Mùa lễ có thêm mục trên menu → nút này lùi tới màn hình ≥1760px cho khỏi tràn header */}
+            <button onClick={openThemeStudio} className={cn('v2-hbtn hidden', nySeason || xmasSeason ? 'min-[1760px]:flex' : '2xl:flex')} aria-label="Tuỳ chỉnh giao diện" title="Tuỳ chỉnh giao diện">
               <Palette size={19} />
             </button>
 
@@ -354,7 +365,9 @@ export default function Header() {
               <Gift size={18} />
             </Link>
 
+            {nySeason && <NyHeaderCountdown className="hidden min-[1920px]:inline-flex" />}
             <SnowToggle className="!w-9 !h-9 md:!w-10 md:!h-10" />
+            <NyFxToggle className="!w-9 !h-9 md:!w-10 md:!h-10" />
 
             <span className="v2-hbtn-wrap hidden md:contents"><MessengerButton /></span>
 
@@ -384,6 +397,7 @@ export default function Header() {
           </div>
         </div>
         {xmasSeason && <XmasLights className="absolute left-0 right-0 top-full" />}
+        {nySeason && <NyGarland className="absolute left-0 right-0 top-full" />}
       </header>
       </div>
 

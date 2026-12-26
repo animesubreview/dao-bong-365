@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════
    Trang trí Noel: tuyết rơi (canvas nhẹ), nón Noel trên logo, dây đèn nháy,
-   nút bật/tắt tuyết. Tự bật trong mùa lễ (1/12 → 10/1), người xem có thể tắt.
+   nút bật/tắt tuyết. Tự bật trong mùa lễ (1/12 → 25/12), người xem có thể tắt.
    ════════════════════════════════════════════════════════════════════ */
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Snowflake } from 'lucide-react';
@@ -9,12 +9,18 @@ import { isLiteDevice } from '../../lib/perf';
 const KEY = 'dp_xmas_snow';          // 'on' | 'off'
 const EVT = 'dp-xmas-change';
 
-/** Mùa Noel: 1/12 → hết 10/1. Thêm ?noel=1 vào link để xem thử ngoài mùa. */
+/** Mùa Noel: 1/12 → hết 25/12 (giờ VN); từ 26/12 chuyển sang giao diện Năm Mới (NewYear.tsx).
+ *  Thêm ?noel=1 vào link để xem thử ngoài mùa. */
 export function isXmasSeason(d = new Date()): boolean {
-  try { if (new URLSearchParams(location.search).get('noel') === '1') sessionStorage.setItem('dp_noel_force', '1'); } catch {}
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('noel') === '1') { sessionStorage.setItem('dp_noel_force', '1'); sessionStorage.removeItem('dp_ny_force'); }
+    if (q.get('namMoi') === '1' || q.get('namoi') === '1') sessionStorage.removeItem('dp_noel_force');
+  } catch {}
   try { if (sessionStorage.getItem('dp_noel_force') === '1') return true; } catch {}
-  const m = d.getMonth(), day = d.getDate();
-  return m === 11 || (m === 0 && day <= 10);
+  try { if (sessionStorage.getItem('dp_ny_force') === '1') return false; } catch {}
+  const vn = new Date(d.getTime() + 7 * 3600_000);
+  return vn.getUTCMonth() === 11 && vn.getUTCDate() <= 25;
 }
 
 function readSnow(): boolean {

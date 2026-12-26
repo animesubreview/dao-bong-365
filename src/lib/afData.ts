@@ -37,6 +37,7 @@ export const TOPIC_DEFS: TopicDef[] = [
   { slug: 'viet-nam', title: 'Phim Việt Nam', c: '#c53b3b', desc: 'Điện ảnh và phim bộ Việt', query: { kind: 'filter', country: 'viet-nam' } },
   { slug: 'exclusive-vietsub', title: 'Vietsub Độc Quyền', c: '#7c4dd8', desc: 'Phim Vietsub mới nhất', query: { kind: 'filter', type: 'phim-vietsub' } },
   { slug: 'featured-pick', title: 'Phim Hay Tuyển Chọn', c: '#c2477a', desc: 'Phim lẻ đáng xem', query: { kind: 'filter', type: 'phim-le' } },
+  { slug: 'nam-moi', title: 'Phim Năm Mới', c: '#b7791f', desc: 'Phim giao thừa, năm mới, Tết sum vầy', query: { kind: 'search', q: 'Năm Mới' } },
   { slug: 'giang-sinh', title: 'Phim Giáng Sinh', c: '#c53b3b', desc: 'Phim Noel ấm áp cho mùa lễ hội', query: { kind: 'search', q: 'Giáng Sinh' } },
 ];
 export const topicBySlug = (s?: string) => TOPIC_DEFS.find(t => t.slug === s);

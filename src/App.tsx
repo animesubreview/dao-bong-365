@@ -71,6 +71,7 @@ import { startAccentRandom } from './lib/accentRandom';
 import QuickView from './components/v2/QuickView';
 import { Toaster } from './components/v2/kit';
 import { Snowfall } from './components/v2/Xmas';
+import { NewYearFx } from './components/v2/NewYear';
 
 // Màn hình chờ giờ là HTML/CSS tĩnh trong index.html (#dp-splash) → hiện ngay từ byte đầu tiên,
 // tự biến mất khi React vẽ xong. Không còn bắt người xem chờ cố định 2,95 giây như trước.
@@ -258,6 +259,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         <SafeZone name="QuickView"><QuickView /></SafeZone>
         <SafeZone name="Toaster"><Toaster /></SafeZone>
         <SafeZone name="Snowfall"><Snowfall /></SafeZone>
+        <SafeZone name="NewYearFx"><NewYearFx /></SafeZone>
         <SafeZone name="SocialHub"><SocialHub /></SafeZone>
         <SafeZone name="AppUtilities"><AppUtilities /></SafeZone>
         <SafeZone name="MovieAssistant"><Suspense fallback={null}><MovieAssistant /></Suspense></SafeZone>

@@ -16,6 +16,7 @@ import { episodeLabel, historyWatchLink } from '../../lib/watchHistory';
 import { cdn, dec, hImg, vImg, stripHtml, getDetailCached, detailPath, toast } from './kit';
 import { openQuickView } from './QuickView';
 import { useXmas } from './Xmas';
+import { useNySeason } from './NewYear';
 
 const DURATION = 8000;
 
@@ -62,6 +63,7 @@ export default function Hero({ movies }: { movies: Movie[] }) {
   const n = items.length;
   const isMobile = useIsMobile();
   const { season: xmas } = useXmas();
+  const { season: ny } = useNySeason();
 
   const go = useCallback((i: number) => { if (!n) return; setIdx(((i % n) + n) % n); setTick(t => t + 1); }, [n]);
 
@@ -176,7 +178,7 @@ export default function Hero({ movies }: { movies: Movie[] }) {
           {synopsis && <p className="text-white/80 text-[15px] leading-relaxed mt-4 line-clamp-3 max-w-[600px]">{synopsis}</p>}
 
           <div className="flex items-center gap-3 mt-6">
-            <Link to={playTo} className={`af-play ${xmas ? 'xmas-cap' : ''}`} aria-label={resume ? `Xem tiếp ${episodeLabel(resume)}` : 'Xem ngay'} title={resume ? `Xem tiếp ${episodeLabel(resume)}` : 'Xem ngay'}>
+            <Link to={playTo} className={`af-play ${xmas ? 'xmas-cap' : ''} ${ny ? 'ny-cap' : ''}`} aria-label={resume ? `Xem tiếp ${episodeLabel(resume)}` : 'Xem ngay'} title={resume ? `Xem tiếp ${episodeLabel(resume)}` : 'Xem ngay'}>
               <Play size={26} className="fill-current ml-1" />
             </Link>
             <div className="af-pillgroup">
@@ -270,6 +272,7 @@ function MobileHero({ rootRef, items, idx, go, cur, synopsis, lang, playTo, resu
 }) {
   const n = items.length;
   const { season } = useXmas();
+  const { season: nySeason } = useNySeason();
   const [drag, setDrag] = useState(0);            // độ lệch khi kéo, tính theo % chiều rộng thẻ
   const st = useRef<{ x: number; y: number; w: number; t?: number; lock?: 'x' | 'y' } | null>(null);
   const moved = useRef(false);
@@ -361,7 +364,7 @@ function MobileHero({ rootRef, items, idx, go, cur, synopsis, lang, playTo, resu
           <p className="text-[14.5px] text-white/55 font-semibold mt-1 line-clamp-1">{dec(cur.origin_name)}</p>
         )}
         <div className="grid grid-cols-2 gap-3 mt-4">
-          <Link to={playTo} className={`v2-btn-primary h-[50px] !rounded-2xl text-[16px] ${season ? 'xmas-cap' : ''}`}>
+          <Link to={playTo} className={`v2-btn-primary h-[50px] !rounded-2xl text-[16px] ${season ? 'xmas-cap' : ''} ${nySeason ? 'ny-cap' : ''}`}>
             <Play size={19} className="fill-current" /> {resume ? 'Xem tiếp' : 'Xem phim'}
           </Link>
           {cur.isManual ? (

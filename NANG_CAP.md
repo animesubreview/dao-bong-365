@@ -12,6 +12,30 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.11 Giao diện mùa Năm Mới 2027 (thay cho Noel)
+- **Tự đổi mùa theo giờ Việt Nam:** Noel từ 1/12 tới hết **25/12**; giao diện **Năm Mới** từ **26/12 tới hết 15/1**; sau đó về giao diện thường. Xem thử ngoài mùa: thêm `?namMoi=1` (năm mới) hoặc `?noel=1` (Noel) vào link.
+- **Pháo giấy vàng kim** rơi khắp màn hình thay cho tuyết: giấy màu vàng, hồng, tím, xanh lơ lật bay cùng sao lấp lánh. Từ phút cuối giao thừa tới hết 3/1, thêm **pháo hoa** nổ thưa ở nửa trên màn hình.
+  - Nút ✨ trên header để người xem tắt/bật hiệu ứng.
+  - Máy yếu tự giảm số hạt; ai bật "giảm chuyển động" thì không chạy hiệu ứng.
+- **Logo:** mũ tiệc vàng kim đung đưa trên biểu tượng và nhãn **2027** lấp lánh, cả trên header lẫn footer.
+- **Header:**
+  - Dây sao lấp lánh dưới header thay cho dây đèn Noel.
+  - Mục **🎆 Năm Mới** trên menu, có vệt sáng chạy qua.
+  - **Đồng hồ đếm ngược** viền vàng–hồng–tím (màn hình ≥1920px), bấm vào mở popup sự kiện. 60 giây cuối đồng hồ nhấp nháy đỏ, sau giao thừa đổi thành **"Happy 2027"**.
+- **Poster lớn (máy tính):** chữ **2027** vàng kim mờ khổng lồ ở góc phải và ánh sáng pháo hoa. Nút xem phim có vòng sáng vàng–hồng.
+- **Trang chủ:**
+  - Tab **🎆 Năm Mới 2027**, ô chủ đề "Phim Năm Mới" vàng–tím có sao.
+  - Hàng phim mới **"🎆 Phim Năm Mới"** gộp các từ khoá Năm Mới / New Year / Giao Thừa / Tết.
+  - Trang chủ đề mới `/chu-de/nam-moi`.
+- **Toàn web:**
+  - Mép poster có viền vàng kim sáng.
+  - Chữ nhấn tiêu đề có ngôi sao ✦ lấp lánh và đổi sang bảng màu vàng kim – tím – hồng.
+  - Thanh bên trái có mục "Năm Mới" và mũ tiệc trên mục đang chọn.
+  - Thanh điều hướng dưới (điện thoại) có dây sao, viền vàng và mũ tiệc.
+- **Footer:** viền sáng vàng–hồng–tím và lời chúc "Đảo Phim chúc bạn năm mới 2027 an khang, thịnh vượng, xem phim thả ga!". Bấm vào lời chúc mở popup sự kiện.
+- **Sửa tràn header trên máy tính:** từ hồi Noel, mục theo mùa làm header tràn ở màn hình 1536–1600px, mất nút Đăng nhập. Trong mùa lễ, ô tìm kiếm hẹp lại một chút, và mục "Song Ngữ" cùng nút "Tuỳ chỉnh giao diện" chỉ hiện từ 1760px. Đã kiểm tra từ 1280 tới 2560px.
+- Code: `src/components/v2/NewYear.tsx`, khối CSS "MÙA NĂM MỚI 2027" cuối `src/index.css`.
+
 ## 1.10 Sửa banner catfish trên máy tính quá to, mất nút X
 - PC: mỗi banner catfish cao tối đa 90px, khối rộng 728px (chuẩn banner catfish). Cả khối không cao quá 38% màn hình, nhiều banner thì cuộn bên trong.
 - Nút X "Đóng tất cả" chuyển vào góc trên bên phải bên trong khối, luôn nhìn thấy và bấm được, rê chuột vào thì đỏ. Khi có nhiều banner, rê chuột vào từng banner sẽ hiện thêm nút X nhỏ để đóng riêng banner đó.

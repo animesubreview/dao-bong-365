@@ -10,6 +10,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, Tv, Library, BookOpen, CircleUserRound } from 'lucide-react';
 import { useSocial } from '../lib/social';
 import { useXmas, SantaHat, XmasLights } from './v2/Xmas';
+import { useNySeason, PartyHat, NyGarland } from './v2/NewYear';
 
 type Item = { to: string; label: string; Icon: typeof Home; match: (p: string) => boolean; center?: boolean };
 
@@ -26,6 +27,7 @@ export default function MobileBottomNav() {
   const navigate = useNavigate();
   const social = useSocial();
   const { season: xmas } = useXmas();
+  const { season: ny } = useNySeason();
   // Thanh điều hướng dưới luôn hiện ở MỌI trang (kể cả trang xem phim, tin nhắn) và không tự ẩn khi cuộn.
 
   const active = ITEMS.findIndex(i => i.match(pathname));
@@ -40,11 +42,12 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Điều hướng chính"
-      className={`v2-dock-wrap af-dock md:hidden ${xmas ? 'is-xmas' : ''}`}
+      className={`v2-dock-wrap af-dock md:hidden ${xmas ? 'is-xmas' : ''} ${ny ? 'is-ny' : ''}`}
     >
       <div className="v2-dock">
         {/* Mùa Noel: tuyết đọng trên mép thanh (CSS) + dây đèn nháy + nón Noel trên mục đang chọn */}
         {xmas && <XmasLights n={11} className="dock-lights" />}
+        {ny && <NyGarland n={12} className="dock-garland" />}
         {active >= 0 && !ITEMS[active].center && (
           <span className="v2-dock-glow" style={{ transform: `translateX(${active * 100}%)` }} aria-hidden />
         )}
@@ -62,6 +65,7 @@ export default function MobileBottomNav() {
               className={`v2-dock-item ${on ? 'is-on' : ''}`}>
               <span className="relative">
                 {xmas && on && <SantaHat className="xmas-hat dock-hat" />}
+                {ny && on && <PartyHat className="ny-hat dock-hat" />}
                 <it.Icon size={21} strokeWidth={on ? 2.5 : 2} />
                 {it.to === '/profile' && badge > 0 && <span className="v2-dock-badge">{badge > 9 ? '9+' : badge}</span>}
               </span>
