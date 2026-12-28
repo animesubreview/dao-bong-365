@@ -9,6 +9,7 @@ import {
 } from './auth-compat';
 import { doc, getDoc, collection, getDocs } from './firestore-compat';
 import { auth, db } from './firebase';
+import { supabase } from './supabase';
 import { setDoc, updateDoc, deleteDoc } from './firestoreGuard';
 
 export interface UserProfile {
@@ -246,28 +247,20 @@ export async function setUserRole(uid: string, role: 'user' | 'admin') {
 }
 
 // ─── Admin: cộng/trừ số dư tài khoản ─────────────────────────────────────────
+// Chạy trên máy chủ Supabase (hàm admin_adjust_balance trong supabase_admin_balance.sql):
+// kiểm tra người gọi là admin, khoá dòng, cộng/trừ + ghi lịch sử giao dịch trong 1 lần.
 export async function addUserBalance(uid: string, amount: number, note: string = '') {
-  const snap = await getDoc(doc(db, 'users', uid));
-  if (!snap.exists()) throw new Error('User not found');
-  const current = (snap.data().balance as number) || 0;
-  const newBalance = current + amount;
-  await updateDoc(doc(db, 'users', uid), { balance: newBalance });
-
-  // Ghi lịch sử giao dịch
-  const txRef = doc(collection(db, 'transactions'));
-  await setDoc(txRef, {
-    id: txRef.id,
-    uid,
-    type: amount >= 0 ? 'admin_add' : 'admin_deduct',
-    amount,
-    balanceBefore: current,
-    balanceAfter: newBalance,
-    note: note || (amount >= 0 ? 'Admin cộng tiền' : 'Admin trừ tiền'),
-    createdAt: Date.now(),
-    status: 'success',
-  });
-
-  return newBalance;
+  if (!getCurrentUser()) throw new Error('Bạn cần đăng nhập web bằng tài khoản admin rồi mới cộng/trừ tiền được.');
+  const { data, error } = await supabase.rpc('admin_adjust_balance', { p_uid: uid, p_amount: Math.trunc(amount), p_note: note || '' });
+  if (error) {
+    const m = `${error.message || ''} ${(error as any).code || ''}`;
+    if (/NOT_ADMIN|42501/.test(m)) throw new Error('Tài khoản đang đăng nhập không có quyền admin. Hãy đăng nhập web bằng tài khoản admin.');
+    if (/NEGATIVE_BALANCE/.test(m)) throw new Error('Số dư không đủ để trừ.');
+    if (/USER_NOT_FOUND/.test(m)) throw new Error('Không tìm thấy thành viên này.');
+    if (/PGRST202|Could not find the function|admin_adjust_balance/.test(m)) throw new Error('Chưa cài hàm cộng tiền trên Supabase: mở SQL Editor, chạy file supabase_admin_balance.sql rồi thử lại.');
+    throw new Error(error.message || 'Không cập nhật được số dư');
+  }
+  return Number(data) || 0;
 }
 
 // ─── Lấy lịch sử giao dịch của user ─────────────────────────────────────────

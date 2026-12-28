@@ -12,6 +12,22 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.13 Sửa lỗi cộng/trừ tiền thành viên + chặn tự cộng tiền
+- **Lỗi cũ:** quy tắc bảo mật của Supabase chỉ cho mỗi người sửa hồ sơ của **chính mình**. Admin cộng tiền cho người khác thì Supabase lặng lẽ bỏ qua: web vẫn báo "✅ Đã cộng" nhưng số dư vẫn **0 đ**. Khoá/mở khoá, cấp quyền admin, xoá thành viên cũng bị y như vậy.
+- **Lỗ hổng cũ:** ngược lại, người dùng lại **tự sửa được số dư và quyền admin của chính mình** qua trình duyệt.
+- **Đã sửa:**
+  - File mới **`supabase_admin_balance.sql`** — ⚠️ **phải chạy 1 lần** trong Supabase → SQL Editor:
+    - Tài khoản có quyền **admin** được sửa/xoá hồ sơ thành viên khác.
+    - Hàm cộng/trừ tiền chạy trên máy chủ (`admin_adjust_balance`): kiểm tra người gọi là admin, khoá dòng để bấm nhanh không lệch số, không cho trừ âm, cộng tiền và ghi lịch sử giao dịch cùng lúc.
+    - Chặn người thường tự **tăng** số dư, tự đổi quyền, tự mở khoá (vẫn được trừ tiền của mình khi mua VIP). Hồ sơ mới tạo luôn bắt đầu với 0 đ, quyền thường.
+    - Máy chủ nạp thẻ (dùng service_role) vẫn cộng tiền bình thường.
+  - Web: nút Cộng/Trừ tiền gọi hàm trên. Lỗi báo rõ bằng tiếng Việt: chưa đăng nhập, tài khoản không phải admin, số dư không đủ, chưa chạy file SQL.
+  - Mọi lệnh sửa/xoá dữ liệu bị Supabase chặn giờ **báo lỗi thật** thay vì báo thành công sai.
+  - Mục Thành viên có dòng trạng thái "Đang đăng nhập web bằng … (Admin)" hoặc cảnh báo nếu tài khoản đang đăng nhập không phải admin.
+- **Cách dùng:** chạy file SQL 1 lần, rồi **đăng nhập web bằng tài khoản có quyền Admin**, sau đó vào trang quản trị để cộng/trừ tiền.
+  - Chưa có tài khoản admin nào: cuối file SQL có sẵn 1 dòng mẫu (bỏ dấu `--`, thay tên tài khoản) để cấp quyền admin.
+- Đã chạy thử file SQL trên PostgreSQL 16 thật với mọi tình huống: admin cộng/trừ, người thường tự cộng tiền, người thường gọi hàm admin, khách chưa đăng nhập, máy chủ nạp thẻ, xoá hồ sơ.
+
 ## 1.12 Sửa danh sách thành viên chỉ hiện tối đa 1000 người
 - Nguyên nhân: mỗi lần đọc, Supabase chỉ trả tối đa **1000 dòng**, mà hàm đọc dữ liệu dùng chung không chia trang, nên mọi danh sách quá 1000 dòng đều bị cắt.
 - Đã sửa ở hàm dùng chung (`getDocs` trong `src/lib/firestore-compat.ts`): tự tải lần lượt từng trang 1000 dòng cho tới hết, sắp theo thứ tự cố định nên không trùng, không sót. Mọi bảng khác dùng hàm này (phim thủ công, thông báo…) cũng hết bị cắt ở 1000.

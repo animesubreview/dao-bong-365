@@ -179,17 +179,28 @@ export async function addDoc(coll: CollectionReference, data: any) {
 export async function updateDoc(ref: DocumentReference, data: any) {
   const cur = await getDoc(ref);
   const merged = applyMerge(cur.exists() ? cur.data() : {}, data);
-  const { error } = await supabase.from('firestore_docs')
+  const { data: changed, error } = await supabase.from('firestore_docs')
     .update({ data: merged, updated_at: new Date().toISOString() })
-    .eq('collection_path', ref.path).eq('doc_id', ref.id);
+    .eq('collection_path', ref.path).eq('doc_id', ref.id).select('doc_id');
   if (error) throw error;
+  // Supabase KHÔNG báo lỗi khi quy tắc bảo mật (RLS) chặn lệnh sửa — chỉ trả về 0 dòng.
+  // Trước đây web vẫn báo "thành công" dù dữ liệu không đổi (vd Admin cộng tiền / khoá thành viên).
+  if (!changed || !changed.length) {
+    throw Object.assign(new Error(cur.exists()
+      ? 'permission denied: không có quyền sửa dữ liệu này (cần đăng nhập đúng tài khoản / tài khoản admin)'
+      : 'No document to update'), { code: cur.exists() ? '42501' : 'not-found' });
+  }
   refreshPollers(ref.path);
 }
 
 export async function deleteDoc(ref: DocumentReference) {
-  const { error } = await supabase.from('firestore_docs').delete()
-    .eq('collection_path', ref.path).eq('doc_id', ref.id);
+  const { data: gone, error } = await supabase.from('firestore_docs').delete()
+    .eq('collection_path', ref.path).eq('doc_id', ref.id).select('doc_id');
   if (error) throw error;
+  // Xoá 0 dòng mà tài liệu vẫn còn → bị quy tắc bảo mật chặn (không còn báo "đã xoá" sai nữa)
+  if ((!gone || !gone.length) && (await getDoc(ref)).exists()) {
+    throw Object.assign(new Error('permission denied: không có quyền xoá dữ liệu này (cần đăng nhập tài khoản admin)'), { code: '42501' });
+  }
   refreshPollers(ref.path);
 }
 

@@ -9,7 +9,7 @@ import {
   RefreshCw, Link as LinkIcon, Info, Lock, LogOut, KeyRound,
   Bell, BellPlus, Users, Ban, UserCheck, Clock, Megaphone, MonitorPlay,
   Wallet, PlusCircle, MinusCircle, CreditCard, Wrench, Crown,
-  History, Search, Radio, Trash, Pin, ArrowUp, ArrowDown, Copy, Shuffle, Power, Languages, Tv, Mic, Clapperboard, PartyPopper } from 'lucide-react';
+  History, Search, Radio, Trash, Pin, ArrowUp, ArrowDown, Copy, Shuffle, Power, Languages, Tv, Mic, Clapperboard, PartyPopper, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { getAdBanners, createAdBanner, updateAdBanner, deleteAdBanner, AdBannerData } from '../components/AdBanner';
 import { createPopupAd, updatePopupAd, deletePopupAd, PopupAdData } from '../components/PopupAd';
 import { subscribeTVChannels, saveTVChannel, deleteTVChannel, TVChannel, TV_CATEGORIES } from '../lib/liveTV';
@@ -21,7 +21,7 @@ import { describeFirebaseError, resizeImageToDataUrl } from '../lib/firebaseUtil
 import { db, storage } from '../lib/firebase';
 import { ref as storageRef, uploadBytes, getDownloadURL } from '../lib/storage-compat';
 import { onSnapshot } from '../lib/firestoreGuard';
-import { getAllUsers, banUser as apiBanUser, unbanUser as apiUnbanUser, deleteUserProfile, setUserRole, addUserBalance, UserProfile } from '../lib/auth';
+import { onAuthChange, getUserProfile, getAllUsers, banUser as apiBanUser, unbanUser as apiUnbanUser, deleteUserProfile, setUserRole, addUserBalance, UserProfile } from '../lib/auth';
 import {
   subscribeNotifications, createNotification, deleteNotification, updateNotification,
   SiteNotification,
@@ -174,6 +174,33 @@ function SectionCard({ id, title, icon: Icon, children, color = 'indigo' }: any)
           {children}
         </div>
       )}
+    </div>
+  );
+}
+
+/* Mục Thành viên: cộng/trừ tiền, khoá, cấp quyền chạy bằng TÀI KHOẢN đang đăng nhập web →
+   báo rõ đang đăng nhập ai, có quyền admin không */
+function AdminAccountNotice() {
+  const [st, setSt] = useState<{ loading: boolean; name?: string; admin?: boolean }>({ loading: true });
+  useEffect(() => onAuthChange(async u => {
+    if (!u) { setSt({ loading: false }); return; }
+    const p = await getUserProfile(u.uid);
+    setSt({ loading: false, name: p?.username || u.email || 'tài khoản', admin: p?.role === 'admin' && !p?.isBanned });
+  }), []);
+  if (st.loading) return null;
+  if (st.admin) return (
+    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2">
+      <ShieldCheck size={15} /> Đang đăng nhập web bằng <b className="text-white">{st.name}</b> (Admin) — cộng/trừ tiền, khoá, cấp quyền hoạt động bình thường.
+    </div>
+  );
+  return (
+    <div className="flex items-start gap-2 text-xs font-semibold text-amber-200 bg-amber-500/10 border border-amber-500/40 rounded-xl px-3 py-2.5">
+      <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+      <span>
+        {st.name ? <>Bạn đang đăng nhập web bằng <b className="text-white">{st.name}</b> — tài khoản này <b>không có quyền admin</b>.</> : <>Bạn <b>chưa đăng nhập web</b>.</>}
+        {' '}Để cộng/trừ tiền, khoá hoặc cấp quyền thành viên, hãy <a href="/auth" className="underline text-white">đăng nhập</a> bằng tài khoản có quyền Admin
+        (và chạy file <code className="text-white">supabase_admin_balance.sql</code> trên Supabase 1 lần).
+      </span>
     </div>
   );
 }
@@ -357,19 +384,21 @@ function MembersSection({ onToast }: { onToast: (msg: string, t: 'success' | 'er
     const newRole = u.role === 'admin' ? 'user' : 'admin';
     const label = newRole === 'admin' ? 'cấp quyền Admin' : 'thu hồi quyền Admin';
     if (!confirm(`Bạn muốn ${label} cho ${u.username}?`)) return;
-    await setUserRole(u.uid, newRole);
-    onToast(`Đã ${label} cho ${u.username}`, 'success');
+    try { await setUserRole(u.uid, newRole); onToast(`Đã ${label} cho ${u.username}`, 'success'); }
+    catch (e: any) { onToast('Lỗi: ' + (e?.message || 'không đổi được quyền'), 'error'); }
     refresh();
   };
   const handleBan = async (u: UserProfile) => {
-    if (u.isBanned) { await apiUnbanUser(u.uid); onToast(`Đã mở khóa ${u.username}`, 'success'); }
-    else { await apiBanUser(u.uid); onToast(`Đã khóa ${u.username}`, 'success'); }
+    try {
+      if (u.isBanned) { await apiUnbanUser(u.uid); onToast(`Đã mở khóa ${u.username}`, 'success'); }
+      else { await apiBanUser(u.uid); onToast(`Đã khóa ${u.username}`, 'success'); }
+    } catch (e: any) { onToast('Lỗi: ' + (e?.message || 'không khoá/mở khoá được'), 'error'); }
     refresh();
   };
   const handleDelete = async (u: UserProfile) => {
     if (!confirm(`Xóa tài khoản ${u.username}?`)) return;
-    await deleteUserProfile(u.uid);
-    onToast(`Đã xóa ${u.username}`, 'success');
+    try { await deleteUserProfile(u.uid); onToast(`Đã xóa ${u.username}`, 'success'); }
+    catch (e: any) { onToast('Lỗi: ' + (e?.message || 'không xoá được'), 'error'); }
     refresh();
   };
 
@@ -408,6 +437,7 @@ function MembersSection({ onToast }: { onToast: (msg: string, t: 'success' | 'er
   return (
     <SectionCard title="Quản lý thành viên" icon={Users} color="indigo">
       <div className="flex flex-col gap-4">
+        <AdminAccountNotice />
         <div className="flex items-center justify-between flex-wrap gap-2">
           <p className="text-sm text-slate-400">
             Tổng: <span className="text-white font-bold">{users.length}</span> thành viên
