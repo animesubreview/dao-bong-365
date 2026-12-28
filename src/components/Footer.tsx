@@ -74,7 +74,7 @@ export default function Footer() {
           {/* Thương hiệu */}
           <div className="flex flex-col items-start gap-4">
             {ny ? (
-              <NyLogo src="/assets/logo-daophim.png" alt={siteName} className="h-12" big />
+              <NyLogo alt={siteName} className="h-14 md:h-16" big />
             ) : xmas ? (
               <picture>
                 <source srcSet="/assets/logo-daophim-noel.webp" type="image/webp" />

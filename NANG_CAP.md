@@ -12,6 +12,23 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.14 Logo Tết hoa mai + hoa mai rơi + banner catfish PC hiện đủ
+- **Logo mới** (`public/assets/logo-daophim-tet.png` / `.webp`): đã tách nền đen thành trong suốt, đặt lên mọi nền đều đẹp.
+  - Header: cao 40px trên điện thoại, 48px trên máy tính. Footer: logo lớn.
+  - Logo tự hiện trong mùa Năm Mới & Tết, hết mùa tự về logo thường.
+- **Hiệu ứng hoa mai rơi** thay pháo giấy: bông mai 5 cánh vàng có nhuỵ, cánh mai lẻ chao lật trong gió, ánh sao vàng lấp lánh.
+  - Hình hoa vẽ sẵn một lần rồi chỉ dán lại, nên nhẹ máy.
+  - Máy yếu thì giảm số hoa; tự dừng khi chuyển tab.
+  - Nút ✨ trên header bật/tắt hoa mai rơi.
+- **Pháo hoa:** nổ thưa dịp giao thừa dương lịch (1–3/1) và đêm giao thừa + mùng 1–3 Tết Nguyên Đán (5/2 23h → 8/2/2027).
+- **Mùa trang trí kéo dài tới Rằm tháng Giêng:** 26/12 → hết 20/2/2027. Đồng hồ đếm ngược trên header tự ẩn sau 15/1.
+- **Banner catfish trên máy tính:**
+  - Bỏ thanh cuộn: **mọi banner đều hiện ra cùng lúc**.
+  - 1 banner: rộng 728px ở giữa. Từ 2 banner trở lên: xếp **2 cột** cạnh nhau; số lẻ thì banner cuối chiếm trọn hàng.
+  - Chiều cao mỗi banner tự co (tối đa 90px) để cả khối **không quá ~30% màn hình**.
+  - Nút X đóng tất cả luôn nằm trong màn hình; rê chuột vào từng banner có X riêng.
+  - Điện thoại giữ như cũ.
+
 ## 1.13 Sửa lỗi cộng/trừ tiền thành viên + chặn tự cộng tiền
 - **Lỗi cũ:** quy tắc bảo mật của Supabase chỉ cho mỗi người sửa hồ sơ của **chính mình**. Admin cộng tiền cho người khác thì Supabase lặng lẽ bỏ qua: web vẫn báo "✅ Đã cộng" nhưng số dư vẫn **0 đ**. Khoá/mở khoá, cấp quyền admin, xoá thành viên cũng bị y như vậy.
 - **Lỗ hổng cũ:** ngược lại, người dùng lại **tự sửa được số dư và quyền admin của chính mình** qua trình duyệt.
