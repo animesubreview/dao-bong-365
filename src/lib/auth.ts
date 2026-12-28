@@ -171,7 +171,9 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
 export async function getAllUsers(): Promise<UserProfile[]> {
   try {
     const snap = await getDocs(collection(db, 'users'));
-    return snap.docs.map(d => d.data() as UserProfile);
+    // Thành viên mới đăng ký lên đầu
+    return snap.docs.map(d => d.data() as UserProfile).filter(u => u && u.uid)
+      .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
   } catch { return []; }
 }
 

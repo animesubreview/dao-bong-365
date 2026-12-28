@@ -12,6 +12,11 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.12 Sửa danh sách thành viên chỉ hiện tối đa 1000 người
+- Nguyên nhân: mỗi lần đọc, Supabase chỉ trả tối đa **1000 dòng**, mà hàm đọc dữ liệu dùng chung không chia trang, nên mọi danh sách quá 1000 dòng đều bị cắt.
+- Đã sửa ở hàm dùng chung (`getDocs` trong `src/lib/firestore-compat.ts`): tự tải lần lượt từng trang 1000 dòng cho tới hết, sắp theo thứ tự cố định nên không trùng, không sót. Mọi bảng khác dùng hàm này (phim thủ công, thông báo…) cũng hết bị cắt ở 1000.
+- Admin → Thành viên: hiện đủ tổng số, **thành viên mới đăng ký lên đầu**; tìm theo tên/email tìm được trong toàn bộ danh sách.
+
 ## 1.11 Giao diện mùa Năm Mới 2027 (thay cho Noel)
 - **Tự đổi mùa theo giờ Việt Nam:** Noel từ 1/12 tới hết **25/12**; giao diện **Năm Mới** từ **26/12 tới hết 15/1**; sau đó về giao diện thường. Xem thử ngoài mùa: thêm `?namMoi=1` (năm mới) hoặc `?noel=1` (Noel) vào link.
 - **Pháo giấy vàng kim** rơi khắp màn hình thay cho tuyết: giấy màu vàng, hồng, tím, xanh lơ lật bay cùng sao lấp lánh. Từ phút cuối giao thừa tới hết 3/1, thêm **pháo hoa** nổ thưa ở nửa trên màn hình.

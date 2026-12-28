@@ -120,13 +120,36 @@ function buildQuery(q: QueryRef) {
   return req;
 }
 
+// Supabase (PostgREST) trả TỐI ĐA 1000 dòng mỗi lần gọi — trước đây danh sách nào quá 1000 dòng
+// (vd thành viên) đều bị cắt ở 1000. Giờ tải lần lượt từng trang 1000 dòng cho tới hết.
+// Có limit() ≤ 1000 thì vẫn gọi 1 lần như cũ.
+const PAGE_ROWS = 1000;
+async function fetchAllRows(q: QueryRef): Promise<any[]> {
+  if (q.limitN && q.limitN <= PAGE_ROWS) {
+    const { data, error } = await buildQuery(q);
+    if (error) throw error;
+    return (data || []) as any[];
+  }
+  const max = q.limitN || Infinity;
+  const out: any[] = [];
+  for (let from = 0; from < max; from += PAGE_ROWS) {
+    const to = Math.min(from + PAGE_ROWS, max) - 1;
+    // buildQuery không đặt limit ở đây; thêm sắp xếp phụ theo doc_id để các trang không trùng / sót dòng
+    let req: any = buildQuery({ ...q, limitN: null }).order('doc_id', { ascending: true }).range(from, to);
+    const { data, error } = await req;
+    if (error) throw error;
+    const rows = (data || []) as any[];
+    out.push(...rows);
+    if (rows.length < to - from + 1) break;
+  }
+  return out;
+}
+
 export async function getDocs(refOrQuery: CollectionReference | QueryRef) {
   const q: QueryRef = (refOrQuery as any).__type === 'query'
     ? (refOrQuery as QueryRef)
     : { __type: 'query', path: refOrQuery.path, wheres: [], orders: [], limitN: null };
-  const { data, error } = await buildQuery(q);
-  if (error) throw error;
-  const rows = (data || []) as any[];
+  const rows = await fetchAllRows(q);
   const docs = rows.map(r => ({
     id: r.doc_id,
     ref: { __type: 'doc', path: q.path, id: r.doc_id } as DocumentReference,
