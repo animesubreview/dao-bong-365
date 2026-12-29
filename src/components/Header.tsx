@@ -50,7 +50,7 @@ function Logo({ settings }: { settings: any }) {
   const { season: xmas } = useXmas();
   const { season: ny } = useNySeason();
 
-  if (ny) return <NyLogo alt={name} className="h-10 md:h-12" />;
+  if (ny) return <NyLogo alt={name} className="h-8 min-[380px]:h-10 md:h-12" />;
   if (xmas) {
     return (
       <picture className="relative flex items-center">

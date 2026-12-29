@@ -43,6 +43,8 @@
       #dp-splash .dps-box { padding: 16px 26px; border-radius: 24px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 0 60px -10px var(--boot-accent, #22c55e); animation: dps-pop .5s cubic-bezier(.22,1,.36,1) both; }
       html[data-theme="light"] #dp-splash .dps-box { background: #fff; border-color: rgba(0,0,0,.06); }
       #dp-splash img { display: block; height: 56px; width: auto; }
+      #dp-splash img.is-tet { height: 72px; filter: drop-shadow(0 0 14px rgba(255,198,26,.25)); }
+      @media (max-width: 480px) { #dp-splash img.is-tet { height: 60px; } }
       #dp-splash .dps-bar { width: 120px; height: 3px; border-radius: 3px; background: rgba(127,127,127,.2); overflow: hidden; }
       #dp-splash .dps-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--boot-accent, #22c55e); animation: dps-run 1.1s ease-in-out infinite; }
       @keyframes dps-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
@@ -147,7 +149,20 @@
     <!-- Splash tĩnh: hiện ngay khi HTML tới, React tự ẩn khi đã vẽ xong (không còn chờ cố định 3 giây) -->
     <div id="dp-splash" aria-hidden="true">
       <div class="dps-box"><img id="dps-logo" src="/assets/logo-daophim.png" alt="" width="180" height="64" /></div>
-      <script>/* Mùa Noel (1/12 → 10/1): dùng logo Noel */ (function () { try { var d = new Date(), m = d.getMonth(); if (m === 11 || (m === 0 && d.getDate() <= 10) || /[?&]noel=1\b/.test(location.search)) { var i = document.getElementById('dps-logo'); i.src = '/assets/logo-daophim-noel.png'; i.width = 200; } } catch (_) {} })();</script>
+      <script>/* Logo màn chờ theo mùa (giờ VN, giống phần còn lại của web):
+           Noel 1/12 → 25/12 · Năm Mới & Tết 26/12 → 20/2 (logo hoa mai). Xem thử: ?noel=1 / ?namMoi=1 */
+      (function () { try {
+        var q = location.search, ss = window.sessionStorage, d = new Date(Date.now() + 7 * 3600000), m = d.getUTCMonth(), day = d.getUTCDate();
+        var ny = (m === 11 && day >= 26) || m === 0 || (m === 1 && day <= 20), xmas = m === 11 && day <= 25;
+        if (/[?&]nam[mM]oi=1\b/.test(q) || ss.getItem('dp_ny_force') === '1') { ny = true; xmas = false; }
+        if (/[?&]noel=1\b/.test(q) || ss.getItem('dp_noel_force') === '1') { xmas = true; ny = false; }
+        var i = document.getElementById('dps-logo');
+        if (ny) {
+          var webp = document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0;
+          i.src = webp ? '/assets/logo-daophim-tet-sm.webp' : '/assets/logo-daophim-tet-sm.png';
+          i.width = 263; i.height = 72; i.className = 'is-tet';
+        } else if (xmas) { i.src = '/assets/logo-daophim-noel.png'; i.width = 200; }
+      } catch (_) {} })();</script>
       <div class="dps-bar"><i></i></div>
     </div>
 

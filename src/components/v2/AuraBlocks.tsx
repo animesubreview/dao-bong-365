@@ -149,6 +149,9 @@ function RoleTag({ c }: { c: any }) {
   if (c.isAdminReply || c.role === 'admin') return <span className="af-role is-admin">ADMIN</span>;
   return <span className="af-role">THÀNH VIÊN</span>;
 }
+/** Tên hiển thị công khai: tài khoản đặt tên bằng email thì chỉ hiện phần trước @ */
+const pubName = (n?: string) => { const t = toStr(n); return t.includes('@') ? t.split('@')[0] : t; };
+
 export function CommunityBox() {
   const { ref, seen } = useInView<HTMLElement>();
   const [cmts, setCmts] = useState<CmtPlus[] | null>(null);
@@ -203,7 +206,7 @@ export function CommunityBox() {
               <div className="flex items-start gap-2.5">
                 <Avatar src={c.avatar} name={c.username} size={42} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 min-w-0"><RoleTag c={c} /><span className="text-[13.5px] font-bold text-white truncate">{c.username || 'Ẩn danh'}</span></div>
+                  <div className="flex items-center gap-1.5 min-w-0"><RoleTag c={c} /><span className="text-[13.5px] font-bold text-white truncate">{pubName(c.username) || 'Ẩn danh'}</span></div>
                   <p className="text-[11.5px] text-amber-300/90 truncate mt-0.5">{mname(c.movieSlug) || ' '}</p>
                 </div>
                 <span className="relative w-9 h-12 rounded-md overflow-hidden bg-white/5 shrink-0">{movies[c.movieSlug] && <Img m={movies[c.movieSlug]} />}</span>
@@ -230,7 +233,7 @@ export function CommunityBox() {
                 <li key={r.uid}><Link to={`/u/${r.uid}`} className="af-li">
                   <span className={`af-rank r${i + 1}`}>{i + 1}</span>
                   <Avatar src={r.avatar} name={r.username} frame={frameOfProfile(r.profile, r.level)} size={36} />
-                  <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold text-white truncate">{r.username}</span><span className="block text-[11.5px] text-slate-400">{r.movies} phim</span></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold text-white truncate">{pubName(r.username)}</span><span className="block text-[11.5px] text-slate-400">{r.movies} phim</span></span>
                   <span className="text-[12.5px] font-bold text-[var(--primary-light)]">{fmtWatch(r.seconds)}</span>
                 </Link></li>
               ))}
@@ -246,7 +249,7 @@ export function CommunityBox() {
                 <li key={u.uid}><Link to={`/u/${u.uid}`} className="af-li">
                   <span className={`af-rank r${i + 1}`}>{i + 1}</span>
                   <Avatar src={u.avatar} name={u.name} size={36} />
-                  <span className="min-w-0 flex-1 text-[13.5px] font-semibold text-white truncate">{u.name || 'Ẩn danh'}</span>
+                  <span className="min-w-0 flex-1 text-[13.5px] font-semibold text-white truncate">{pubName(u.name) || 'Ẩn danh'}</span>
                   <span className="text-[12.5px] font-bold text-orange-300">{u.n}</span>
                 </Link></li>
               ))}
@@ -262,7 +265,7 @@ export function CommunityBox() {
                 <li key={r.uid}><Link to={`/u/${r.uid}`} className="af-li">
                   <span className={`af-rank r${i + 1}`}>{i + 1}</span>
                   <Avatar src={r.avatar} name={r.username} frame={frameOfProfile(r.profile, r.level)} size={36} />
-                  <span className="min-w-0 flex-1 text-[13.5px] font-semibold text-white truncate">{r.username}</span>
+                  <span className="min-w-0 flex-1 text-[13.5px] font-semibold text-white truncate">{pubName(r.username)}</span>
                   <span className="af-lv">Lv.{r.level}</span>
                 </Link></li>
               ))}
@@ -278,7 +281,7 @@ export function CommunityBox() {
                 <Link key={c.id} to={`/phim/${c.movieSlug}`} className="flex gap-2.5 py-2">
                   <Avatar src={c.avatar} name={c.username} size={34} />
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5"><RoleTag c={c} /><span className="text-[13px] font-bold text-white truncate">{c.username || 'Ẩn danh'}</span></span>
+                    <span className="flex items-center gap-1.5"><RoleTag c={c} /><span className="text-[13px] font-bold text-white truncate">{pubName(c.username) || 'Ẩn danh'}</span></span>
                     <span className="block text-[12.5px] text-slate-300 line-clamp-1 mt-0.5">{toStr(c.content)}</span>
                     {mname(c.movieSlug) && <span className="block text-[11.5px] text-amber-300/90 truncate">▸ {mname(c.movieSlug)}</span>}
                   </span>

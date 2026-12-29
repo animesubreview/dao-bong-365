@@ -12,6 +12,24 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.19 Sửa trang chủ điện thoại bị lệch / thu nhỏ
+- **Lỗi:** một bình luận có chữ dài không ngắt được (link, chuỗi ký tự liền) ở khu "Bình luận mới" làm cột rộng ra theo chữ.
+  - Cả trang rộng hơn màn hình (thử ở 360px: 585px), điện thoại thu nhỏ trang lại.
+  - Các khung chỉ còn ~3/4 bề ngang, cột giờ của "Top cày phim" lọt ra ngoài.
+- **Sửa:** lưới khu cộng đồng dùng cột `minmax(0,1fr)`, mọi ô `min-width: 0`, chữ dài tự xuống dòng.
+  - Thêm lớp chặn cuối `overflow-x: clip` cho `html, body`, không phần tử nào làm trang cuộn ngang được nữa.
+- Tên tài khoản là email chỉ hiện phần trước @ ở các bảng xếp hạng và bình luận trang chủ (không lộ email công khai).
+- Logo Tết trên header nhỏ hơn một chút ở màn rất hẹp (<380px) để các nút không bị chật.
+
+## 1.18 Logo màn chờ (loading) theo logo Tết mới
+- Màn chờ khi mở web (`index.html`) giờ hiện **logo Tết hoa mai** trong mùa Năm Mới & Tết (26/12 → 20/2, giờ Việt Nam), giống header.
+  - Noel (1/12 → 25/12): logo Noel. Ngày thường: logo gốc.
+  - Xem thử: `?namMoi=1` / `?noel=1`.
+- Trước đây màn chờ dùng quy tắc ngày cũ (Noel tới 10/1) nên vẫn hiện logo Noel.
+- Có bản logo nhỏ riêng cho màn chờ (`logo-daophim-tet-sm.webp` 58KB / `.png` 128KB, thay cho bản gốc 388KB) để hiện ngay.
+  - Trình duyệt không hỗ trợ WebP thì tự dùng PNG.
+  - Cao 72px trên máy tính, 60px trên điện thoại, có ánh vàng nhẹ.
+
 ## 1.17 Sửa khoảng trống đen dưới video (trang xem phim, máy tính)
 - **Lỗi:** trên máy tính, giữa trình phát và banner "Dưới video" có một khoảng trống đen rất lớn.
 - **Nguyên nhân:** cột phải (thông tin phim + Đề xuất) đặt `grid-row: 1/-1`. Lưới không khai báo hàng cố định nên nó chỉ chiếm hàng đầu tiên, và vì cột phải cao hơn video nên hàng chứa video bị kéo giãn theo.

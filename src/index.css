@@ -881,7 +881,7 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
   .af-tag.is-lt { background: #93c5fd; color: #0c1a3a; }
 
   /* Khung cộng đồng */
-  .af-community { border-radius: 24px; padding: 18px 14px; background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.08); }
+  .af-community { overflow-wrap: anywhere; min-width: 0; border-radius: 24px; padding: 18px 14px; background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.08); }
   @media (min-width: 768px) { .af-community { padding: 26px 24px; } }
   .af-ch { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 900; text-transform: uppercase; color: #fff; letter-spacing: .01em; }
   @media (min-width: 768px) { .af-ch { font-size: 17px; } }
@@ -892,7 +892,7 @@ html[data-theme="light"] .v2-header:not(.is-solid) { --color-white: #fff; --colo
   .af-ccard:hover { border-color: rgba(var(--accent-rgb), .4); background: rgba(255,255,255,.06); }
   .af-role { flex-shrink: 0; font-size: 8.5px; font-weight: 900; letter-spacing: .04em; padding: 2px 5px; border-radius: 4px; color: #86efac; background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.3); }
   .af-role.is-admin { color: #fff; background: #dc2626; border-color: #dc2626; }
-  .af-cgrid { display: grid; gap: 22px; margin-top: 22px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.07); }
+  .af-cgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 22px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.07); }
   @media (min-width: 768px) { .af-cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1280px) { .af-cgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .af-ch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -1489,3 +1489,9 @@ html.dp-reduce-motion :is(.ny-logo-hat, .ny-logo-year, .ny-hat, .ny-gstar, .v2-n
 /* Logo Tết: ánh vàng nhẹ */
 .ny-logo img { filter: drop-shadow(0 0 10px rgba(255, 198, 26, .16)); }
 @media (min-width: 768px) { .dp-catfish.is-2col .dp-catfish-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* Trang chủ điện thoại: không cột nào trong khu cộng đồng được nới rộng theo chữ dài (link, "hahaha…")
+   → trước đây 1 bình luận có link dài làm cả trang rộng hơn màn hình, trình duyệt thu nhỏ trang lại */
+.af-cgrid > *, .af-crow > *, .af-latest > * { min-width: 0; }
+/* Lớp chặn cuối: không phần tử nào được làm trang cuộn ngang (clip không phá vị trí sticky) */
+html, body { overflow-x: clip; }
