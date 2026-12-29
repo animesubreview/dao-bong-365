@@ -9,7 +9,7 @@ import {
   RefreshCw, Link as LinkIcon, Info, Lock, LogOut, KeyRound,
   Bell, BellPlus, Users, Ban, UserCheck, Clock, Megaphone, MonitorPlay,
   Wallet, PlusCircle, MinusCircle, CreditCard, Wrench, Crown,
-  History, Search, Radio, Trash, Pin, ArrowUp, ArrowDown, Copy, Shuffle, Power, Languages, Tv, Mic, Clapperboard, PartyPopper, ShieldCheck, AlertTriangle } from 'lucide-react';
+  History, Search, Radio, Trash, Pin, ArrowUp, ArrowDown, Copy, Shuffle, Power, Languages, Tv, Mic, Clapperboard, PartyPopper, ShieldCheck, AlertTriangle, Loader2 } from 'lucide-react';
 import { getAdBanners, createAdBanner, updateAdBanner, deleteAdBanner, AdBannerData } from '../components/AdBanner';
 import { createPopupAd, updatePopupAd, deletePopupAd, PopupAdData } from '../components/PopupAd';
 import { subscribeTVChannels, saveTVChannel, deleteTVChannel, TVChannel, TV_CATEGORIES } from '../lib/liveTV';
@@ -21,7 +21,7 @@ import { describeFirebaseError, resizeImageToDataUrl } from '../lib/firebaseUtil
 import { db, storage } from '../lib/firebase';
 import { ref as storageRef, uploadBytes, getDownloadURL } from '../lib/storage-compat';
 import { onSnapshot } from '../lib/firestoreGuard';
-import { onAuthChange, getUserProfile, getAllUsers, banUser as apiBanUser, unbanUser as apiUnbanUser, deleteUserProfile, setUserRole, addUserBalance, UserProfile } from '../lib/auth';
+import { onAuthChange, getUserProfile, getCurrentUser, login as webLogin, logout as webLogout, getAllUsers, banUser as apiBanUser, unbanUser as apiUnbanUser, deleteUserProfile, setUserRole, addUserBalance, UserProfile } from '../lib/auth';
 import {
   subscribeNotifications, createNotification, deleteNotification, updateNotification,
   SiteNotification,
@@ -84,8 +84,6 @@ import NyWinnersPanel from './admin/NyWinnersPanel';
 import { NewYearCard } from '../components/NewYearEvent';
 import { Dashboard } from './admin/Dashboard';
 
-const ADMIN_USERNAME = 'daophim';
-const ADMIN_PASSWORD = '0708';
 
 const DEFAULT_SETTINGS = {
   siteName: 'ĐẢO PHIM',
@@ -199,7 +197,7 @@ function AdminAccountNotice() {
       <span>
         {st.name ? <>Bạn đang đăng nhập web bằng <b className="text-white">{st.name}</b> — tài khoản này <b>không có quyền admin</b>.</> : <>Bạn <b>chưa đăng nhập web</b>.</>}
         {' '}Để cộng/trừ tiền, khoá hoặc cấp quyền thành viên, hãy <a href="/auth" className="underline text-white">đăng nhập</a> bằng tài khoản có quyền Admin
-        (và chạy file <code className="text-white">supabase_admin_balance.sql</code> trên Supabase 1 lần).
+        (và chạy file <code className="text-white">supabase_security.sql</code> trên Supabase 1 lần).
       </span>
     </div>
   );
@@ -239,7 +237,7 @@ function InputRow({ label, hint, children }: { label: string; hint?: string; chi
 }
 
 // ─── Login Screen ────────────────────────────────────────────────────────────
-function LoginScreen({ onLogin }: { onLogin: () => void }) {
+function LoginScreen({ onLogin, current }: { onLogin: () => void; current: string | null }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -247,16 +245,21 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
   const [debugInfo, setDebugInfo] = useState<any>(null);
   const [shake, setShake] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [checking, setChecking] = useState(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-      sessionStorage.setItem('admin_auth', '1');
-      onLogin();
-    } else {
-      setError('Tên đăng nhập hoặc mật khẩu không đúng!');
-      setShake(true);
-      setTimeout(() => setShake(false), 600);
-    }
+    if (checking) return;
+    if (!username.trim() || !password) { setError('Nhập tên đăng nhập (hoặc email) và mật khẩu.'); return; }
+    setChecking(true);
+    const fail = (msg: string) => { setChecking(false); setError(msg); setShake(true); setTimeout(() => setShake(false), 600); };
+    const r = await webLogin(username.trim(), password);
+    if (!r.ok) return fail(r.error || 'Tên đăng nhập hoặc mật khẩu không đúng!');
+    const u = getCurrentUser();
+    const p = u ? await getUserProfile(u.uid).catch(() => null) : null;
+    if (!(p?.role === 'admin' && !p?.isBanned)) return fail(`Tài khoản ${p?.username || ''} không có quyền Admin.`);
+    setChecking(false);
+    sessionStorage.setItem('admin_auth', '1');
+    onLogin();
   };
 
   return (
@@ -286,11 +289,17 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
           <h1 className="text-3xl font-black text-white tracking-wider" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.08em' }}>
             ĐẢO PHIM <span className="text-green-400">ADMIN</span>
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Đăng nhập để quản lý website</p>
+          <p className="text-slate-500 text-sm mt-1">Đăng nhập bằng tài khoản web có quyền Admin</p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/60 rounded-2xl p-6 flex flex-col gap-4 shadow-2xl">
+          {current && !error && (
+            <div className="flex items-start gap-2 text-amber-200 text-xs font-semibold bg-amber-500/10 border border-amber-500/30 rounded-xl px-3.5 py-2.5">
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span>Bạn đang đăng nhập web bằng <b className="text-white">{current}</b> — tài khoản này không có quyền Admin. Đăng nhập tài khoản Admin bên dưới.</span>
+            </div>
+          )}
           {error && (
             <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
               <AlertCircle size={16} className="shrink-0" />
@@ -299,7 +308,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
           )}
 
           <div>
-            <label className="text-xs font-bold text-slate-400 mb-1.5 block uppercase tracking-wider">Tên đăng nhập</label>
+            <label className="text-xs font-bold text-slate-400 mb-1.5 block uppercase tracking-wider">Tên đăng nhập hoặc email</label>
             <div className="relative">
               <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
@@ -307,7 +316,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
                 value={username}
                 onChange={e => { setUsername(e.target.value); setError(''); }}
                 className="w-full bg-slate-800/60 border border-slate-700/60 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500/40 transition-all"
-                placeholder="Nhập tên đăng nhập"
+                placeholder="Tài khoản Admin trên web"
                 autoComplete="username"
               />
             </div>
@@ -333,15 +342,16 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
 
           <button
             type="submit"
-            className="w-full mt-2 bg-green-500 hover:bg-green-400 active:scale-95 text-slate-950 font-black py-3.5 rounded-xl transition-all shadow-lg shadow-green-500/25 flex items-center justify-center gap-2"
+            disabled={checking}
+            className="w-full mt-2 bg-green-500 hover:bg-green-400 active:scale-95 disabled:opacity-60 text-slate-950 font-black py-3.5 rounded-xl transition-all shadow-lg shadow-green-500/25 flex items-center justify-center gap-2"
           >
-            <Lock size={16} />
-            Đăng nhập
+            {checking ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />}
+            {checking ? 'Đang kiểm tra…' : 'Đăng nhập'}
           </button>
         </form>
 
         <p className="text-center text-slate-700 text-xs mt-4">
-          Trang quản trị chỉ dành cho Admin
+          Trang quản trị chỉ dành cho tài khoản có quyền Admin
         </p>
       </div>
     </div>
@@ -3003,14 +3013,30 @@ function ManualTopupSection({ onToast }: { onToast: (msg: string, t: 'success' |
 
 // ─── Admin Sidebar ────────────────────────────────────────────────────────────
 
+// Vào trang quản trị: BẮT BUỘC đang đăng nhập web bằng tài khoản có role = 'admin' (không bị khoá).
+// Quyền thật nằm ở máy chủ Supabase (supabase_security.sql): tài khoản không phải admin dù vào được giao diện
+// cũng không đọc/ghi được dữ liệu quản trị.
 export default function Admin() {
-  const [isAuthed, setIsAuthed] = useState(() => sessionStorage.getItem('admin_auth') === '1');
+  const [st, setSt] = useState<'checking' | 'in' | 'out'>('checking');
+  const [current, setCurrent] = useState<string | null>(null);
 
-  if (!isAuthed) {
-    return <LoginScreen onLogin={() => setIsAuthed(true)} />;
+  useEffect(() => onAuthChange(async u => {
+    if (!u) { sessionStorage.removeItem('admin_auth'); setCurrent(null); setSt('out'); return; }
+    const p = await getUserProfile(u.uid).catch(() => null);
+    if (p?.role === 'admin' && !p?.isBanned) { sessionStorage.setItem('admin_auth', '1'); setCurrent(p.username); setSt('in'); }
+    else { sessionStorage.removeItem('admin_auth'); setCurrent(p?.username || u.email || 'tài khoản khác'); setSt('out'); }
+  }), []);
+
+  if (st === 'checking') {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm gap-2">
+        <Loader2 size={18} className="animate-spin text-green-400" /> Đang kiểm tra quyền Admin…
+      </div>
+    );
   }
+  if (st === 'out') return <LoginScreen current={current} onLogin={() => setSt('in')} />;
 
-  return <AdminPanel onLogout={() => { sessionStorage.removeItem('admin_auth'); setIsAuthed(false); }} />;
+  return <AdminPanel onLogout={async () => { sessionStorage.removeItem('admin_auth'); await webLogout().catch(() => {}); setSt('out'); }} />;
 }
 
 function AdminPanel({ onLogout }: { onLogout: () => void }) {

@@ -1,5 +1,6 @@
 // ─── Nạp thẻ thủ công — Admin duyệt ──────────────────────────────────────────
 import { db } from './firebase';
+import { callRpc } from './rpc';
 import { setDoc, updateDoc, onSnapshot } from './firestoreGuard';
 import { doc, getDoc, collection, getDocs, query, where, orderBy, Unsubscribe } from './firestore-compat';
 import { addUserBalance } from './auth';
@@ -55,17 +56,24 @@ export async function submitManualTopup(
 ): Promise<{ ok: boolean; requestId?: string; error?: string }> {
   try {
     // Kiểm tra thẻ đã nạp chưa
-    const dupSnap = await getDocs(
-      query(
-        collection(db, 'manual_topup_requests'),
-        where('serial', '==', serial.trim()),
-        where('code', '==', code.trim()),
-      )
-    );
-    if (!dupSnap.empty) {
-      const existing = dupSnap.docs[0].data() as ManualTopupRequest;
-      if (existing.status === 'approved') return { ok: false, error: 'Thẻ này đã được nạp thành công trước đó!' };
-      if (existing.status === 'pending')  return { ok: false, error: 'Thẻ này đang chờ admin duyệt, vui lòng chờ.' };
+    // Thẻ đã gửi chưa? Hỏi máy chủ (người dùng không còn đọc được thẻ nạp của người khác)
+    const st = await callRpc<string | null>('dp_card_status', { p_col: 'manual_topup_requests', p_serial: serial.trim(), p_code: code.trim() });
+    if (!st.missing && !st.error) {
+      if (st.data === 'approved') return { ok: false, error: 'Thẻ này đã được nạp thành công trước đó!' };
+      if (st.data === 'pending') return { ok: false, error: 'Thẻ này đang chờ admin duyệt, vui lòng chờ.' };
+    } else {
+      const dupSnap = await getDocs(
+        query(
+          collection(db, 'manual_topup_requests'),
+          where('serial', '==', serial.trim()),
+          where('code', '==', code.trim()),
+        )
+      );
+      if (!dupSnap.empty) {
+        const existing = dupSnap.docs[0].data() as ManualTopupRequest;
+        if (existing.status === 'approved') return { ok: false, error: 'Thẻ này đã được nạp thành công trước đó!' };
+        if (existing.status === 'pending')  return { ok: false, error: 'Thẻ này đang chờ admin duyệt, vui lòng chờ.' };
+      }
     }
 
     const requestId = `manual_${uid}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;

@@ -247,7 +247,7 @@ export async function setUserRole(uid: string, role: 'user' | 'admin') {
 }
 
 // ─── Admin: cộng/trừ số dư tài khoản ─────────────────────────────────────────
-// Chạy trên máy chủ Supabase (hàm admin_adjust_balance trong supabase_admin_balance.sql):
+// Chạy trên máy chủ Supabase (hàm admin_adjust_balance trong supabase_security.sql):
 // kiểm tra người gọi là admin, khoá dòng, cộng/trừ + ghi lịch sử giao dịch trong 1 lần.
 export async function addUserBalance(uid: string, amount: number, note: string = '') {
   if (!getCurrentUser()) throw new Error('Bạn cần đăng nhập web bằng tài khoản admin rồi mới cộng/trừ tiền được.');
@@ -257,7 +257,7 @@ export async function addUserBalance(uid: string, amount: number, note: string =
     if (/NOT_ADMIN|42501/.test(m)) throw new Error('Tài khoản đang đăng nhập không có quyền admin. Hãy đăng nhập web bằng tài khoản admin.');
     if (/NEGATIVE_BALANCE/.test(m)) throw new Error('Số dư không đủ để trừ.');
     if (/USER_NOT_FOUND/.test(m)) throw new Error('Không tìm thấy thành viên này.');
-    if (/PGRST202|Could not find the function|admin_adjust_balance/.test(m)) throw new Error('Chưa cài hàm cộng tiền trên Supabase: mở SQL Editor, chạy file supabase_admin_balance.sql rồi thử lại.');
+    if (/PGRST202|Could not find the function|admin_adjust_balance/.test(m)) throw new Error('Chưa cài hàm cộng tiền trên Supabase: mở SQL Editor, chạy file supabase_security.sql rồi thử lại.');
     throw new Error(error.message || 'Không cập nhật được số dư');
   }
   return Number(data) || 0;

@@ -9,6 +9,7 @@ import { setDoc, updateDoc, onSnapshot } from './firestoreGuard';
 import { saveDoc } from './firebaseUtils';
 import { useEffect, useState } from 'react';
 import { onAuthChange, getUserProfile, UserProfile } from './auth';
+import { callRpc } from './rpc';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -177,6 +178,28 @@ export async function purchaseVip(
   uid: string,
   tier: VipTier,
 ): Promise<{ ok: boolean; error?: string }> {
+  // Cách an toàn: trừ tiền + bật VIP + ghi giao dịch trên máy chủ (không ai tự bật VIP được)
+  try {
+    const r = await callRpc<{ balance: number; vipTier: VipTier; vipExpiry: number }>('dp_buy_vip', { p_tier: tier });
+    if (!r.missing) {
+      if (!r.error) { refreshVipStatus(); return { ok: true }; }
+      const m = r.error.message || '';
+      if (m.includes('NOT_ENOUGH')) {
+        const [price, bal] = String(r.error.details || '').split('|').map(Number);
+        return { ok: false, error: Number.isFinite(price) && Number.isFinite(bal)
+          ? `Số dư không đủ! Cần ${price.toLocaleString('vi-VN')}₫, hiện có ${bal.toLocaleString('vi-VN')}₫`
+          : 'Số dư không đủ!' };
+      }
+      if (m.includes('NOT_LOGGED_IN')) return { ok: false, error: 'Bạn cần đăng nhập để mua VIP!' };
+      if (m.includes('BANNED')) return { ok: false, error: 'Tài khoản đã bị khóa!' };
+      if (m.includes('USER_NOT_FOUND')) return { ok: false, error: 'Không tìm thấy tài khoản!' };
+      if (m.includes('BAD_TIER')) return { ok: false, error: 'Gói VIP không hợp lệ!' };
+      return { ok: false, error: 'Lỗi hệ thống: ' + m };
+    }
+  } catch (err: any) {
+    return { ok: false, error: 'Lỗi hệ thống: ' + (err?.message || '') };
+  }
+  // Chưa chạy supabase_security.sql → cách cũ
   try {
     const [userSnap, pricesSnap] = await Promise.all([
       getDoc(doc(db, 'users', uid)),

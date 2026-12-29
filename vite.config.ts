@@ -40,7 +40,13 @@ export default defineConfig(() => {
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
     },
+    // Bản build thật: bỏ log gỡ lỗi + chú thích bản quyền thư viện, không xuất source map (F12 không xem được code gốc)
+    esbuild: {
+      pure: ['console.log', 'console.debug', 'console.info', 'console.trace'],
+      legalComments: 'none' as const,
+    },
     build: {
+      sourcemap: false,
       // Target Chrome 56+ để hỗ trợ Samsung TV Tizen 5
       target: ['chrome56', 'safari11', 'firefox78'],
       chunkSizeWarningLimit: 700,

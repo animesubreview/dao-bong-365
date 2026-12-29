@@ -12,6 +12,62 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.17 Sửa khoảng trống đen dưới video (trang xem phim, máy tính)
+- **Lỗi:** trên máy tính, giữa trình phát và banner "Dưới video" có một khoảng trống đen rất lớn.
+- **Nguyên nhân:** cột phải (thông tin phim + Đề xuất) đặt `grid-row: 1/-1`. Lưới không khai báo hàng cố định nên nó chỉ chiếm hàng đầu tiên, và vì cột phải cao hơn video nên hàng chứa video bị kéo giãn theo.
+- **Sửa:** cột phải trải dài cả 4 hàng của cột trái (`grid-row: 1 / span 4`).
+- **Kết quả đo** khoảng cách từ video tới banner: trước 709–1069px, sau 37–64px (1280, 1366, 1920px).
+
+## 1.16 Khoá bảo mật dữ liệu: chỉ tài khoản Admin được sửa web
+- ⚠️ **Bắt buộc:** chạy file **`supabase_security.sql`** 1 lần (Supabase → SQL Editor → New query → dán toàn bộ → Run). File này thay hẳn `supabase_admin_balance.sql`.
+- **Trước đây**, ai biết cách đều có thể:
+  - Sửa/xoá phim, banner, cài đặt web, thông báo, kênh TV.
+  - Tạo mã VIP, xem toàn bộ mã VIP chưa dùng.
+  - Đọc mã thẻ cào của người khác và lịch sử giao dịch của mọi người.
+  - Tự bật VIP, tự đặt giải sự kiện cho mình.
+- **Sau khi chạy file SQL:**
+  - Chỉ tài khoản có `role = admin` mới ghi được dữ liệu web.
+  - Người dùng thường chỉ ghi dữ liệu của chính mình: hồ sơ, bình luận, đánh giá, chat, phòng xem chung, voice, yêu cầu phim, gửi thẻ nạp (chỉ ở trạng thái "đang chờ"), tham gia sự kiện.
+  - Bấm thích bình luận người khác chỉ đổi được lượt thích của chính mình.
+  - Tiền, VIP, quyền, trạng thái khoá trong hồ sơ: người dùng không tự sửa được.
+  - Mua VIP (`dp_buy_vip`), đổi mã VIP (`dp_redeem_vip_key`), chấm sao phim (`dp_vote_movie`), kiểm tra thẻ trùng (`dp_card_status`) chạy trên máy chủ.
+  - Mã VIP chỉ admin xem được; thẻ nạp và giao dịch chỉ chủ nhân và admin xem được.
+  - Kho ảnh: phải đăng nhập mới tải ảnh lên; chỉ chủ ảnh hoặc admin sửa/xoá ảnh.
+  - Máy chủ nạp thẻ tự động (service_role) không bị ảnh hưởng.
+- **Sửa lỗi của file SQL hôm trước:** bản cũ làm **số dư về 0** khi thành viên đổi giao diện/cập nhật hồ sơ.
+  - Nếu đã chạy bản cũ: mục 5c cuối file SQL có câu lệnh xem ai bị mất và trả lại số dư theo giao dịch gần nhất.
+- **Trang Admin:** đăng nhập bằng **tài khoản web có quyền Admin** (tên đăng nhập hoặc email + mật khẩu của tài khoản đó).
+  - Đang đăng nhập web bằng tài khoản admin thì vào thẳng.
+  - Mật khẩu Admin cũ viết trong code đã bỏ hẳn, cùng file `scripts/admin-hash.mjs`.
+  - Tự ghi cờ `admin_auth` vào trình duyệt không còn vào được.
+- **Chưa chạy file SQL thì web vẫn chạy như cũ:** mua VIP, đổi mã, chấm sao, kiểm tra thẻ tự dùng cách cũ.
+- **App TV** (`daophim-native`): lưu phiên đăng nhập và gửi kèm khi tạo/vào phòng xem chung. Cần build lại APK.
+  - Người đang dùng app TV bản mới sẽ phải đăng nhập lại 1 lần.
+  - App TV bản cũ vẫn xem phim bình thường, chỉ phòng xem chung bị chặn ghi.
+- **Đã thử:**
+  - File SQL trên PostgreSQL 16 thật (chạy đè lên bản cũ, chạy 2 lần), 40+ tình huống với vai admin, người thường, khách, người bị khoá.
+  - Trang Admin: 6 tình huống đăng nhập.
+  - Mua VIP / đổi mã: cả khi đã và chưa chạy SQL.
+  - App TV: không có Android SDK trong máy thử nên chưa biên dịch được, chỉ rà code.
+- **Còn lại:** hồ sơ thành viên (có email) vẫn đọc công khai, vì đăng nhập bằng tên tài khoản và trang hồ sơ công khai cần đọc nó.
+
+## 1.15 Chống soi mã nguồn bằng F12 trên máy tính
+- **Chặn phím & chuột** (`src/lib/antiInspect.ts`):
+  - Chặn F12, Ctrl+Shift+I/J/C/K, Ctrl+U (xem nguồn), Ctrl+S (lưu trang), Cmd+Opt+I/J/C/U trên Mac.
+  - Chặn chuột phải trên máy tính (ô nhập chữ vẫn chuột phải để dán được). Bấm phím bị chặn thì hiện "🔒 Chức năng này đã bị tắt".
+- **Phát hiện F12 đang mở:** che kín màn hình và dừng video; đóng F12 lại là xem tiếp.
+  - Không phát hiện nhầm khi F12 đóng.
+- **Console:** in cảnh báo "Dừng lại!" chống lừa dán mã "hack VIP" (kiểu Facebook).
+- **Bản build:**
+  - Không xuất source map, nên F12 không thấy code gốc `.tsx`, chỉ thấy code đã nén.
+  - Bỏ các log gỡ lỗi (`console.log`) và chú thích thư viện.
+- **Mật khẩu trang quản trị không còn nằm trong code:**
+  - Trước đây tên và mật khẩu Admin nằm nguyên văn trong file JS: ai mở F12 tìm là thấy.
+  - Giờ chỉ lưu mã băm một chiều PBKDF2-SHA256 (150.000 vòng). Mật khẩu cũ vẫn đăng nhập được.
+  - *(Đã thay ở mục 1.16: trang Admin giờ đăng nhập bằng tài khoản web có quyền Admin, không còn mật khẩu riêng trong code.)*
+- **Tự tắt khi:** chạy trên máy (localhost/mạng nội bộ), hoặc đã đăng nhập trang quản trị trong tab đó (chủ web vẫn dùng F12 được).
+- ⚠️ **Đây là rào cản, không phải khoá tuyệt đối:** trình duyệt phải tải code về mới chạy được web, nên người rành kỹ thuật vẫn có cách xem. Vì vậy không để bí mật thật (mật khẩu, khoá máy chủ) trong code web.
+
 ## 1.14 Logo Tết hoa mai + hoa mai rơi + banner catfish PC hiện đủ
 - **Logo mới** (`public/assets/logo-daophim-tet.png` / `.webp`): đã tách nền đen thành trong suốt, đặt lên mọi nền đều đẹp.
   - Header: cao 40px trên điện thoại, 48px trên máy tính. Footer: logo lớn.
@@ -33,7 +89,7 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 - **Lỗi cũ:** quy tắc bảo mật của Supabase chỉ cho mỗi người sửa hồ sơ của **chính mình**. Admin cộng tiền cho người khác thì Supabase lặng lẽ bỏ qua: web vẫn báo "✅ Đã cộng" nhưng số dư vẫn **0 đ**. Khoá/mở khoá, cấp quyền admin, xoá thành viên cũng bị y như vậy.
 - **Lỗ hổng cũ:** ngược lại, người dùng lại **tự sửa được số dư và quyền admin của chính mình** qua trình duyệt.
 - **Đã sửa:**
-  - File mới **`supabase_admin_balance.sql`** — ⚠️ **phải chạy 1 lần** trong Supabase → SQL Editor:
+  - File mới **`supabase_admin_balance.sql`** *(đã gộp vào `supabase_security.sql` ở mục 1.16 — chạy file mới, bỏ file này)*:
     - Tài khoản có quyền **admin** được sửa/xoá hồ sơ thành viên khác.
     - Hàm cộng/trừ tiền chạy trên máy chủ (`admin_adjust_balance`): kiểm tra người gọi là admin, khoá dòng để bấm nhanh không lệch số, không cho trừ âm, cộng tiền và ghi lịch sử giao dịch cùng lúc.
     - Chặn người thường tự **tăng** số dư, tự đổi quyền, tự mở khoá (vẫn được trừ tiền của mình khi mua VIP). Hồ sơ mới tạo luôn bắt đầu với 0 đ, quyền thường.

@@ -1,5 +1,6 @@
 // ─── Dịch vụ nạp thẻ cào (TrumThe v2 API) ────────────────────────────────────
 import { db } from './firebase';
+import { callRpc } from './rpc';
 import { setDoc, updateDoc } from './firestoreGuard';
 import { doc, getDoc, collection, getDocs, query, where, orderBy } from './firestore-compat';
 import { API_BASE } from './apiBase';
@@ -42,17 +43,24 @@ export async function submitCardTopup(
 ): Promise<{ ok: boolean; requestId?: string; error?: string }> {
   try {
     // Kiểm tra thẻ đã nạp chưa (chống spam)
-    const dupSnap = await getDocs(
-      query(
-        collection(db, 'topup_requests'),
-        where('serial', '==', serial.trim()),
-        where('code', '==', code.trim())
-      )
-    );
-    if (!dupSnap.empty) {
-      const existing = dupSnap.docs[0].data() as TopupRequest;
-      if (existing.status === 'success') return { ok: false, error: 'Thẻ này đã được nạp thành công trước đó!' };
-      if (existing.status === 'pending') return { ok: false, error: 'Thẻ này đang được xử lý, vui lòng chờ.' };
+    // Thẻ đã gửi chưa? Hỏi máy chủ (người dùng không còn đọc được thẻ nạp của người khác)
+    const st = await callRpc<string | null>('dp_card_status', { p_col: 'topup_requests', p_serial: serial.trim(), p_code: code.trim() });
+    if (!st.missing && !st.error) {
+      if (st.data === 'success') return { ok: false, error: 'Thẻ này đã được nạp thành công trước đó!' };
+      if (st.data === 'pending') return { ok: false, error: 'Thẻ này đang được xử lý, vui lòng chờ.' };
+    } else {
+      const dupSnap = await getDocs(
+        query(
+          collection(db, 'topup_requests'),
+          where('serial', '==', serial.trim()),
+          where('code', '==', code.trim())
+        )
+      );
+      if (!dupSnap.empty) {
+        const existing = dupSnap.docs[0].data() as TopupRequest;
+        if (existing.status === 'success') return { ok: false, error: 'Thẻ này đã được nạp thành công trước đó!' };
+        if (existing.status === 'pending') return { ok: false, error: 'Thẻ này đang được xử lý, vui lòng chờ.' };
+      }
     }
 
     // Tạo request ID duy nhất

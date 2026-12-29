@@ -4,6 +4,7 @@
 // lượng). User nhập key ở trang Mua VIP để cộng dồn thời hạn VIP vào tài khoản.
 
 import { doc, getDoc, collection, query, orderBy, runTransaction, arrayUnion } from './firestore-compat';
+import { callRpc } from './rpc';
 import { db } from './firebase';
 import { setDoc, deleteDoc, updateDoc, onSnapshot } from './firestoreGuard';
 import { VipTier } from './vip';
@@ -165,6 +166,31 @@ export async function redeemVipKey(
   if (!code) return { ok: false, error: 'Vui lòng nhập mã key!' };
   if (!uid) return { ok: false, error: 'Bạn cần đăng nhập để nhập key!' };
 
+  // Cách an toàn: đổi mã trên máy chủ (người dùng không còn đọc được danh sách mã VIP)
+  try {
+    const r = await callRpc<{ tier: VipTier; minutesAdded: number; newExpiry: number }>('dp_redeem_vip_key', { p_code: code });
+    if (!r.missing) {
+      if (!r.error && r.data) return { ok: true, tier: r.data.tier, minutesAdded: Number(r.data.minutesAdded), newExpiry: Number(r.data.newExpiry) };
+      const m = r.error?.message || '';
+      const map: [string, string][] = [
+        ['KEY_NOT_FOUND', 'Mã key không tồn tại!'],
+        ['KEY_INACTIVE', 'Mã key này đã bị khóa hoặc ngừng hoạt động!'],
+        ['KEY_USED_UP', 'Mã key này đã được sử dụng hết lượt!'],
+        ['KEY_ALREADY_USED', 'Bạn đã sử dụng mã key này rồi!'],
+        ['ALREADY_REDEEMED_ONE', 'Tài khoản của bạn đã nhập key VIP rồi, mỗi tài khoản chỉ được nhập 1 lần!'],
+        ['NOT_LOGGED_IN', 'Bạn cần đăng nhập để nhập key!'],
+        ['USER_NOT_FOUND', 'Không tìm thấy tài khoản!'],
+        ['BANNED', 'Tài khoản đã bị khóa!'],
+        ['EMPTY_CODE', 'Vui lòng nhập mã key!'],
+      ];
+      const hit = map.find(([k]) => m.includes(k));
+      return { ok: false, error: hit ? hit[1] : (m || 'Lỗi khi đổi key!') };
+    }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Lỗi khi đổi key!' };
+  }
+
+  // Chưa chạy supabase_security.sql → cách cũ
   const keyRef = doc(db, COL, code);
   const userRef = doc(db, 'users', uid);
 
