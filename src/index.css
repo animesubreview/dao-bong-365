@@ -1480,6 +1480,9 @@ html.dp-reduce-motion :is(.ny-logo-hat, .ny-logo-year, .ny-hat, .ny-gstar, .v2-n
 @media (min-width: 1024px) { html:is(.dp-ny, .dp-xmas) .af-hsearch { width: clamp(150px, 12vw, 260px); min-width: 140px; } }
 
 /* Banner catfish: ô cùng tỉ lệ, xếp hàng ngang (hàng cuối thiếu thì nằm giữa), xem <Catfish/> trong AdBanner.tsx */
+/* Điện thoại (kiểu cũ): xếp chồng dọc, vạch ngăn giữa các banner */
+.dp-catfish-m { display: flex; flex-direction: column; }
+.dp-catfish-m > * + * { border-top: 1px solid rgb(30 41 59); }
 .dp-catfish-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; animation: dp-cf-in .35s ease; }
 @keyframes dp-cf-in { from { opacity: 0; } to { opacity: 1; } }
 .dp-banner-fade { animation: dp-cf-in .35s ease; }

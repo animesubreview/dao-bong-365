@@ -12,6 +12,11 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.26 Catfish điện thoại trả về kiểu cũ (chỉ máy tính dùng bố cục mới)
+- **Điện thoại (< 768px):** đúng như trước 1.22 — mọi banner xếp chồng dọc, mỗi banner rộng hết màn hình (cao tối đa 64px), hiện tất cả, không chuyển lượt, không chia cột. Có nút X đóng tất cả.
+- **Máy tính:** giữ bố cục mới của 1.22–1.24 (ô cùng tỉ lệ, banner lẻ nằm giữa hàng trên, tối đa ~1/4 màn hình, tự chuyển lượt khi quá nhiều).
+- Chừa chỗ cuối trang (`--dp-catfish-h`) vẫn giữ ở cả hai, để chữ cuối trang không bị khối banner che.
+
 ## 1.25 Catfish điện thoại: hiện đủ mọi banner cùng lúc
 - Trước (1.22): điện thoại 1 cột, 3 banner mỗi lượt, tự chuyển lượt.
 - Giờ: **hiện đủ mọi banner cùng lúc**.

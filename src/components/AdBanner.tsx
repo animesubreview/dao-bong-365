@@ -203,6 +203,7 @@ export default function AdBanner({ position, className = '', inHeader = false }:
 
 
 // ═══ Catfish ═════════════════════════════════════════════════════════════════
+// ĐIỆN THOẠI: giữ nguyên kiểu cũ (xếp chồng dọc, hiện tất cả). Phần dưới đây chỉ áp dụng cho MÁY TÍNH.
 // Mọi banner cùng 1 ô tỉ lệ 728×90 (ảnh khác cỡ thì nằm giữa ô) → thẳng hàng, không lệch.
 // Tự chọn số cột (máy tính tối đa 4, điện thoại 1–2) sao cho:
 //   · mỗi banner không nhỏ hơn mức đọc được (máy tính ≥ 40px; điện thoại 1 cột ≥ 40px, 2 cột ≥ 17px)
@@ -249,6 +250,7 @@ function Catfish({ banners, onDismiss, onCloseAll, className = '' }: {
   banners: AdBannerData[]; onDismiss: (id: string) => void; onCloseAll: () => void; className?: string;
 }) {
   const { w, h } = useViewport();
+  const mobile = w < 768;
   const L = catfishLayout(banners.length, w, h);
   const [page, setPage] = useState(0);
   const [hover, setHover] = useState(false);
@@ -271,7 +273,39 @@ function Catfish({ banners, onDismiss, onCloseAll, className = '' }: {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : null;
     ro?.observe(el);
     return () => { ro?.disconnect(); root.style.removeProperty('--dp-catfish-h'); };
-  }, []);
+  }, [mobile]);
+
+  // ── Điện thoại: giữ NGUYÊN kiểu cũ — mọi banner xếp chồng dọc, mỗi banner rộng hết màn hình, không chuyển lượt
+  if (mobile) {
+    const mediaCls = 'dp-catfish-media block w-full h-auto max-h-16 sm:max-h-20 mx-auto object-contain cursor-pointer';
+    return (
+      <div className={`fixed inset-x-0 bottom-[64px] z-[45] flex justify-center px-2.5 pb-1 pointer-events-none ${className}`}>
+        <div ref={boxRef} className="dp-catfish relative w-full pointer-events-auto">
+          <button
+            onClick={onCloseAll}
+            className="absolute -top-3 right-1 z-10 w-6 h-6 bg-black/85 hover:bg-red-600 rounded-full flex items-center justify-center border border-white/30 shadow-md transition-colors"
+            title="Đóng tất cả quảng cáo" aria-label="Đóng quảng cáo"
+          >
+            <X size={14} className="text-white" />
+          </button>
+          <div className="dp-catfish-m border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)] bg-black">
+            {banners.map(banner => (
+              <div key={banner.id} className="relative w-full bg-black/95 overflow-hidden flex items-center justify-center">
+                <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="flex items-center justify-center w-full">
+                  {banner.mediaType === 'mp4' ? (
+                    <video src={banner.mediaUrl} autoPlay loop muted playsInline className={mediaCls} />
+                  ) : (
+                    <img src={banner.mediaUrl} alt={banner.title || 'Quảng cáo'} className={mediaCls}
+                      onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                  )}
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const shown = banners.slice(cur * L.per, cur * L.per + L.per);
   // Số banner lẻ (không chia hết số cột) → mấy banner dư nằm giữa ở HÀNG TRÊN CÙNG, các hàng đầy xếp bên dưới
