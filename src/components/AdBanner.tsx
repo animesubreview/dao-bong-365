@@ -272,6 +272,8 @@ function Catfish({ banners, onDismiss, onCloseAll, className = '' }: {
   }, []);
 
   const shown = banners.slice(cur * L.per, cur * L.per + L.per);
+  // Số banner lẻ (không chia hết số cột) → mấy banner dư nằm giữa ở HÀNG TRÊN CÙNG, các hàng đầy xếp bên dưới
+  const lead = shown.length > L.cols ? shown.length % L.cols : 0;
   const width = Math.ceil(L.cols * L.cellW + (L.cols - 1) + 2);
 
   return (
@@ -286,9 +288,11 @@ function Catfish({ banners, onDismiss, onCloseAll, className = '' }: {
         >
           <X size={14} className="text-white" />
         </button>
-        <div key={cur} className="dp-catfish-grid border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)] bg-slate-800">
-          {shown.map(banner => (
-            <div key={banner.id} data-cf-cell="" className="dp-catfish-cell relative group bg-black overflow-hidden"
+        <div key={cur} className="dp-catfish-grid border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)] bg-black">
+          {shown.map((banner, i) => (
+            <React.Fragment key={banner.id}>
+            {lead > 0 && i === lead && <div aria-hidden className="basis-full h-0 -mt-px" />}
+            <div data-cf-cell="" className="dp-catfish-cell relative group bg-black overflow-hidden"
               style={{ width: `calc((100% - ${L.cols - 1}px) / ${L.cols})`, aspectRatio: '728 / 90' }}>
               <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="block w-full h-full">
                 {banner.mediaType === 'mp4' ? (
@@ -305,6 +309,7 @@ function Catfish({ banners, onDismiss, onCloseAll, className = '' }: {
                 </button>
               )}
             </div>
+            </React.Fragment>
           ))}
         </div>
         {L.pages > 1 && (
@@ -322,18 +327,21 @@ function Catfish({ banners, onDismiss, onCloseAll, className = '' }: {
 
 
 // ═══ Hàng banner trên cùng (header / top) ═══════════════════════════════════════
-// Hiện HẾT banner: tối đa 4 banner mỗi hàng. Banner top: màn đủ cao (≥ 700px) hiện 2 hàng, màn thấp 1 hàng; dải header luôn 1 hàng.
+// Hiện HẾT banner trên 1 hàng ngang: banner tự thu nhỏ cho vừa (mỗi cái rộng ≥ ~190px, màn 1280px chứa được 6 banner).
 // Nhiều hơn số ô → tự chuyển lượt mỗi 6 giây (rê chuột vào thì dừng, có chấm chỉ lượt).
 // Lượt cuối thiếu banner thì lấy thêm từ đầu danh sách → luôn đầy ô, thanh header không đổi chiều cao.
 // Điện thoại (header-m): dải mỏng 1 banner, lần lượt chuyển qua từng banner.
 function BannerRotator({ banners, variant, onDismiss }: {
   banners: AdBannerData[]; variant: 'header' | 'top' | 'header-m'; onDismiss: (id: string) => void;
 }) {
-  const { h } = useViewport();
+  const { w } = useViewport();
   const n = banners.length;
-  const cols = variant === 'header-m' ? 1 : Math.min(4, n);
-  // Dải header luôn 1 hàng (dải mỏng); banner top: 2 hàng khi màn đủ cao
-  const rows = variant !== 'top' ? 1 : Math.min(Math.ceil(n / cols), h >= 700 ? 2 : 1);
+  // Máy tính: 1 hàng ngang, banner tự thu nhỏ để chen vừa hết (mỗi banner rộng ít nhất ~190px);
+  // quá số đó mới chuyển lượt.
+  const avail = variant === 'top' ? Math.min(w, 1400) - 24 : Math.min(w, 1920) - 12;
+  const fit = Math.max(1, Math.floor((avail + 8) / (190 + 8)));
+  const cols = variant === 'header-m' ? 1 : Math.min(n, fit);
+  const rows = 1;
   const per = cols * rows, pages = Math.max(1, Math.ceil(n / per));
   const [page, setPage] = useState(0);
   const [hover, setHover] = useState(false);
@@ -385,7 +393,7 @@ function BannerRotator({ banners, variant, onDismiss }: {
     <div className={`relative mx-auto ${isTop ? 'max-w-[1400px] px-3 pt-2' : 'max-w-[1920px] px-1.5 py-1.5'}`}
       data-pages={pages} data-rows={rows}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-      <div key={cur} className={`dp-banner-fade grid ${isTop ? 'gap-x-3 gap-y-2' : 'gap-1.5'}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      <div key={cur} className={`dp-banner-fade grid ${isTop ? 'gap-2' : 'gap-1.5'}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {shown.map((b, i) => (
           <div key={b.id + '-' + i} data-top-cell="" className={`relative group overflow-hidden rounded-lg ${isTop ? '' : 'bg-black'}`} style={{ aspectRatio: '728 / 90' }}>
             <a href={b.linkUrl} target="_blank" rel="noopener" title={b.title} className="block w-full h-full">

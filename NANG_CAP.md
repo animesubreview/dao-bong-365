@@ -12,6 +12,12 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.24 Catfish: banner lẻ nằm giữa ở hàng trên · Banner top: 1 hàng ngang, banner nhỏ lại
+- **Catfish:** số banner không chia hết số cột thì mấy banner dư nằm **giữa hàng trên cùng**, các hàng đầy xếp bên dưới (trước đây banner lẻ nằm lạc ở dưới đáy). Nền khối đổi sang đen cho liền mạch.
+- **Banner top & dải header (máy tính):** chỉ **1 hàng ngang**, banner tự thu nhỏ cho vừa hết. Mỗi banner rộng tối thiểu ~190px (màn 1280px vừa 6 banner, cao ~25px; màn 1920px vừa 6 banner).
+  - Nhiều hơn số đó thì tự chuyển lượt mỗi 6 giây như trước.
+- Điện thoại giữ nguyên.
+
 ## 1.23 Banner top / header hiện đủ (trước đây chỉ lấy 4 banner đầu)
 - **Lỗi:** code cắt cứng `slice(0, 4)` → banner top trong thanh đầu trang (máy tính) và dải header (máy tính) chỉ hiện 4 banner đầu. Dải header trên điện thoại chỉ hiện đúng 1 banner đầu. Các banner còn lại không bao giờ hiện.
 - **Mới (`BannerRotator` trong `AdBanner.tsx`):**
