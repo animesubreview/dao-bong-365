@@ -59,6 +59,7 @@ import TVOptimizer from './components/TVOptimizer';
 import { subscribeMaintenanceConfig, MaintenanceConfig, DEFAULT_MAINTENANCE } from './lib/maintenance';
 import { getGeoResult, getGeoblockEnabled, GeoResult } from './lib/geoblock';
 import ClickAd from './components/ClickAd';
+import Popunder from './components/Popunder';
 import AdBanner from './components/AdBanner';
 import { startPresence } from './lib/presence';
 const ChatTong = lazy(() => import('./components/ChatTong'));
@@ -188,6 +189,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
   return (
       <div className="min-h-screen bg-slate-950 flex flex-col">
         <SafeZone name="ClickAd"><ClickAd /></SafeZone>
+        <SafeZone name="Popunder"><Popunder /></SafeZone>
         <SafeZone name="TVOptimizer"><TVOptimizer /></SafeZone>
         <SafeZone name="Header" resetKey={location.pathname}><Header /></SafeZone>
         <SafeZone name="SideRail" resetKey={location.pathname}><SideRail /></SafeZone>

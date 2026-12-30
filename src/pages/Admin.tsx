@@ -14,6 +14,7 @@ import { getAdBanners, createAdBanner, updateAdBanner, deleteAdBanner, AdBannerD
 import { createPopupAd, updatePopupAd, deletePopupAd, PopupAdData } from '../components/PopupAd';
 import { subscribeTVChannels, saveTVChannel, deleteTVChannel, TVChannel, TV_CATEGORIES } from '../lib/liveTV';
 import { getClickAdConfig, saveClickAdConfig, ClickAdConfig, DEFAULT_CLICK_AD } from '../lib/clickAd';
+import { getPopunderConfig, savePopunderConfig, PopunderConfig, DEFAULT_POPUNDER } from '../lib/popunder';
 import { getVipPrices, saveVipPrices, VipPrices, DEFAULT_VIP_PRICES, VIP_META, VIP_DAYS, VipTier } from '../lib/vip';
 import { collection, query, orderBy, deleteField } from '../lib/firestore-compat';
 import { fetchSiteSettings, saveSiteSettings as saveSiteSettingsFirestore } from '../lib/siteSettings';
@@ -1171,10 +1172,136 @@ function TVChannelsAdminSection({ onToast }: { onToast: (msg: string, t: 'succes
 }
 
 
+function PuToggle({ on, onClick, label, hint }: { on: boolean; onClick: () => void; label: string; hint?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 bg-slate-800/60 border border-slate-700/40 rounded-xl px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-white">{label}</p>
+        {hint && <p className="text-xs text-slate-500 mt-0.5">{hint}</p>}
+      </div>
+      <button type="button" onClick={onClick} aria-pressed={on} aria-label={label}
+        className={`relative w-12 h-6 shrink-0 rounded-full transition-colors ${on ? 'bg-orange-500' : 'bg-slate-600'}`}>
+        <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${on ? 'translate-x-6' : ''}`} />
+      </button>
+    </div>
+  );
+}
+
+function PopunderPanel({ cfg, setCfg, links, setLinks, saving, onSave, onReset }: {
+  cfg: PopunderConfig; setCfg: React.Dispatch<React.SetStateAction<PopunderConfig>>;
+  links: string; setLinks: (v: string) => void; saving: boolean; onSave: () => void; onReset: () => void;
+}) {
+  const set = (p: Partial<PopunderConfig>) => setCfg(c => ({ ...c, ...p }));
+  const numIn = (k: 'delaySec' | 'cooldownMin' | 'maxPerDay', min: number, max: number) => (
+    <input type="number" min={min} max={max} value={cfg[k]}
+      onChange={e => set({ [k]: Math.min(max, Math.max(min, parseInt(e.target.value) || 0)) } as any)}
+      className="admin-input w-32" />
+  );
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-sm text-slate-400">
+        Quảng cáo mở trong <b className="text-slate-200">tab riêng</b>, người xem vẫn ở lại xem phim.
+        Luôn miễn cho <span className="text-orange-400 font-bold">Admin</span> và tài khoản <span className="text-amber-300 font-bold">VIP</span> còn hạn.
+      </p>
+      <div className="text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 leading-relaxed">
+        Trình duyệt mới không cho web đẩy tab mới ra sau, nên kiểu <b>&ldquo;Tab QC nằm phía sau&rdquo;</b> làm như các mạng QC: khi người xem bấm vào 1 liên kết trong web (phim, thể loại…),
+        trang họ muốn xem mở ở <b>tab mới ngay trước mặt</b>, còn tab cũ (phía sau) chuyển sang QC. Bấm vào chỗ trống hay vào video thì không bật QC.
+        Bật cùng lúc Click QC và Popunder thì mỗi cú bấm chỉ mở tối đa 1 tab.
+      </div>
+
+      <PuToggle on={cfg.enabled} onClick={() => set({ enabled: !cfg.enabled })} label="Trạng thái Popunder" hint="Bật để chạy popunder trên web" />
+
+      <div className="flex gap-2">
+        {([['link', '🔗 Link QC'], ['script', '🧩 Mã mạng QC']] as const).map(([m, l]) => (
+          <button key={m} type="button" onClick={() => set({ mode: m })}
+            className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-all ${cfg.mode === m ? 'bg-orange-500/20 border-orange-500/60 text-orange-300' : 'bg-slate-800/60 border-slate-700/40 text-slate-400 hover:border-slate-600'}`}>{l}</button>
+        ))}
+      </div>
+
+      {cfg.mode === 'link' && (
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-slate-300">Kiểu mở</label>
+          <div className="grid sm:grid-cols-2 gap-2">
+            {([['under', '⬇️ Tab QC nằm phía sau', 'Popunder thật — khi bấm liên kết trong web'], ['front', '⬆️ Tab QC mở phía trước', 'Bấm bất kỳ đâu — giống Click QC']] as const).map(([v, l, h]) => (
+              <button key={v} type="button" onClick={() => set({ openStyle: v })}
+                className={`text-left px-4 py-3 rounded-xl border transition-all ${cfg.openStyle === v ? 'bg-orange-500/15 border-orange-500/60' : 'bg-slate-800/60 border-slate-700/40 hover:border-slate-600'}`}>
+                <span className={`block text-sm font-bold ${cfg.openStyle === v ? 'text-orange-300' : 'text-slate-300'}`}>{l}</span>
+                <span className="block text-xs text-slate-500 mt-0.5">{h}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {cfg.mode === 'link' ? (
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-slate-300">Link QC (mỗi dòng 1 link)</label>
+          <p className="text-xs text-slate-500">Có nhiều link thì mỗi lần mở chọn ngẫu nhiên 1 link.</p>
+          <textarea rows={4} value={links} onChange={e => setLinks(e.target.value)} placeholder={'https://...\nhttps://...'} className="admin-input w-full font-mono text-xs" />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-slate-300">Mã popunder của mạng QC</label>
+          <p className="text-xs text-slate-500">
+            Dán nguyên đoạn mã (có thẻ &lt;script&gt;) mà mạng QC đưa cho bạn. Mã chỉ chạy 1 lần mỗi lượt vào web, sau thời gian chờ bên dưới, không chạy ở các trang loại trừ và với tài khoản được miễn.
+            Tần suất mở do mạng QC quyết định (chỉnh trong bảng điều khiển của họ); một khi mã đã chạy, nó có thể vẫn hoạt động khi người xem chuyển sang trang loại trừ cho tới khi tải lại trang.
+            Chỉ dán mã từ mạng QC bạn tin tưởng.
+          </p>
+          <textarea rows={6} value={cfg.script} onChange={e => set({ script: e.target.value })} placeholder={'<script type="text/javascript" src="//..."></script>'} className="admin-input w-full font-mono text-xs" />
+        </div>
+      )}
+
+      <div className="grid sm:grid-cols-3 gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-slate-300">Chờ khi vào web (giây)</label>
+          {numIn('delaySec', 0, 3600)}
+          <p className="text-xs text-slate-500">Người xem vào web bao lâu mới bắt đầu.</p>
+        </div>
+        {cfg.mode === 'link' && <>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-300">Cách nhau (phút)</label>
+            {numIn('cooldownMin', 1, 1440)}
+            <p className="text-xs text-slate-500">Tối thiểu giữa 2 lần mở.</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-300">Tối đa mỗi ngày</label>
+            {numIn('maxPerDay', 0, 100)}
+            <p className="text-xs text-slate-500">Mỗi trình duyệt. 0 = không giới hạn.</p>
+          </div>
+        </>}
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-3">
+        <PuToggle on={cfg.desktop} onClick={() => set({ desktop: !cfg.desktop })} label="Chạy trên máy tính" />
+        <PuToggle on={cfg.mobile} onClick={() => set({ mobile: !cfg.mobile })} label="Chạy trên điện thoại" />
+        <PuToggle on={cfg.skipLoggedIn} onClick={() => set({ skipLoggedIn: !cfg.skipLoggedIn })} label="Miễn cho thành viên đã đăng nhập" hint="Chỉ khách chưa đăng nhập mới thấy" />
+        {cfg.mode === 'link' && cfg.openStyle === 'front' && <PuToggle on={cfg.skipPlayer} onClick={() => set({ skipPlayer: !cfg.skipPlayer })} label="Không mở khi bấm vào video" hint="Bấm play / tua không bật QC" />}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold text-slate-300">Trang không chạy popunder (mỗi dòng 1 đường dẫn)</label>
+        <p className="text-xs text-slate-500">Đường dẫn bắt đầu bằng… Ví dụ <code>/mua-vip</code>, <code>/watch</code> (mọi trang xem phim), <code>/</code> (chỉ trang chủ).</p>
+        <textarea rows={6} value={cfg.excludePaths} onChange={e => set({ excludePaths: e.target.value })} className="admin-input w-full font-mono text-xs" />
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <button onClick={onSave} disabled={saving}
+          className="flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-white font-bold rounded-xl transition-colors w-fit">
+          <Save size={15} /> {saving ? 'Đang lưu...' : 'Lưu cài đặt Popunder'}
+        </button>
+        <button onClick={onReset} type="button" className="px-4 py-2.5 rounded-xl border border-slate-600 text-slate-300 text-sm font-semibold hover:border-slate-500">
+          Xoá bộ đếm trên máy này
+        </button>
+      </div>
+      <p className="text-xs text-slate-500 -mt-2">Muốn tự thử: đăng xuất (vì Admin được miễn) hoặc mở cửa sổ ẩn danh, rồi bấm vào trang sau thời gian chờ.</p>
+    </div>
+  );
+}
+
 function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error') => void }) {
   const [banners, setBanners] = useState<AdBannerData[]>([]);
   const [popups, setPopups] = useState<PopupAdData[]>([]);
-  const [tab, setTab] = useState<'banner' | 'popup' | 'click'>('banner');
+  const [tab, setTab] = useState<'banner' | 'popup' | 'click' | 'popunder'>('banner');
 
   // Click-ad config
   const [clickCfg, setClickCfg] = useState<ClickAdConfig>({ ...DEFAULT_CLICK_AD });
@@ -1191,6 +1318,27 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
       onToast('Đã lưu cài đặt Click QC!', 'success');
     } catch { onToast('Lỗi khi lưu!', 'error'); }
     setClickSaving(false);
+  };
+
+  // Popunder config
+  const [puCfg, setPuCfg] = useState<PopunderConfig>({ ...DEFAULT_POPUNDER });
+  const [puLinks, setPuLinks] = useState('');
+  const [puSaving, setPuSaving] = useState(false);
+  useEffect(() => { getPopunderConfig().then(c => { setPuCfg(c); setPuLinks(c.links.join('\n')); }); }, []);
+  const savePu = async () => {
+    const links = puLinks.split(/\s+/).map(s => s.trim()).filter(Boolean);
+    const bad = links.filter(l => !/^https?:\/\//i.test(l));
+    if (bad.length) { onToast('Link không hợp lệ (phải bắt đầu bằng https://): ' + bad[0], 'error'); return; }
+    if (puCfg.enabled && puCfg.mode === 'link' && !links.length) { onToast('Nhập ít nhất 1 link QC', 'error'); return; }
+    if (puCfg.enabled && puCfg.mode === 'script' && !/<script/i.test(puCfg.script)) { onToast('Mã của mạng QC phải có thẻ <script>', 'error'); return; }
+    setPuSaving(true);
+    try { await savePopunderConfig({ ...puCfg, links }); onToast('Đã lưu cài đặt Popunder!', 'success'); }
+    catch { onToast('Lỗi khi lưu! (cần đăng nhập tài khoản admin)', 'error'); }
+    setPuSaving(false);
+  };
+  const resetPuCounter = () => {
+    try { localStorage.removeItem('dp_pu_last'); localStorage.removeItem('dp_pu_day'); sessionStorage.removeItem('dp_pu_start'); } catch {}
+    onToast('Đã xoá bộ đếm trên trình duyệt này', 'success');
   };
 
   // Banner form
@@ -1318,7 +1466,18 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
         >
           👆 Click QC
         </button>
+        <button
+          onClick={() => setTab('popunder')}
+          className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-all ${tab === 'popunder' ? 'bg-orange-500/20 border-orange-500/60 text-orange-300' : 'bg-slate-800/60 border-slate-700/40 text-slate-400 hover:border-slate-600'}`}
+        >
+          🗂️ Popunder
+        </button>
       </div>
+
+      {/* ── POPUNDER TAB ──────────────────────────────────────────────────────── */}
+      {tab === 'popunder' && (
+        <PopunderPanel cfg={puCfg} setCfg={setPuCfg} links={puLinks} setLinks={setPuLinks} saving={puSaving} onSave={savePu} onReset={resetPuCounter} />
+      )}
 
       {/* ── CLICK AD TAB ──────────────────────────────────────────────────────── */}
       {tab === 'click' && (

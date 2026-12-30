@@ -17,6 +17,8 @@ export default function ClickAd() {
       if (profile?.role === 'admin') return;
       if (isVipActive(profile?.vipExpiry)) return; // VIP: miễn QC
       const now = Date.now();
+      // Popunder vừa mở tab trong chính cú bấm này → không mở thêm tab nữa
+      if (now - ((window as any).__dpAdOpenedAt || 0) < 1500) return;
 
       // Khe 1: Link QC chính, cooldown riêng
       if (cfg.link?.trim()) {

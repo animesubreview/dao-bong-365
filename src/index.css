@@ -57,6 +57,11 @@
     @apply w-full bg-slate-800/80 border border-slate-700/50 rounded-xl py-3 px-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition-all;
     --tw-ring-color: rgba(var(--accent-rgb),0.5);
   }
+  /* Ô nhập trong Admin (tab Click QC / Popunder) — trước đây lớp này chưa có kiểu nên ô nhập bị trơn, không viền */
+  .admin-input {
+    @apply bg-slate-800/80 border border-slate-700/50 rounded-xl py-2.5 px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition-all;
+    --tw-ring-color: rgba(var(--accent-rgb),0.5);
+  }
   .admin-card {
     @apply bg-slate-900/80 border border-slate-800/80 rounded-2xl p-6;
   }
@@ -1474,21 +1479,15 @@ html.dp-reduce-motion :is(.ny-logo-hat, .ny-logo-year, .ny-hat, .ny-gstar, .v2-n
 /* Mùa lễ có thêm mục trên menu + nút hiệu ứng → ô tìm kiếm PC hẹp lại một chút cho header khỏi tràn */
 @media (min-width: 1024px) { html:is(.dp-ny, .dp-xmas) .af-hsearch { width: clamp(150px, 12vw, 260px); min-width: 140px; } }
 
-/* Banner catfish: điện thoại xếp dọc; máy tính hiện đủ, không cuộn, 1 hoặc 2 cột */
-.dp-catfish-grid { display: flex; flex-direction: column; }
-.dp-catfish-grid > * + * { border-top: 1px solid rgb(30 41 59); }
-@media (min-width: 768px) {
-  .dp-catfish { width: min(94vw, 728px); }
-  .dp-catfish.is-2col { width: min(96vw, 1480px); }
-  .dp-catfish-grid { display: grid; grid-template-columns: 1fr; gap: 1px; background: rgb(30 41 59); }
-  .dp-catfish.is-2col .dp-catfish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dp-catfish-grid > * + * { border-top: 0; }
-  /* mỗi banner cao tối đa 90px, và cả khối tối đa ~30% màn hình */
-  .dp-catfish-media { max-height: min(90px, calc(30vh / var(--cf-rows, 1))) !important; width: auto; max-width: 100%; }
-}
+/* Banner catfish: ô cùng tỉ lệ, xếp hàng ngang (hàng cuối thiếu thì nằm giữa), xem <Catfish/> trong AdBanner.tsx */
+.dp-catfish-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; animation: dp-cf-in .35s ease; }
+@keyframes dp-cf-in { from { opacity: 0; } to { opacity: 1; } }
+.dp-banner-fade { animation: dp-cf-in .35s ease; }
+/* Chừa chỗ cuối trang bằng đúng chiều cao khối catfish → nội dung cuối trang không bị che; nút về đầu trang đẩy lên trên */
+body { padding-bottom: var(--dp-catfish-h, 0px); }
+.dp-totop { translate: 0 calc(-1 * var(--dp-catfish-h, 0px)); }
 /* Logo Tết: ánh vàng nhẹ */
 .ny-logo img { filter: drop-shadow(0 0 10px rgba(255, 198, 26, .16)); }
-@media (min-width: 768px) { .dp-catfish.is-2col .dp-catfish-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* Trang chủ điện thoại: không cột nào trong khu cộng đồng được nới rộng theo chữ dài (link, "hahaha…")
    → trước đây 1 bình luận có link dài làm cả trang rộng hơn màn hình, trình duyệt thu nhỏ trang lại */

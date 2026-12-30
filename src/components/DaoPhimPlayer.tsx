@@ -453,6 +453,7 @@ export default function DaoPhimPlayer({ src, m3u8, title, className = '', onEnde
   return (
     <div
       ref={containerRef}
+      data-dp-player=""
       className={`relative bg-black select-none ${className}`}
       style={{ aspectRatio: isFullscreen ? undefined : '16/9' }}
       onMouseMove={useM3u8 ? wake : undefined}

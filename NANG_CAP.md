@@ -12,6 +12,70 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.23 Banner top / header hiện đủ (trước đây chỉ lấy 4 banner đầu)
+- **Lỗi:** code cắt cứng `slice(0, 4)` → banner top trong thanh đầu trang (máy tính) và dải header (máy tính) chỉ hiện 4 banner đầu. Dải header trên điện thoại chỉ hiện đúng 1 banner đầu. Các banner còn lại không bao giờ hiện.
+- **Mới (`BannerRotator` trong `AdBanner.tsx`):**
+  - Hiện hết banner, tối đa 4 banner mỗi hàng.
+  - **Banner top:** màn cao ≥ 700px hiện 2 hàng (8 banner cùng lúc), màn thấp hơn 1 hàng.
+  - **Dải header:** luôn 1 hàng (dải mỏng).
+  - Nhiều hơn số ô → **tự chuyển lượt mỗi 6 giây** (rê chuột vào thì dừng, có chấm chỉ lượt). Lượt cuối thiếu thì lấy thêm banner từ đầu danh sách → luôn đầy ô.
+  - Chiều cao thanh đầu trang không đổi khi chuyển lượt → trang không bị giật.
+  - Điện thoại: dải header lần lượt chuyển qua từng banner (trước chỉ hiện banner đầu).
+  - Mọi ô cùng tỉ lệ 728×90 → banner thẳng hàng.
+- **Đo thử:** 1440×900 với 10 banner top: 8 banner + lượt 2 → đủ 10/10. 1366×768 với 4 top + 6 header: thanh đầu trang cao 174px (nếu để 2 hàng header thì sẽ là 221px).
+
+## 1.22 Banner catfish (dính cuối màn hình) làm lại: không che nội dung, không lệch, không bị cắt
+- **Lỗi cũ:**
+  - Mỗi banner tự co theo kích thước riêng → các cột lệch nhau. Nhiều banner thì co tới mức không đọc được (24 banner chỉ còn cao 15px).
+  - Khối banner che mất nội dung trang (nút xem, danh sách tập). Trên điện thoại 10 banner chiếm tới 71% màn hình.
+- **Mới (`Catfish` trong `AdBanner.tsx`):**
+  - Mọi banner cùng 1 ô tỉ lệ 728×90 (ảnh khác cỡ nằm giữa ô) → thẳng hàng; hàng cuối thiếu thì căn giữa.
+  - Tự chọn số cột theo màn hình: máy tính 1–4 cột, điện thoại 1 cột.
+    - Banner không nhỏ hơn 40px (máy tính) / 44px (điện thoại).
+    - Cả khối tối đa ~24% (máy tính) / 22% (điện thoại) chiều cao màn hình.
+  - Nhiều banner hơn số ô vừa khung → **tự chuyển lượt mỗi 6 giây** (có chấm chỉ lượt, bấm chấm để chuyển, rê chuột vào thì dừng). Banner nào cũng được hiện, không cái nào bị cắt.
+  - Cuối trang tự chừa chỗ đúng bằng chiều cao khối banner (`--dp-catfish-h`) → chữ cuối footer không bị che. Nút "về đầu trang" đẩy lên trên khối banner.
+- **Đo thử:**
+
+  | Trường hợp | Khối banner (trước → sau) | Banner cao |
+  |---|---|---|
+  | Máy tính 1280×590, 10 banner | 31% → 18% màn hình | 51px, 2 lượt |
+  | Máy tính 1366×768, 10 banner | → 17% màn hình | 41px, đủ trong 1 lượt |
+  | Điện thoại, 10 banner | 71% → 21% màn hình | 45px, 4 lượt |
+
+## 1.21 Popunder: kiểu "tab QC nằm phía sau" (mặc định)
+- Chế độ Link QC có thêm mục **Kiểu mở**:
+  - **⬇️ Tab QC nằm phía sau** (mặc định, popunder thật): người xem bấm 1 liên kết trong web (phim, thể loại…) → trang đó mở ở **tab mới ngay trước mặt**, tab cũ phía sau chuyển sang link QC.
+    - Người xem không mất trang đang muốn xem, quay lại tab cũ bấm Back là về web.
+  - **⬆️ Tab QC mở phía trước:** như bản 1.20 (bấm bất kỳ đâu, trình duyệt thường đưa tab QC lên trước).
+- **Kiểu "nằm phía sau" không bật QC khi:**
+  - bấm chỗ trống / vào video;
+  - bấm liên kết ra web ngoài, liên kết tự mở tab mới, nút tải file;
+  - giữ Ctrl/Cmd/Shift khi bấm;
+  - đang ở trang loại trừ; còn trong thời gian chờ / giới hạn; tài khoản được miễn.
+- **Trình duyệt chặn popup** → liên kết chạy bình thường trong tab hiện tại, không có QC và không tính lượt.
+- Vẫn dùng chung giới hạn: chờ khi vào web, cách nhau X phút, tối đa X lần/ngày.
+- **Kiểm thử:** 32 trường hợp. 31 đúng. Trường hợp "link ra web ngoài" vẫn đúng hành vi (không QC, chuyển trang bình thường), chỉ hiện trang lỗi vì máy thử không có mạng ra ngoài.
+
+## 1.20 Quảng cáo Popunder
+- **Admin → Quảng cáo → tab "🗂️ Popunder".** Lưu ở `site_config/popunder` (theo `supabase_security.sql` chỉ admin ghi được).
+- **2 chế độ:**
+  - **Link QC:** người xem bấm vào trang → mở link QC ở tab mới, rồi cố kéo trang phim lên lại trước. Nhiều link thì chọn ngẫu nhiên 1 link mỗi lần.
+    - Chrome/Firefox/Safari bản mới thường không cho đẩy tab ra sau, nên tab QC có thể vẫn hiện lên trước. Admin có ghi chú rõ điều này.
+  - **Mã mạng QC:** dán mã popunder của Adsterra / Monetag / PropellerAds… Mã chỉ chạy 1 lần mỗi lượt vào web, sau thời gian chờ.
+    - Tần suất do mạng QC quyết định.
+- **Tuỳ chỉnh:**
+  - Chờ X giây khi vào web; cách nhau X phút; tối đa X lần/ngày (mỗi trình duyệt).
+  - Bật/tắt riêng trên máy tính và trên điện thoại.
+  - Miễn cho thành viên đã đăng nhập; không mở khi bấm vào trình phát video.
+  - Danh sách trang không chạy, mặc định: Admin, Player Studio, `/mua-vip`, `/nap-tien`, `/auth`.
+  - Nút "Xoá bộ đếm trên máy này" để tự thử.
+- **Luôn miễn:** tài khoản Admin và VIP còn hạn.
+- **Chung với Click QC:** bật cả hai thì mỗi cú bấm chỉ mở tối đa 1 tab.
+- **Mở link an toàn:** tab QC mở ra không điều khiển ngược được tab của web (`opener = null`). Bị trình chặn popup chặn thì không tính lượt.
+- **Sửa thêm:** lớp CSS `.admin-input` (tab Click QC đang dùng) trước đây chưa có kiểu, ô nhập bị trơn không viền. Giờ đã có khung như các ô nhập khác.
+- **Kiểm thử:** 23 trường hợp trên trình duyệt đều đúng (khách, VIP, admin, thành viên, trang loại trừ, thời gian chờ, giới hạn ngày, bấm vào video, máy tính/điện thoại, chung với Click QC, chế độ mã mạng QC).
+
 ## 1.19 Sửa trang chủ điện thoại bị lệch / thu nhỏ
 - **Lỗi:** một bình luận có chữ dài không ngắt được (link, chuỗi ký tự liền) ở khu "Bình luận mới" làm cột rộng ra theo chữ.
   - Cả trang rộng hơn màn hình (thử ở 360px: 585px), điện thoại thu nhỏ trang lại.

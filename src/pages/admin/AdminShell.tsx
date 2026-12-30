@@ -34,7 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Nội dung & quảng cáo',
     items: [
       { id: 'section-notifications', label: 'Thông báo',        icon: Bell,      desc: 'Gửi thông báo tới người dùng' },
-      { id: 'section-ads',           label: 'Quảng cáo',        icon: Megaphone, desc: 'Banner, popup, quảng cáo click' },
+      { id: 'section-ads',           label: 'Quảng cáo',        icon: Megaphone, desc: 'Banner, popup, click, popunder' },
       { id: 'section-brand',         label: 'Logo & thương hiệu', icon: Palette, desc: 'Tên site, logo, liên hệ, cảnh báo copy' },
       { id: 'section-ny-event',      label: 'Sự kiện năm mới', icon: PartyPopper, desc: 'Đếm ngược 2027, quà thẻ cào, link tham gia' },
     ],

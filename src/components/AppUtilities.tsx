@@ -49,7 +49,7 @@ export default function AppUtilities() {
     <>
       {!hidden && (
         <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Về đầu trang"
-          className={cn('fixed z-[44] right-4 md:right-6 bottom-[calc(env(safe-area-inset-bottom)+150px)] md:bottom-24 w-11 h-11 rounded-full bg-slate-800/90 border border-white/10 text-white shadow-xl backdrop-blur flex items-center justify-center transition-all duration-300 hover:bg-[var(--primary)] hover:text-[var(--on-primary)]',
+          className={cn('dp-totop fixed z-[44] right-4 md:right-6 bottom-[calc(env(safe-area-inset-bottom)+150px)] md:bottom-24 w-11 h-11 rounded-full bg-slate-800/90 border border-white/10 text-white shadow-xl backdrop-blur flex items-center justify-center transition-all duration-300 hover:bg-[var(--primary)] hover:text-[var(--on-primary)]',
             show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none')}>
           <ArrowUp size={19} />
         </button>

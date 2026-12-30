@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { collection, doc, query, orderBy } from '../lib/firestore-compat';
 import { db } from '../lib/firebase';
@@ -96,55 +96,15 @@ export default function AdBanner({ position, className = '', inHeader = false }:
   // KHÔNG tự set `fixed` — chỉ là 1 thanh ngang chiều cao cố định để Header đo
   // và chừa khoảng trống tương ứng cho nội dung trang bên dưới.
   if (position === 'header') {
-    const first = visible[0];
-    if (!first) return null;
-    const cols = Math.min(visible.length, 4);
-    const media = (banner: AdBannerData, cls: string) =>
-      banner.mediaType === 'mp4' ? (
-        <video src={banner.mediaUrl} autoPlay loop muted playsInline className={cls} />
-      ) : (
-        <img
-          src={banner.mediaUrl}
-          alt={banner.title || 'Quảng cáo'}
-          className={cls}
-          onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-        />
-      );
     return (
       <div className={`relative w-full bg-black ${className}`}>
-        {/* Điện thoại: giữ nguyên 1 dải banner mỏng */}
-        <div className="md:hidden relative w-full h-9 overflow-hidden">
-          <a href={first.linkUrl} target="_blank" rel="noopener" title={first.title} className="flex items-center justify-center w-full h-full">
-            {media(first, 'w-full h-full object-cover cursor-pointer')}
-          </a>
-          <button
-            onClick={() => dismiss(first.id)}
-            className="absolute top-1/2 -translate-y-1/2 right-1.5 w-5 h-5 bg-black/70 hover:bg-black rounded-full flex items-center justify-center"
-            title="Đóng quảng cáo"
-          >
-            <X size={11} className="text-white" />
-          </button>
+        {/* Điện thoại: 1 dải banner mỏng, nhiều banner thì lần lượt chuyển */}
+        <div className="md:hidden">
+          <BannerRotator banners={visible} variant="header-m" onDismiss={dismiss} />
         </div>
-
-        {/* PC: tất cả banner header xếp HÀNG NGANG trên cùng web */}
-        <div
-          className="hidden md:grid gap-1.5 px-1.5 py-1.5 max-w-[1920px] mx-auto"
-          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-        >
-          {visible.slice(0, 4).map(banner => (
-            <div key={banner.id} className="relative group overflow-hidden rounded-lg bg-black">
-              <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="block w-full">
-                {media(banner, 'w-full h-auto max-h-[100px] object-contain mx-auto cursor-pointer')}
-              </a>
-              <button
-                onClick={() => dismiss(banner.id)}
-                className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-black rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                title="Đóng quảng cáo"
-              >
-                <X size={11} className="text-white" />
-              </button>
-            </div>
-          ))}
+        {/* PC: tất cả banner header, 4 banner/hàng, nhiều thì tự chuyển lượt */}
+        <div className="hidden md:block">
+          <BannerRotator banners={visible} variant="header" onDismiss={dismiss} />
         </div>
       </div>
     );
@@ -179,74 +139,17 @@ export default function AdBanner({ position, className = '', inHeader = false }:
     );
   }
 
-  // ── Banner catfish (sticky) dính cuối màn hình — mọi trang, cả PC lẫn Mobile.
-  // PC: KHÔNG cuộn — hiện đủ mọi banner. 1 banner: 728px ở giữa; từ 2 banner: xếp 2 cột cạnh nhau.
-  // Chiều cao mỗi banner tự co (tối đa 90px) sao cho cả khối ≤ ~30% chiều cao màn hình → không che hết web.
-  // Điện thoại: giữ như cũ (xếp dọc, mỗi banner thấp).
+  // ── Banner catfish (sticky) dính cuối màn hình — mọi trang, cả PC lẫn Mobile. Xem <Catfish/> bên dưới.
   if (position === 'sticky') {
     if (allClosed) return null;
-    const cols = visible.length > 1 ? 2 : 1;
-    const rows = Math.ceil(visible.length / cols);
-    const mediaCls = 'dp-catfish-media block w-full h-auto max-h-16 sm:max-h-20 mx-auto object-contain cursor-pointer';
-    return (
-      <div className={`fixed inset-x-0 bottom-[64px] md:bottom-0 z-[45] flex justify-center px-2.5 pb-1 md:px-4 md:pb-2 pointer-events-none ${className}`}>
-        <div className={`dp-catfish relative w-full pointer-events-auto ${cols === 2 ? 'is-2col' : ''}`}
-          style={{ ['--cf-rows' as any]: rows }}>
-          <button
-            onClick={() => setAllClosed(true)}
-            className="absolute -top-3 right-1 md:-top-3.5 md:-right-2 z-10 w-6 h-6 md:w-7 md:h-7 bg-black/85 hover:bg-red-600 rounded-full flex items-center justify-center border border-white/30 shadow-md transition-colors"
-            title="Đóng tất cả quảng cáo" aria-label="Đóng quảng cáo"
-          >
-            <X size={14} className="text-white" />
-          </button>
-          <div className="dp-catfish-grid border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)] bg-black">
-            {visible.map(banner => (
-              <div key={banner.id} className="relative group w-full bg-black/95 md:bg-black overflow-hidden flex items-center justify-center">
-                <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="flex items-center justify-center w-full">
-                  {banner.mediaType === 'mp4' ? (
-                    <video src={banner.mediaUrl} autoPlay loop muted playsInline className={mediaCls} />
-                  ) : (
-                    <img
-                      src={banner.mediaUrl}
-                      alt={banner.title || 'Quảng cáo'}
-                      className={mediaCls}
-                      onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                    />
-                  )}
-                </a>
-                {visible.length > 1 && (
-                  <button onClick={() => dismiss(banner.id)} title="Đóng banner này"
-                    className="hidden md:flex absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-black rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <X size={11} className="text-white" />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
+    return <Catfish banners={visible} onDismiss={dismiss} onCloseAll={() => setAllClosed(true)} className={className} />;
   }
 
   // ── Banner "top" trên PC: nằm trong thanh header cố định → luôn ở trên cùng web, cuộn vẫn đi theo.
   if (position === 'top' && inHeader) {
-    const cols = Math.min(visible.length, 4);
-    // Hàng banner trong suốt: không nền đen, không viền, không nút X — ảnh lấp kín ô
     return (
-      <div className={`hidden md:grid gap-3 px-3 pt-2 max-w-[1400px] mx-auto ${className}`}
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {visible.slice(0, 4).map(banner => (
-          <a key={banner.id} href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title}
-            className="block w-full overflow-hidden rounded-lg">
-            {banner.mediaType === 'mp4' ? (
-              <video src={banner.mediaUrl} autoPlay loop muted playsInline className="block w-full h-auto cursor-pointer" />
-            ) : (
-              <img src={banner.mediaUrl} alt={banner.title || 'Quảng cáo'}
-                className="block w-full h-auto cursor-pointer"
-                onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-            )}
-          </a>
-        ))}
+      <div className={`hidden md:block ${className}`}>
+        <BannerRotator banners={visible} variant="top" onDismiss={dismiss} />
       </div>
     );
   }
@@ -294,6 +197,210 @@ export default function AdBanner({ position, className = '', inHeader = false }:
           </button>
         </div>
       ))}
+    </div>
+  );
+}
+
+
+// ═══ Catfish ═════════════════════════════════════════════════════════════════
+// Mọi banner cùng 1 ô tỉ lệ 728×90 (ảnh khác cỡ thì nằm giữa ô) → thẳng hàng, không lệch.
+// Tự chọn số cột (máy tính tối đa 4, điện thoại 1) sao cho:
+//   · mỗi banner không nhỏ hơn mức đọc được (máy tính ≥ 40px, điện thoại ≥ 44px cao)
+//   · cả khối không cao quá ~24% màn hình (máy tính) / 22% (điện thoại) → không che hết web
+// Nhiều banner hơn số ô vừa khung → tự chuyển lượt mỗi 6 giây (rê chuột vào thì dừng),
+// nên banner nào cũng được hiện, không cái nào bị cắt/khuất.
+// Chiều cao khối được ghi vào biến CSS --dp-catfish-h → cuối trang chừa đủ chỗ, nội dung không bị che.
+const CF_RATIO = 90 / 728;
+
+function catfishLayout(n: number, vw: number, vh: number) {
+  const mobile = vw < 768;
+  const avail = Math.max(240, (mobile ? vw - 20 : Math.min(vw - 32, 1480)) - 2);
+  const cap = vh * (mobile ? 0.22 : 0.24);
+  const minH = mobile ? 44 : 40;
+  const maxCols = mobile ? 1 : Math.min(4, n);
+  let best: { cols: number; rows: number; per: number; pages: number; cellW: number; cellH: number } | null = null;
+  for (let cols = 1; cols <= Math.max(1, maxCols); cols++) {
+    const cellW = Math.min(728, (avail - (cols - 1)) / cols);
+    const cellH = cellW * CF_RATIO;
+    if (cellH < minH && cols > 1) continue;
+    const rows = Math.max(1, Math.min(Math.ceil(n / cols), Math.floor(cap / cellH)));
+    const per = rows * cols, pages = Math.ceil(n / per);
+    // ưu tiên: ít lượt chuyển nhất → banner to hơn
+    if (!best || pages < best.pages || (pages === best.pages && cellH > best.cellH)) best = { cols, rows, per, pages, cellW, cellH };
+  }
+  return best!;
+}
+
+function useViewport() {
+  const get = () => ({ w: typeof window === 'undefined' ? 1280 : window.innerWidth, h: typeof window === 'undefined' ? 800 : window.innerHeight });
+  const [vp, setVp] = useState(get);
+  useEffect(() => {
+    let t = 0;
+    const on = () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => setVp(get())); };
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('resize', on); cancelAnimationFrame(t); };
+  }, []);
+  return vp;
+}
+
+function Catfish({ banners, onDismiss, onCloseAll, className = '' }: {
+  banners: AdBannerData[]; onDismiss: (id: string) => void; onCloseAll: () => void; className?: string;
+}) {
+  const { w, h } = useViewport();
+  const L = catfishLayout(banners.length, w, h);
+  const [page, setPage] = useState(0);
+  const [hover, setHover] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const cur = page % L.pages;
+
+  // Tự chuyển lượt khi không vừa 1 khung
+  useEffect(() => {
+    if (L.pages < 2 || hover) return;
+    const t = setInterval(() => setPage(p => p + 1), 6000);
+    return () => clearInterval(t);
+  }, [L.pages, hover]);
+
+  // Báo chiều cao khối cho trang chừa chỗ (+ nút về đầu trang đẩy lên trên)
+  useLayoutEffect(() => {
+    const el = boxRef.current; if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--dp-catfish-h', Math.ceil(el.getBoundingClientRect().height + 12) + 'px');
+    set();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : null;
+    ro?.observe(el);
+    return () => { ro?.disconnect(); root.style.removeProperty('--dp-catfish-h'); };
+  }, []);
+
+  const shown = banners.slice(cur * L.per, cur * L.per + L.per);
+  const width = Math.ceil(L.cols * L.cellW + (L.cols - 1) + 2);
+
+  return (
+    <div className={`fixed inset-x-0 bottom-[64px] md:bottom-0 z-[45] flex justify-center px-2.5 pb-1 md:px-4 md:pb-2 pointer-events-none ${className}`}>
+      <div ref={boxRef} className="dp-catfish relative pointer-events-auto max-w-full" style={{ width }}
+        data-pages={L.pages} data-cols={L.cols}
+        onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+        <button
+          onClick={onCloseAll}
+          className="absolute -top-3 right-1 md:-top-3.5 md:-right-2 z-10 w-6 h-6 md:w-7 md:h-7 bg-black/85 hover:bg-red-600 rounded-full flex items-center justify-center border border-white/30 shadow-md transition-colors"
+          title="Đóng tất cả quảng cáo" aria-label="Đóng quảng cáo"
+        >
+          <X size={14} className="text-white" />
+        </button>
+        <div key={cur} className="dp-catfish-grid border border-slate-700/60 rounded-2xl overflow-hidden shadow-[0_-6px_24px_rgba(0,0,0,0.55)] bg-slate-800">
+          {shown.map(banner => (
+            <div key={banner.id} data-cf-cell="" className="dp-catfish-cell relative group bg-black overflow-hidden"
+              style={{ width: `calc((100% - ${L.cols - 1}px) / ${L.cols})`, aspectRatio: '728 / 90' }}>
+              <a href={banner.linkUrl} target="_blank" rel="noopener" title={banner.title} className="block w-full h-full">
+                {banner.mediaType === 'mp4' ? (
+                  <video src={banner.mediaUrl} autoPlay loop muted playsInline className="dp-catfish-media w-full h-full object-contain" />
+                ) : (
+                  <img src={banner.mediaUrl} alt={banner.title || 'Quảng cáo'} className="dp-catfish-media w-full h-full object-contain cursor-pointer"
+                    onError={e => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }} />
+                )}
+              </a>
+              {banners.length > 1 && (
+                <button onClick={() => onDismiss(banner.id)} title="Đóng banner này" aria-label="Đóng banner này"
+                  className="hidden md:flex absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-black rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <X size={11} className="text-white" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        {L.pages > 1 && (
+          <div className="absolute -top-2.5 left-3 flex gap-1 px-1.5 py-1 rounded-full bg-black/80 border border-white/15" aria-hidden>
+            {Array.from({ length: L.pages }).map((_, i) => (
+              <button key={i} onClick={() => setPage(i)} tabIndex={-1}
+                className={`h-1.5 rounded-full transition-all ${i === cur ? 'w-4 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'}`} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+// ═══ Hàng banner trên cùng (header / top) ═══════════════════════════════════════
+// Hiện HẾT banner: tối đa 4 banner mỗi hàng. Banner top: màn đủ cao (≥ 700px) hiện 2 hàng, màn thấp 1 hàng; dải header luôn 1 hàng.
+// Nhiều hơn số ô → tự chuyển lượt mỗi 6 giây (rê chuột vào thì dừng, có chấm chỉ lượt).
+// Lượt cuối thiếu banner thì lấy thêm từ đầu danh sách → luôn đầy ô, thanh header không đổi chiều cao.
+// Điện thoại (header-m): dải mỏng 1 banner, lần lượt chuyển qua từng banner.
+function BannerRotator({ banners, variant, onDismiss }: {
+  banners: AdBannerData[]; variant: 'header' | 'top' | 'header-m'; onDismiss: (id: string) => void;
+}) {
+  const { h } = useViewport();
+  const n = banners.length;
+  const cols = variant === 'header-m' ? 1 : Math.min(4, n);
+  // Dải header luôn 1 hàng (dải mỏng); banner top: 2 hàng khi màn đủ cao
+  const rows = variant !== 'top' ? 1 : Math.min(Math.ceil(n / cols), h >= 700 ? 2 : 1);
+  const per = cols * rows, pages = Math.max(1, Math.ceil(n / per));
+  const [page, setPage] = useState(0);
+  const [hover, setHover] = useState(false);
+  const cur = page % pages;
+  useEffect(() => {
+    if (pages < 2 || hover) return;
+    const t = setInterval(() => setPage(p => p + 1), 6000);
+    return () => clearInterval(t);
+  }, [pages, hover]);
+  if (!n) return null;
+
+  // Lượt cuối thiếu banner → lấy thêm từ đầu danh sách cho đủ ô (luôn đầy, thanh header không đổi chiều cao)
+  const shown: AdBannerData[] = pages > 1
+    ? Array.from({ length: per }, (_, i) => banners[(cur * per + i) % n])
+    : banners;
+
+  const media = (b: AdBannerData, cls: string) => b.mediaType === 'mp4'
+    ? <video src={b.mediaUrl} autoPlay loop muted playsInline className={cls} />
+    : <img src={b.mediaUrl} alt={b.title || 'Quảng cáo'} className={cls}
+        onError={e => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }} />;
+
+  const dots = pages > 1 && (
+    <div className={`absolute z-[2] flex gap-1 px-1.5 py-1 rounded-full bg-black/75 border border-white/15 ${variant === 'header-m' ? 'left-1.5 top-1/2 -translate-y-1/2' : 'right-2 bottom-1'}`} aria-hidden>
+      {Array.from({ length: pages }).map((_, i) => (
+        <button key={i} tabIndex={-1} onClick={() => setPage(i)}
+          className={`h-1.5 rounded-full transition-all ${i === cur ? 'w-4 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'}`} />
+      ))}
+    </div>
+  );
+
+  if (variant === 'header-m') {
+    const b = shown[0];
+    return (
+      <div className="relative w-full h-9 overflow-hidden" data-pages={pages}>
+        <a key={b.id} href={b.linkUrl} target="_blank" rel="noopener" title={b.title} className="dp-banner-fade flex items-center justify-center w-full h-full">
+          {media(b, 'w-full h-full object-cover cursor-pointer')}
+        </a>
+        {dots}
+        <button onClick={() => onDismiss(b.id)} title="Đóng quảng cáo" aria-label="Đóng quảng cáo"
+          className="absolute top-1/2 -translate-y-1/2 right-1.5 w-5 h-5 bg-black/70 hover:bg-black rounded-full flex items-center justify-center">
+          <X size={11} className="text-white" />
+        </button>
+      </div>
+    );
+  }
+
+  const isTop = variant === 'top';
+  return (
+    <div className={`relative mx-auto ${isTop ? 'max-w-[1400px] px-3 pt-2' : 'max-w-[1920px] px-1.5 py-1.5'}`}
+      data-pages={pages} data-rows={rows}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <div key={cur} className={`dp-banner-fade grid ${isTop ? 'gap-x-3 gap-y-2' : 'gap-1.5'}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+        {shown.map((b, i) => (
+          <div key={b.id + '-' + i} data-top-cell="" className={`relative group overflow-hidden rounded-lg ${isTop ? '' : 'bg-black'}`} style={{ aspectRatio: '728 / 90' }}>
+            <a href={b.linkUrl} target="_blank" rel="noopener" title={b.title} className="block w-full h-full">
+              {media(b, `block w-full h-full object-contain cursor-pointer`)}
+            </a>
+            {!isTop && (
+              <button onClick={() => onDismiss(b.id)} title="Đóng quảng cáo" aria-label="Đóng quảng cáo"
+                className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-black rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <X size={11} className="text-white" />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      {dots}
     </div>
   );
 }
