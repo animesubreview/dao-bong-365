@@ -204,9 +204,10 @@ export default function AdBanner({ position, className = '', inHeader = false }:
 
 // ═══ Catfish ═════════════════════════════════════════════════════════════════
 // Mọi banner cùng 1 ô tỉ lệ 728×90 (ảnh khác cỡ thì nằm giữa ô) → thẳng hàng, không lệch.
-// Tự chọn số cột (máy tính tối đa 4, điện thoại 1) sao cho:
-//   · mỗi banner không nhỏ hơn mức đọc được (máy tính ≥ 40px, điện thoại ≥ 44px cao)
-//   · cả khối không cao quá ~24% màn hình (máy tính) / 22% (điện thoại) → không che hết web
+// Tự chọn số cột (máy tính tối đa 4, điện thoại 1–2) sao cho:
+//   · mỗi banner không nhỏ hơn mức đọc được (máy tính ≥ 40px; điện thoại 1 cột ≥ 40px, 2 cột ≥ 17px)
+//   · cả khối không cao quá ~24% màn hình (máy tính) / ~34% (điện thoại) → không che hết web
+//   · điện thoại ưu tiên hiện đủ mọi banner cùng lúc (chuyển 2 cột trước khi phải chuyển lượt)
 // Nhiều banner hơn số ô vừa khung → tự chuyển lượt mỗi 6 giây (rê chuột vào thì dừng),
 // nên banner nào cũng được hiện, không cái nào bị cắt/khuất.
 // Chiều cao khối được ghi vào biến CSS --dp-catfish-h → cuối trang chừa đủ chỗ, nội dung không bị che.
@@ -215,13 +216,14 @@ const CF_RATIO = 90 / 728;
 function catfishLayout(n: number, vw: number, vh: number) {
   const mobile = vw < 768;
   const avail = Math.max(240, (mobile ? vw - 20 : Math.min(vw - 32, 1480)) - 2);
-  const cap = vh * (mobile ? 0.22 : 0.24);
-  const minH = mobile ? 44 : 40;
-  const maxCols = mobile ? 1 : Math.min(4, n);
+  // Điện thoại: hiện ĐỦ mọi banner cùng lúc — ít thì 1 cột, nhiều thì 2 cột (khối tối đa ~1/3 màn hình)
+  const cap = vh * (mobile ? 0.34 : 0.24);
+  const maxCols = mobile ? Math.min(2, n) : Math.min(4, n);
   let best: { cols: number; rows: number; per: number; pages: number; cellW: number; cellH: number } | null = null;
   for (let cols = 1; cols <= Math.max(1, maxCols); cols++) {
     const cellW = Math.min(728, (avail - (cols - 1)) / cols);
     const cellH = cellW * CF_RATIO;
+    const minH = mobile ? (cols === 1 ? 40 : 17) : 40;
     if (cellH < minH && cols > 1) continue;
     const rows = Math.max(1, Math.min(Math.ceil(n / cols), Math.floor(cap / cellH)));
     const per = rows * cols, pages = Math.ceil(n / per);

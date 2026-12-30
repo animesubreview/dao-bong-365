@@ -12,6 +12,23 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.25 Catfish điện thoại: hiện đủ mọi banner cùng lúc
+- Trước (1.22): điện thoại 1 cột, 3 banner mỗi lượt, tự chuyển lượt.
+- Giờ: **hiện đủ mọi banner cùng lúc**.
+  - Ít banner → 1 cột, mỗi banner rộng hết màn hình (~45px cao).
+  - Nhiều banner (1 cột sẽ quá ~1/3 màn hình) → tự chuyển **2 cột**.
+  - Banner lẻ nằm giữa hàng trên cùng.
+  - Chỉ khi quá nhiều banner, 2 cột vẫn không vừa ~1/3 màn hình, mới chuyển lượt.
+- **Đo thử:**
+
+  | Điện thoại | Số banner | Hiện | Cột | Khối chiếm |
+  |---|---|---|---|---|
+  | iPhone 13 | 3 | 3/3 | 1 | 21% màn hình |
+  | iPhone 13 | 7 | 7/7 | 2 | 15% |
+  | iPhone 13 | 12 | 12/12 | 2 | 22% |
+  | iPhone SE | 8 | 8/8 | 2 | 14% |
+  | Pixel 7 | 8 | 8/8 | 2 | 12% |
+
 ## 1.24 Catfish: banner lẻ nằm giữa ở hàng trên · Banner top: 1 hàng ngang, banner nhỏ lại
 - **Catfish:** số banner không chia hết số cột thì mấy banner dư nằm **giữa hàng trên cùng**, các hàng đầy xếp bên dưới (trước đây banner lẻ nằm lạc ở dưới đáy). Nền khối đổi sang đen cho liền mạch.
 - **Banner top & dải header (máy tính):** chỉ **1 hàng ngang**, banner tự thu nhỏ cho vừa hết. Mỗi banner rộng tối thiểu ~190px (màn 1280px vừa 6 banner, cao ~25px; màn 1920px vừa 6 banner).
