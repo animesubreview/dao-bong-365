@@ -8,7 +8,9 @@ import {
   socialStore, useSocial, listConversations, unreadByConversation, loadMessages, sendMessage, markRead,
   toggleReaction, unsendMessage, uploadDmImage, subscribeConversation, typingChannel, relationOf, convIdOf, otherOf,
   useProfiles, useOnline, timeAgo, Conversation, DMessage, PublicProfile, SETUP_HINT, getProfile,
+  isAdminProfile, searchUsers,
 } from '../lib/social';
+import AdminBadge, { VerifiedTick } from '../components/social/AdminBadge';
 import { movieApi } from '../services/api';
 import { Movie } from '../types';
 import EmojiPicker from '../components/EmojiPicker';
@@ -257,7 +259,7 @@ function Bubble({ m, mine, first, last, other, replyMsg, onReact, onReply, onUns
 
 // ═══ TRANG ĐOẠN CHAT ════════════════════════════════════════════════════════════
 export default function Messages() {
-  useSEO({ title: 'Đoạn chat', description: 'Nhắn tin với bạn bè trên Đảo Phim', url: '/tin-nhan', noIndex: true });
+  useSEO({ title: 'Đoạn chat', description: 'Nhắn tin với thành viên Đảo Phim', url: '/tin-nhan', noIndex: true });
   const { uid: otherParam } = useParams<{ uid?: string }>();
   const [sp, setSp] = useSearchParams();
   const navigate = useNavigate();
@@ -284,6 +286,18 @@ export default function Messages() {
     window.addEventListener('dp-dm', on);
     return () => window.removeEventListener('dp-dm', on);
   }, [reloadConvs]);
+
+  // Tìm bất kỳ thành viên nào để nhắn tin (không cần kết bạn)
+  const [people, setPeople] = useState<PublicProfile[]>([]);
+  useEffect(() => {
+    const q = filter.trim();
+    if (q.length < 2) { setPeople([]); return; }
+    let alive = true;
+    const t = setTimeout(() => { searchUsers(q, 12).then(r => alive && setPeople(r)).catch(() => {}); }, 300);
+    return () => { alive = false; clearTimeout(t); };
+  }, [filter]);
+  // Mở cuộc trò chuyện → tắt thông báo nổi của nó
+  useEffect(() => { if (convId) socialStore.dismissConv(convId); }, [convId]);
 
   const convUids = useMemo(() => (convs || []).map(c => otherOf(c, uid || '')), [convs, uid]);
   const allUids = useMemo(() => [...new Set([...convUids, ...store.friendIds, ...(other ? [other] : [])])], [convUids, store.friendIds, other]);
@@ -451,7 +465,8 @@ export default function Messages() {
   }
 
   const { rel } = other ? relationOf(other, store.friendships) : { rel: 'none' as const };
-  const canChat = rel === 'friends';
+  const canChat = rel !== 'blocked' && rel !== 'blocked-by' && rel !== 'self';
+  const otherIsAdmin = isAdminProfile(op);
   const lastMineRead = [...msgs].reverse().find(m => m.sender === uid && m.read_at && !m._pending);
   const lastMine = [...msgs].reverse().find(m => m.sender === uid && !m._pending && !m._failed);
   const sharedImages = msgs.filter(m => m.kind === 'image' && !m.deleted).slice(-9).reverse();
@@ -460,6 +475,7 @@ export default function Messages() {
   const f = filter.trim().toLowerCase();
   const shownConvs = (convs || []).filter(c => !f || (profiles[otherOf(c, uid)]?.username || '').toLowerCase().includes(f));
   const friendMatches = f ? store.friendIds.filter(id => (profiles[id]?.username || '').toLowerCase().includes(f) && !convUids.includes(id)) : [];
+  const peopleMatches = f ? people.filter(p => p.uid !== uid && !convUids.includes(p.uid) && !friendMatches.includes(p.uid)) : [];
 
   return (
     <div className="dp-msg-shell fixed inset-x-0 z-30 flex bg-slate-950 md:bg-transparent md:px-4 md:pb-4 bottom-[calc(env(safe-area-inset-bottom)+76px)] md:bottom-0"
@@ -481,7 +497,7 @@ export default function Messages() {
           <div className="px-4 pb-3">
             <div className="relative">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Tìm kiếm trên Đoạn chat"
+              <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Tìm đoạn chat hoặc tên thành viên"
                 className="w-full bg-white/[0.06] rounded-full py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-rgb),.45)]" />
             </div>
           </div>
@@ -512,7 +528,7 @@ export default function Messages() {
                 <Link key={c.id} to={`/tin-nhan/${o}`} className={cn('flex items-center gap-3 px-2 py-2 rounded-xl transition-colors', act ? 'bg-[rgba(var(--accent-rgb),.12)]' : 'hover:bg-white/[0.04]')}>
                   <Avatar p={p} uid={o} size={56} online={online.has(o)} />
                   <div className="flex-1 min-w-0">
-                    <p className={cn('text-[15px] truncate', n ? 'font-black text-white' : 'font-semibold text-slate-100')}>{p?.username || '…'}</p>
+                    <p className={cn('text-[15px] flex items-center gap-1 min-w-0', n ? 'font-black text-white' : 'font-semibold text-slate-100')}><span className="truncate">{p?.username || '…'}</span>{isAdminProfile(p) && <AdminBadge size={15} />}</p>
                     <p className={cn('text-[13px] truncate flex gap-1', n ? 'font-bold text-white' : 'text-slate-500')}>
                       <span className="truncate">{c.last_sender === uid ? 'Bạn: ' : ''}{c.last_message || 'Hãy gửi lời chào 👋'}</span>
                       <span className="shrink-0">· {timeAgo(c.last_at)}</span>
@@ -527,13 +543,27 @@ export default function Messages() {
               <Link key={id} to={`/tin-nhan/${id}`} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/[0.04]">
                 <Avatar p={profiles[id]} uid={id} size={44} online={online.has(id)} />
                 <span className="text-sm font-bold text-white truncate">{profiles[id]?.username}</span>
+                {isAdminProfile(profiles[id]) && <AdminBadge size={14} />}
               </Link>
             ))}
+            {peopleMatches.length > 0 && <p className="px-3 pt-3 pb-1 text-[11px] font-black uppercase text-slate-500">Thành viên Đảo Phim</p>}
+            {peopleMatches.map(p => (
+              <Link key={p.uid} to={`/tin-nhan/${p.uid}`} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/[0.04]">
+                <Avatar p={p} uid={p.uid} size={44} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1 text-sm font-bold text-white"><span className="truncate">{p.username}</span>{isAdminProfile(p) && <AdminBadge size={14} />}</span>
+                  <span className="block text-[12px] text-slate-500">Nhắn tin ngay, không cần kết bạn</span>
+                </span>
+              </Link>
+            ))}
+            {f.length >= 2 && !shownConvs.length && !friendMatches.length && !peopleMatches.length && (
+              <p className="px-4 py-6 text-center text-sm text-slate-500">Không tìm thấy thành viên nào</p>
+            )}
             {convs && convs.length === 0 && !f && store.available && (
               <div className="text-center px-6 py-12">
                 <MessageCircle size={40} className="mx-auto text-slate-600" />
                 <p className="mt-3 text-sm text-slate-400">Chưa có cuộc trò chuyện nào</p>
-                <Link to="/ban-be" className="inline-block mt-4 btn-primary !py-2 !px-4 text-sm">Kết bạn để bắt đầu</Link>
+                <p className="mt-1 text-xs text-slate-500">Gõ tên thành viên vào ô tìm kiếm để nhắn tin — không cần kết bạn.</p>
               </div>
             )}
           </div>
@@ -545,7 +575,7 @@ export default function Messages() {
             <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
               <div className="w-24 h-24 rounded-[32px] dp-accent-bg flex items-center justify-center shadow-2xl shadow-[rgba(var(--accent-rgb),.3)]"><MessageCircle size={44} /></div>
               <h2 className="mt-6 text-2xl font-black text-white">Đoạn chat của bạn</h2>
-              <p className="mt-2 text-slate-400 max-w-sm">Chọn một cuộc trò chuyện hoặc nhắn tin cho bạn bè. Bạn có thể gửi ảnh, thả cảm xúc và chia sẻ phim hay.</p>
+              <p className="mt-2 text-slate-400 max-w-sm">Chọn một cuộc trò chuyện, hoặc tìm tên bất kỳ thành viên nào để nhắn tin (không cần kết bạn). Bạn có thể gửi ảnh, thả cảm xúc và chia sẻ phim hay.</p>
               <Link to="/ban-be" className="mt-6 btn-primary">Tìm bạn bè</Link>
             </div>
           ) : (
@@ -556,8 +586,8 @@ export default function Messages() {
                 <Link to={`/u/${other}`} className="flex items-center gap-3 min-w-0 flex-1 rounded-xl px-1 py-1 hover:bg-white/[0.04]">
                   <Avatar p={op} uid={other} size={42} online={online.has(other)} />
                   <div className="min-w-0">
-                    <p className="font-black text-white truncate">{op?.username || '…'}</p>
-                    <p className="text-[12px] text-slate-400 truncate">{isTyping ? <span className="text-green-400 font-bold">Đang soạn tin…</span> : online.has(other) ? 'Đang hoạt động' : rel === 'friends' ? 'Bạn bè trên Đảo Phim' : 'Người dùng Đảo Phim'}</p>
+                    <p className="font-black text-white flex items-center gap-1.5 min-w-0"><span className="truncate">{op?.username || '…'}</span>{otherIsAdmin && <><VerifiedTick size={16} /><span className="dp-admin-badge-pill hidden sm:inline">Admin web</span></>}</p>
+                    <p className="text-[12px] text-slate-400 truncate">{isTyping ? <span className="text-green-400 font-bold">Đang soạn tin…</span> : otherIsAdmin ? <span className="text-sky-300 font-bold">Admin web · Quản trị viên Đảo Phim{online.has(other) ? ' · Đang hoạt động' : ''}</span> : online.has(other) ? 'Đang hoạt động' : rel === 'friends' ? 'Bạn bè trên Đảo Phim' : 'Người dùng Đảo Phim'}</p>
                   </div>
                 </Link>
                 <button onClick={() => setMoviePick(true)} disabled={!canChat} className="p-2.5 rounded-full text-green-400 hover:bg-white/5 disabled:opacity-40" title="Chia sẻ phim"><Film size={20} /></button>
@@ -571,8 +601,11 @@ export default function Messages() {
                 {!hasMore && !loadingMsgs && (
                   <div className="flex flex-col items-center text-center py-6">
                     <Avatar p={op} uid={other} size={84} />
-                    <p className="mt-3 text-xl font-black text-white">{op?.username}</p>
-                    <p className="text-sm text-slate-400">{rel === 'friends' ? 'Các bạn là bạn bè trên Đảo Phim' : 'Hai bạn chưa là bạn bè'}</p>
+                    <p className="mt-3 text-xl font-black text-white flex items-center justify-center gap-1.5">{op?.username}{otherIsAdmin && <VerifiedTick size={20} />}</p>
+                    <p className="text-sm text-slate-400">{otherIsAdmin ? 'Quản trị viên Đảo Phim' : rel === 'friends' ? 'Các bạn là bạn bè trên Đảo Phim' : 'Hai bạn chưa là bạn bè · vẫn nhắn tin được'}</p>
+                    {otherIsAdmin && (
+                      <div className="dp-admin-note mt-3"><VerifiedTick size={18} className="mt-px" /><span><b className="text-white">Tài khoản Admin chính thức của Đảo Phim.</b> Tích xanh chỉ có ở tài khoản quản trị web — người khác không thể giả mạo. Admin không bao giờ hỏi mật khẩu của bạn.</span></div>
+                    )}
                     <Link to={`/u/${other}`} className="mt-3 px-4 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] text-sm font-bold text-slate-200">Xem trang cá nhân</Link>
                   </div>
                 )}
@@ -670,7 +703,7 @@ export default function Messages() {
               ) : (
                 <div className="shrink-0 p-4 border-t border-white/[0.06] text-center pb-[calc(env(safe-area-inset-bottom)+16px)]">
                   <p className="text-sm text-slate-400 mb-3">
-                    {rel === 'blocked' ? 'Bạn đã chặn người này.' : rel === 'blocked-by' ? 'Bạn không thể trả lời cuộc trò chuyện này.' : 'Hai bạn cần là bạn bè để nhắn tin cho nhau.'}
+                    {rel === 'blocked' ? 'Bạn đã chặn người này.' : 'Bạn không thể trả lời cuộc trò chuyện này.'}
                   </p>
                   {rel !== 'blocked-by' && <div className="flex justify-center"><FriendButton uid={other} showMessage={false} /></div>}
                 </div>
@@ -685,7 +718,8 @@ export default function Messages() {
             <div className="md:hidden h-14 flex items-center px-2 border-b border-white/[0.06]"><button onClick={() => setShowInfo(false)} className="p-2 text-green-400"><ArrowLeft size={22} /></button></div>
             <div className="flex flex-col items-center text-center px-5 pt-8 pb-5">
               <Avatar p={op} uid={other} size={88} online={online.has(other)} />
-              <p className="mt-3 text-lg font-black text-white">{op?.username}</p>
+              <p className="mt-3 text-lg font-black text-white flex items-center gap-1.5">{op?.username}{otherIsAdmin && <VerifiedTick size={18} />}</p>
+              {otherIsAdmin && <span className="dp-admin-badge-pill mt-1.5 mb-0.5">Admin web</span>}
               <p className="text-xs text-slate-500">{online.has(other) ? 'Đang hoạt động' : 'Ngoại tuyến'}</p>
               <div className="mt-4 flex gap-4">
                 <Link to={`/u/${other}`} className="flex flex-col items-center gap-1 text-[11px] text-slate-300"><span className="w-10 h-10 rounded-full bg-white/[0.07] flex items-center justify-center"><UserRound size={18} /></span>Trang cá nhân</Link>

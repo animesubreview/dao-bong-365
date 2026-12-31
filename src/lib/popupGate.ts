@@ -17,3 +17,5 @@ export function whenPopupGateFree(cb: () => void): () => void {
   waiters.add(cb);
   return () => { waiters.delete(cb); };
 }
+
+export const isPopupGateFree = () => holders.size === 0;

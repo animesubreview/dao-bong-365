@@ -2,6 +2,7 @@
 -- ĐẢO PHIM — KẾT BẠN + NHẮN TIN RIÊNG (kiểu Messenger)
 -- Chạy SAU supabase_schema.sql: Supabase Dashboard → SQL Editor → New query → dán TOÀN BỘ → Run.
 -- Chạy lại nhiều lần vẫn an toàn (idempotent).
+-- Bản 1.29: nhắn tin KHÔNG cần kết bạn (vẫn chặn được), chống spam 20 tin/phút → chạy lại toàn bộ file này.
 --
 -- Khác với bảng chung firestore_docs (ai cũng đọc được), các bảng dưới đây có Row Level
 -- Security chặt: CHỈ 2 người trong cuộc trò chuyện mới đọc được tin nhắn của nhau.
@@ -57,6 +58,17 @@ language sql stable security definer set search_path = public as $$
   );
 $$;
 
+-- Hai người có đang chặn nhau không (bất kể ai chặn ai)
+create or replace function public.dm_blocked(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.friendships
+    where status = 'blocked'
+      and least(requester, addressee) = least(a, b)
+      and greatest(requester, addressee) = greatest(a, b)
+  );
+$$;
+
 -- ─── 2) Cuộc trò chuyện 1-1 ─────────────────────────────────────────────────
 -- id = '<uuid nhỏ hơn>_<uuid lớn hơn>' → 2 người luôn có đúng 1 cuộc trò chuyện
 create table if not exists public.dm_conversations (
@@ -82,7 +94,7 @@ create policy "dmc select" on public.dm_conversations for select
 
 drop policy if exists "dmc insert" on public.dm_conversations;
 create policy "dmc insert" on public.dm_conversations for insert
-  with check (auth.uid() in (user_a, user_b) and public.are_friends(user_a, user_b));
+  with check (auth.uid() in (user_a, user_b) and not public.dm_blocked(user_a, user_b));
 
 -- ─── 3) Tin nhắn ────────────────────────────────────────────────────────────
 create table if not exists public.dm_messages (
@@ -109,17 +121,38 @@ drop policy if exists "dmm select" on public.dm_messages;
 create policy "dmm select" on public.dm_messages for select
   using (auth.uid() in (sender, recipient));
 
--- Chỉ gửi được cho BẠN BÈ, đúng cuộc trò chuyện của 2 người
+-- Nhắn được cho MỌI thành viên (không cần kết bạn), trừ khi một trong hai đã chặn người kia
 drop policy if exists "dmm insert" on public.dm_messages;
 create policy "dmm insert" on public.dm_messages for insert
   with check (
     sender = auth.uid()
     and sender <> recipient
     and conversation_id = least(sender, recipient)::text || '_' || greatest(sender, recipient)::text
-    and public.are_friends(sender, recipient)
+    and not public.dm_blocked(sender, recipient)
     and deleted = false and read_at is null and reactions = '{}'::jsonb
   );
 -- KHÔNG có policy update/delete: mọi thay đổi đi qua các hàm bên dưới (kiểm soát chặt)
+
+-- Chống spam: tối đa 20 tin / phút và 300 tin / giờ mỗi người (admin không giới hạn)
+create or replace function public.dm_rate_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare n_min integer; n_hour integer;
+begin
+  if exists (select 1 from public.firestore_docs where collection_path = 'users' and doc_id = new.sender::text and data->>'role' = 'admin') then
+    return new;
+  end if;
+  select count(*) filter (where created_at > now() - interval '1 minute'), count(*)
+    into n_min, n_hour
+    from public.dm_messages where sender = new.sender and created_at > now() - interval '1 hour';
+  if n_min >= 20 or n_hour >= 300 then
+    raise exception 'DP_RATE_LIMIT: Bạn gửi tin quá nhanh, đợi một chút rồi thử lại';
+  end if;
+  return new;
+end $$;
+drop trigger if exists dm_rate_limit_trg on public.dm_messages;
+create trigger dm_rate_limit_trg before insert on public.dm_messages
+  for each row execute function public.dm_rate_limit();
+create index if not exists dm_msg_sender_idx on public.dm_messages (sender, created_at desc);
 
 -- Cập nhật "tin cuối" của cuộc trò chuyện mỗi khi có tin mới
 create or replace function public.dm_after_insert() returns trigger
@@ -180,6 +213,7 @@ grant execute on function public.dm_mark_read(text) to authenticated;
 grant execute on function public.dm_toggle_reaction(uuid, text) to authenticated;
 grant execute on function public.dm_unsend(uuid) to authenticated;
 grant execute on function public.are_friends(uuid, uuid) to authenticated;
+grant execute on function public.dm_blocked(uuid, uuid) to authenticated;
 
 -- ─── 4) Quyền truy cập API + Realtime ───────────────────────────────────────
 grant select, insert, delete on public.friendships to authenticated;

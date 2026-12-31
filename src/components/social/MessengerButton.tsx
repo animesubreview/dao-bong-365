@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MessageCircle, UserPlus, Loader2, Maximize2, Users } from 'lucide-react';
-import { useSocial, listConversations, unreadByConversation, Conversation, otherOf, useProfiles, useOnline, timeAgo } from '../../lib/social';
+import { useSocial, listConversations, unreadByConversation, Conversation, otherOf, useProfiles, useOnline, timeAgo, isAdminProfile } from '../../lib/social';
+import AdminBadge from './AdminBadge';
 import { cn } from '../../lib/utils';
 
 /** Nút Messenger trên header: badge tin chưa đọc + lời mời; bấm (PC) mở danh sách đoạn chat gần đây */
@@ -68,7 +69,7 @@ export default function MessengerButton() {
             ) : convs.length === 0 ? (
               <div className="py-10 text-center px-6">
                 <p className="text-sm text-slate-400">Chưa có cuộc trò chuyện nào.</p>
-                <Link to="/ban-be" onClick={() => setOpen(false)} className="inline-block mt-3 text-sm font-bold text-green-400 hover:underline">Tìm bạn bè để nhắn tin →</Link>
+                <Link to="/tin-nhan" onClick={() => setOpen(false)} className="inline-block mt-3 text-sm font-bold text-green-400 hover:underline">Tìm thành viên để nhắn tin →</Link>
               </div>
             ) : convs.slice(0, 8).map(c => {
               const o = otherOf(c, uid); const p = profiles[o]; const n = unread[c.id] || 0;
@@ -79,7 +80,7 @@ export default function MessengerButton() {
                     {online.has(o) && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-green-500 border-[2.5px] border-slate-900" />}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className={cn('block text-sm truncate', n ? 'font-black text-white' : 'font-semibold text-slate-200')}>{p?.username || '…'}</span>
+                    <span className={cn('flex items-center gap-1 text-sm min-w-0', n ? 'font-black text-white' : 'font-semibold text-slate-200')}><span className="truncate">{p?.username || '…'}</span>{isAdminProfile(p) && <AdminBadge size={14} />}</span>
                     <span className={cn('block text-[12.5px] truncate', n ? 'text-white font-bold' : 'text-slate-500')}>
                       {c.last_sender === uid ? 'Bạn: ' : ''}{c.last_message || 'Bắt đầu trò chuyện'} · {timeAgo(c.last_at)}
                     </span>

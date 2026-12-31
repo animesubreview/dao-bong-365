@@ -58,9 +58,19 @@ function endOfVnDay(ymd: string): number {
   return Date.UTC(+m[1], +m[2] - 1, +m[3], 17, 0, 0);
 }
 
-function safeUrl(u: string): string {
-  const t = u.trim();
-  return /^https?:\/\//i.test(t) ? t : '';
+/** Chuẩn hoá link admin nhập: thiếu https:// thì tự thêm (vd "t.me/daophimads", "zalo.me/0123…"),
+ *  link Telegram có "@" (t.me/@ten) → t.me/ten. Chỉ nhận http/https; nhập sai hẳn → '' (dùng link dự phòng). */
+export function safeUrl(u: string): string {
+  let t = String(u || '').trim();
+  if (!t) return '';
+  if (!/^https?:\/\//i.test(t)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(t) && !/^[\w-]+(\.[\w-]+)+(:\d+)?(\/|$)/i.test(t)) return ''; // scheme lạ (javascript:, tg:…)
+    t = t.replace(/^\/+/, '');
+    if (!/^[\w-]+(\.[\w-]+)+(:\d+)?(\/|\?|#|$)/i.test(t)) return '';
+    t = 'https://' + t;
+  }
+  t = t.replace(/^(https?:\/\/(?:www\.)?(?:t\.me|telegram\.me))\/@/i, '$1/');
+  try { const x = new URL(t); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : ''; } catch { return ''; }
 }
 
 export function readNyConfig(s: SiteSettings): NyConfig {

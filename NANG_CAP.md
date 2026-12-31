@@ -12,6 +12,40 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.29 Nhắn tin không cần kết bạn + tin nhắn nổi khi vào web + tích xanh Admin web
+> ⚠ **Bắt buộc:** chạy lại file **`supabase_social.sql`** (Supabase → SQL Editor → dán toàn bộ → Run). Chưa chạy thì Supabase vẫn đòi kết bạn mới cho gửi tin.
+
+- **Nhắn tin tự do** (`supabase_social.sql`):
+  - Mọi thành viên đã đăng nhập nhắn được cho nhau, không cần kết bạn.
+  - **Chặn** vẫn có tác dụng: một người chặn thì cả hai chiều không nhắn được, kể cả cuộc trò chuyện cũ.
+  - **Chống spam:** tối đa 20 tin/phút và 300 tin/giờ mỗi người; admin không giới hạn.
+  - Vẫn chỉ 2 người trong cuộc đọc được tin; không ai giả danh người khác gửi được.
+- **Tìm người để nhắn:**
+  - Ô tìm kiếm ở trang Đoạn chat tìm cả tên thành viên ("Nhắn tin ngay, không cần kết bạn").
+  - Trang cá nhân / thẻ hồ sơ có nút "Nhắn tin" cho cả người chưa kết bạn.
+  - Khung chat với người lạ ghi "Hai bạn chưa là bạn bè · vẫn nhắn tin được".
+- **Tin nhắn nổi khi vào web** (`socialStore.floatUnreadOnEntry`, `SocialHub.tsx`):
+  - Vừa vào web, tin chưa đọc hiện thành thẻ nổi: tên, ảnh, nội dung, "N tin nhắn chưa đọc", nút "Trả lời". Tối đa 3 cuộc trò chuyện.
+  - Mỗi tin chỉ nổi 1 lần; tải lại trang không hiện lại.
+  - Đợi popup Năm Mới / quà VIP đóng rồi mới hiện; không hiện ở trang chat / xem phim / admin.
+  - **Tin của admin:** luôn xếp đầu, viền xanh, "Tin nhắn từ Admin Đảo Phim", giữ nguyên tới khi người xem bấm đóng hoặc mở. Tin thường tự ẩn sau 15 giây (tin mới đến lúc đang xem web: 7 giây).
+- **Tích xanh "Admin web"** (`AdminBadge.tsx`), cho tài khoản có `role = admin`:
+  - Hiện ở đầu khung chat, danh sách đoạn chat, ô Messenger trên header, thẻ tin nổi, danh sách tìm bạn.
+  - Trong khung chat có ô "Tài khoản Admin chính thức của Đảo Phim… Admin không bao giờ hỏi mật khẩu của bạn".
+  - Thành viên không tự lên admin để có tích xanh được (trigger trong `supabase_security.sql` giữ nguyên quyền).
+- **Kiểm thử:**
+  - PostgreSQL 16 thật: người lạ nhắn nhau được; giả danh bị chặn; người thứ 3 không đọc được; chặn → cả 2 chiều bị chặn; spam 25 tin → 20 được, 5 bị chặn; admin 25/25; tự sửa role không được; chạy file 2 lần không lỗi.
+  - Trình duyệt (PC + iPhone): tin nổi, thứ tự admin trước, chỉ nổi 1 lần, chat với người lạ, tìm thành viên, đợi popup Năm Mới.
+
+## 1.28 Sửa nút "Liên hệ nhận thưởng" nhảy sang Discord
+- **Lỗi:** link nhận thưởng chỉ được nhận khi bắt đầu bằng `https://`. Nhập `t.me/@daophimads` bị coi là sai → web lấy link Facebook/Discord dự phòng.
+- **Sửa** (`safeUrl` trong `src/lib/newYearEvent.ts`, dùng cho cả link nhận thưởng và link "Tham gia ngay"):
+  - Thiếu `https://` thì tự thêm: `t.me/…`, `zalo.me/…`, `m.me/…`, `facebook.com/…` đều được.
+  - Link Telegram có `@` (`t.me/@ten`) tự đổi thành `t.me/ten` (link có `@` không mở được kênh).
+  - Vẫn chặn `javascript:`, `data:`, `tg://` và chữ không phải link.
+- **Admin:** dưới ô "Link liên hệ nhận thưởng" có dòng xem trước: "✓ Nút sẽ mở: …", hoặc "⚠ Link chưa hợp lệ — Đang dùng link dự phòng: …".
+- Cấu hình hiện tại (`t.me/@daophimads`) giờ mở `https://t.me/daophimads`, không cần sửa lại trong Admin.
+
 ## 1.27 Quà Năm Mới 2027: Admin tặng VIP chặn quảng cáo 1 ngày cho mọi thành viên
 - **Mặc định chạy sẵn, không cần cài:**
   - Báo trước từ 00:00 31/12/2026.

@@ -81,7 +81,7 @@ import {
 
 import { AdminShell, NAV_SECTIONS, ADMIN_BASE, adminPathFor, sectionFromPath } from './admin/AdminShell';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { NY_DEFAULTS, readNyConfig, NY_TARGET } from '../lib/newYearEvent';
+import { NY_DEFAULTS, readNyConfig, NY_TARGET, safeUrl } from '../lib/newYearEvent';
 import NyWinnersPanel from './admin/NyWinnersPanel';
 import { NewYearCard } from '../components/NewYearEvent';
 import { Dashboard } from './admin/Dashboard';
@@ -5157,7 +5157,15 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
                   <textarea rows={2} value={settings.nyClaimNote ?? ''} onChange={e => setSettings(s => ({ ...s, nyClaimNote: e.target.value }))} className="input-field resize-none text-sm" placeholder={NY_DEFAULTS.nyClaimNote} />
                 </InputRow>
                 <InputRow label="Link liên hệ nhận thưởng" hint="Nút 'Liên hệ nhận thưởng' cho người trúng (Messenger, Zalo, Telegram…). Để trống thì dùng link Facebook/Discord ở mục Logo & thương hiệu.">
-                  <input type="url" value={settings.nyClaimUrl ?? ''} onChange={e => setSettings(s => ({ ...s, nyClaimUrl: e.target.value }))} className="input-field" placeholder="https://m.me/..." />
+                  <input type="text" inputMode="url" autoCapitalize="off" spellCheck={false} value={settings.nyClaimUrl ?? ''} onChange={e => setSettings(s => ({ ...s, nyClaimUrl: e.target.value }))} className="input-field" placeholder="https://t.me/ten-cua-ban" />
+                  {(() => {
+                    const own = safeUrl(String(settings.nyClaimUrl ?? ''));
+                    const fb = safeUrl(String(settings.facebookUrl ?? '')) || safeUrl(String(settings.discordUrl ?? ''));
+                    const typed = String(settings.nyClaimUrl ?? '').trim();
+                    return own
+                      ? <p className="text-xs text-emerald-400 mt-1.5 break-all">✓ Nút sẽ mở: {own}</p>
+                      : <p className="text-xs text-amber-400 mt-1.5 break-all">{typed ? '⚠ Link chưa hợp lệ — ' : ''}Đang dùng link dự phòng: {fb || '(chưa có — nút sẽ ẩn)'}</p>;
+                  })()}
                 </InputRow>
                 <InputRow label="Thể lệ" hint="Mỗi dòng 1 ý, tối đa 6 dòng. Người xem bấm 'Thể lệ tham gia' để mở.">
                   <textarea rows={4} value={settings.nyRules ?? ''} onChange={e => setSettings(s => ({ ...s, nyRules: e.target.value }))} className="input-field text-sm" />

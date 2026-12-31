@@ -4,6 +4,7 @@ import { Users, UserPlus, Search, Ban, MessageCircle, Loader2, Check, X, Sparkle
 import {
   useSocial, useProfiles, useOnline, searchUsers, acceptFriend, removeFriendship, PublicProfile, getProfiles, SETUP_HINT, timeAgo,
 } from '../lib/social';
+import AdminBadge from '../components/social/AdminBadge';
 import { loadRecentMessages } from '../lib/chatTong';
 import FriendButton from '../components/social/FriendButton';
 import { cn } from '../lib/utils';
@@ -20,7 +21,7 @@ function PersonRow({ uid, p, online, right, sub }: { key?: string; uid: string; 
         {online && <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-green-500 border-[2.5px] border-slate-900" />}
       </Link>
       <div className="flex-1 min-w-0">
-        <Link to={`/u/${uid}`} className="block font-black text-white truncate hover:underline">{p?.username || '…'}</Link>
+        <Link to={`/u/${uid}`} className="flex items-center gap-1 font-black text-white hover:underline min-w-0"><span className="truncate">{p?.username || '…'}</span>{p?.role === 'admin' && <AdminBadge size={14} />}</Link>
         <div className="text-xs text-slate-500 truncate">{sub}</div>
       </div>
       <div className="shrink-0">{right}</div>

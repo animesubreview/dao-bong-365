@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { getCurrentUser, onAuthChange } from './auth';
+import { whenPopupGateFree, isPopupGateFree } from './popupGate';
 
 // ─── Kiểu dữ liệu ──────────────────────────────────────────────────────────────
 export interface PublicProfile {
@@ -67,8 +68,13 @@ export const SETUP_HINT = 'Chưa cài đặt tính năng nhắn tin: chạy file
 const isMissingTable = (e: any) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || /does not exist|schema cache/i.test(e.message || ''));
 function fail(e: any): never {
   if (isMissingTable(e)) throw new Error(SETUP_HINT);
+  if (/DP_RATE_LIMIT/.test(e?.message || '')) throw new Error('Bạn gửi tin quá nhanh, đợi một chút rồi thử lại');
   throw new Error(e?.message || 'Có lỗi xảy ra, thử lại sau');
 }
+
+/** RLS từ chối gửi tin: đã chặn nhau — hoặc web chưa chạy bản supabase_social.sql mới (vẫn đòi kết bạn) */
+export const DM_DENIED = 'Không gửi được tin nhắn: một trong hai người đã chặn người kia. (Nếu chưa ai chặn: quản trị viên cần chạy lại file supabase_social.sql)';
+export const isAdminProfile = (p?: { role?: string } | null) => p?.role === 'admin';
 
 export const me = () => getCurrentUser()?.uid || null;
 export const convIdOf = (a: string, b: string) => (a < b ? `${a}_${b}` : `${b}_${a}`);
@@ -215,7 +221,7 @@ export async function ensureConversation(other: string): Promise<string> {
   const [a, b] = mine < other ? [mine, other] : [other, mine];
   const { error } = await supabase.from('dm_conversations').insert({ id, user_a: a, user_b: b });
   if (error && error.code !== '23505') {
-    if (/row-level security/i.test(error.message)) throw new Error('Hai bạn cần là bạn bè để nhắn tin');
+    if (/row-level security/i.test(error.message)) throw new Error(DM_DENIED);
     fail(error);
   }
   return id;
@@ -237,7 +243,7 @@ export async function sendMessage(other: string, msg: { body?: string; kind?: Me
     body: (msg.body || '').slice(0, 4000), kind: msg.kind || 'text', meta: msg.meta || {}, reply_to: msg.reply_to || null,
   }).select('*').single();
   if (error) {
-    if (/row-level security/i.test(error.message)) throw new Error('Không gửi được: hai bạn chưa là bạn bè hoặc đã chặn nhau');
+    if (/row-level security/i.test(error.message)) throw new Error(DM_DENIED);
     fail(error);
   }
   return data as DMessage;
@@ -306,7 +312,18 @@ export function typingChannel(convId: string, onTyping: (uid: string) => void) {
 
 // ─── Kho trạng thái chung: số tin chưa đọc, lời mời kết bạn, danh sách bạn ──────
 type Listener = () => void;
-export interface IncomingToast { id: string; kind: 'message' | 'friend'; uid: string; text: string; convId?: string }
+export interface IncomingToast {
+  id: string; kind: 'message' | 'friend'; uid: string; text: string; convId?: string;
+  admin?: boolean;   // người gửi là admin web → tích xanh, không tự tắt
+  count?: number;    // số tin chưa đọc của cuộc trò chuyện (thông báo lúc vào web)
+  entry?: boolean;   // thông báo lúc vào web (tin chưa đọc từ trước)
+}
+const msgPreview = (m: Pick<DMessage, 'kind' | 'body' | 'meta'>) =>
+  m.kind === 'image' ? '📷 Đã gửi một ảnh' : m.kind === 'movie' ? `🎬 Đã chia sẻ phim ${m.meta?.name || ''}` : m.body;
+const SEEN_KEY = 'dp_dm_float_seen';
+function seenIds(): string[] { try { const a = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+function markSeen(ids: string[]) { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...seenIds(), ...ids])].slice(-300))); } catch { /* */ } }
+const NO_FLOAT_PATHS = /^\/(tin-nhan|admin|auth|xem|watch|player-studio)(\/|$)/;
 
 class SocialStore {
   uid: string | null = null;
@@ -335,7 +352,7 @@ class SocialStore {
       this.uid = uid;
       this.friendships = []; this.unread = 0; this.ready = false;
       this.emit();
-      if (uid) { this.refresh(); this.listen(uid); }
+      if (uid) { this.refresh().then(() => this.floatUnreadOnEntry(uid)); this.listen(uid); }
     });
   }
 
@@ -369,8 +386,10 @@ class SocialStore {
         window.dispatchEvent(new CustomEvent('dp-dm', { detail: m }));
         if (this.activeConv === m.conversation_id && document.visibilityState === 'visible') return;
         this.unread++;
-        const text = m.kind === 'image' ? '📷 Đã gửi một ảnh' : m.kind === 'movie' ? `🎬 Đã chia sẻ phim ${m.meta?.name || ''}` : m.body;
-        this.pushToast({ id: m.id, kind: 'message', uid: m.sender, text, convId: m.conversation_id });
+        markSeen([m.id]);
+        getProfile(m.sender).then(p => {
+          this.pushToast({ id: m.id, kind: 'message', uid: m.sender, text: msgPreview(m), convId: m.conversation_id, admin: isAdminProfile(p) });
+        }).catch(() => this.pushToast({ id: m.id, kind: 'message', uid: m.sender, text: msgPreview(m), convId: m.conversation_id }));
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships', filter: `addressee=eq.${uid}` }, p => {
         const row = p.new as Friendship;
@@ -385,10 +404,48 @@ class SocialStore {
       .subscribe();
   }
 
+  /** Vừa vào web: tin chưa đọc từ trước hiện thành thông báo nổi (mỗi tin chỉ nổi 1 lần, tối đa 3 cuộc trò chuyện).
+   *  Tin của admin web luôn xếp trước và giữ nguyên tới khi người xem bấm đóng / mở. */
+  async floatUnreadOnEntry(uid: string) {
+    if (!this.available || this.uid !== uid) return;
+    try {
+      const { data } = await supabase.from('dm_messages').select('id, conversation_id, sender, body, kind, meta, created_at')
+        .eq('recipient', uid).is('read_at', null).eq('deleted', false).order('created_at', { ascending: false }).limit(60);
+      const rows = (Array.isArray(data) ? data : []) as DMessage[];
+      if (!rows.length) return;
+      const seen = new Set(seenIds());
+      const byConv = new Map<string, { m: DMessage; n: number; fresh: boolean }>();
+      for (const m of rows) {
+        const g = byConv.get(m.conversation_id);
+        if (g) { g.n++; if (!seen.has(m.id)) g.fresh = true; } else byConv.set(m.conversation_id, { m, n: 1, fresh: !seen.has(m.id) });
+      }
+      const groups = [...byConv.values()].filter(g => g.fresh);
+      if (!groups.length) return;
+      const profs = await getProfiles(groups.map(g => g.m.sender));
+      groups.sort((a, b) => (+isAdminProfile(profs[b.m.sender]) - +isAdminProfile(profs[a.m.sender])) || Date.parse(b.m.created_at) - Date.parse(a.m.created_at));
+      const pick = groups.slice(0, 3);
+      // Đợi các popup sự kiện (Năm Mới, quà VIP…) đóng xong rồi mới hiện; không hiện ở trang chat / xem phim / admin
+      for (let i = 0; i < 40; i++) { // popup khác có thể giữ chỗ ngay sau khi popup trước đóng → đợi tới khi thật sự trống
+        await new Promise<void>(res => { whenPopupGateFree(() => res()); });
+        await new Promise(r => setTimeout(r, 1200));
+        if (isPopupGateFree()) break;
+      }
+      if (this.uid !== uid || NO_FLOAT_PATHS.test(location.pathname)) return;
+      markSeen(rows.map(m => m.id));
+      for (const g of pick) {
+        this.pushToast({ id: 'entry-' + g.m.id, kind: 'message', uid: g.m.sender, text: msgPreview(g.m), convId: g.m.conversation_id, admin: isAdminProfile(profs[g.m.sender]), count: g.n, entry: true });
+      }
+    } catch { /* bỏ qua: không ảnh hưởng web */ }
+  }
+
   pushToast(t: IncomingToast) {
-    this.toasts = [...this.toasts.filter(x => x.id !== t.id), t].slice(-3);
+    this.toasts = [...this.toasts.filter(x => x.id !== t.id), t].slice(-4);
     this.emit();
-    setTimeout(() => this.dismiss(t.id), 6000);
+    if (!t.admin) setTimeout(() => this.dismiss(t.id), t.entry ? 15000 : 7000);
+  }
+  dismissConv(convId: string) {
+    const n = this.toasts.filter(t => t.convId !== convId);
+    if (n.length !== this.toasts.length) { this.toasts = n; this.emit(); }
   }
   dismiss(id: string) {
     const n = this.toasts.filter(t => t.id !== id);

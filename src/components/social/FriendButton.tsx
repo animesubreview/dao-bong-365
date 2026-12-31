@@ -31,6 +31,11 @@ export default function FriendButton({ uid, size = 'md', showMessage = true, cla
 
   return (
     <div className={cn('relative flex flex-wrap items-center gap-2', className)}>
+      {showMessage && (rel === 'none' || rel === 'outgoing' || rel === 'incoming') && (
+        <button onClick={() => navigate(`/tin-nhan/${uid}`)} className={btn(size, 'ghost')}>
+          <MessageCircle size={ic} />Nhắn tin
+        </button>
+      )}
       {rel === 'none' && (
         <button disabled={busy} onClick={() => run(() => sendFriendRequest(uid))} className={btn(size, 'primary')}>
           {busy ? spin : <UserPlus size={ic} />}Kết bạn

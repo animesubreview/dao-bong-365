@@ -1533,3 +1533,9 @@ html, body { overflow-x: clip; }
 .vg-chip b { font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) { .vg-chip { left: 96px; bottom: 18px; } }
 @media (max-width: 360px) { .vg-chip-t { display: none; } }
+
+/* ═══ Tích xanh Admin web (tin nhắn) ═══ */
+.dp-admin-badge-pill{font-size:10px;line-height:1;font-weight:900;letter-spacing:.02em;padding:3px 6px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#1d9bf0,#0b6fd6);box-shadow:0 2px 8px rgba(29,155,240,.35);white-space:nowrap}
+.dp-admin-note{display:flex;align-items:flex-start;gap:10px;margin:4px auto 12px;max-width:440px;padding:10px 12px;border-radius:14px;background:rgba(29,155,240,.1);border:1px solid rgba(29,155,240,.35);color:#cfe8ff;font-size:12.5px;line-height:1.45;text-align:left}
+.dp-dm-toast-admin{border-color:rgba(29,155,240,.6)!important;box-shadow:0 0 0 1px rgba(29,155,240,.25),0 18px 40px -10px rgba(0,0,0,.7),0 0 28px -6px rgba(29,155,240,.45)!important}
+.dp-dm-toast-admin .dp-dm-toast-k{color:#7cc4ff}
