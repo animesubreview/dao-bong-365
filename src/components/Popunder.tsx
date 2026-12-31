@@ -49,14 +49,14 @@ function deviceAllowed(cfg: PopunderConfig) {
 
 export default function Popunder() {
   const cfg = usePopunderConfig();
-  const { profile, loading } = useVipStatus();
+  const { profile, loading, noAds } = useVipStatus();
   const { pathname } = useLocation();
   const pathRef = useRef(pathname);
   pathRef.current = pathname;
 
   useEffect(() => { sessionStart(); }, []);
 
-  const exempt = !!profile && (profile.role === 'admin' || isVipActive(profile.vipExpiry) || !!cfg?.skipLoggedIn);
+  const exempt = noAds || (!!profile && (profile.role === 'admin' || isVipActive(profile.vipExpiry) || !!cfg?.skipLoggedIn));
   const ready = !!cfg && cfg.enabled && !loading && !exempt && deviceAllowed(cfg);
 
   // ── Chế độ link: tự mở khi người xem bấm ──

@@ -103,7 +103,7 @@ export default function DaoPhimPlayer({ src, m3u8, title, className = '', onEnde
     return unsub;
   }, []);
   const adKey = resumeKey || title || 'default';
-  const { isVip: vipNoAds, loading: vipAdLoading } = useVipStatus();
+  const { noAds: vipNoAds, loading: vipAdLoading } = useVipStatus();
   // VIP: bỏ video QC; chờ xác định VIP xong mới hiện QC để khỏi nháy
   const showAd = adSettings.enabled && adShownFor !== adKey && !vipNoAds && !vipAdLoading;
 

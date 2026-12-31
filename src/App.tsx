@@ -60,6 +60,7 @@ import { subscribeMaintenanceConfig, MaintenanceConfig, DEFAULT_MAINTENANCE } fr
 import { getGeoResult, getGeoblockEnabled, GeoResult } from './lib/geoblock';
 import ClickAd from './components/ClickAd';
 import Popunder from './components/Popunder';
+import VipGiftNotice from './components/VipGiftNotice';
 import AdBanner from './components/AdBanner';
 import { startPresence } from './lib/presence';
 const ChatTong = lazy(() => import('./components/ChatTong'));
@@ -255,6 +256,7 @@ function AppInner({ maintenance, maintenanceLoaded }: { maintenance: Maintenance
         <SafeZone name="MobileBottomNav" resetKey={location.pathname}><MobileBottomNav /></SafeZone>
         <SafeZone name="LiveNotice"><LiveNotice /></SafeZone>
         <SafeZone name="NewYearEvent"><NewYearEvent /></SafeZone>
+        {!isAdminPage && <SafeZone name="VipGiftNotice"><VipGiftNotice /></SafeZone>}
         <SafeZone name="NyRewardNotice"><NyRewardNotice /></SafeZone>
         <SafeZone name="ThemeStudio"><ThemeStudioDrawer /></SafeZone>
         <SafeZone name="CommandPalette"><CommandPalette /></SafeZone>

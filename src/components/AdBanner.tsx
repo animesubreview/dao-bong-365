@@ -59,7 +59,7 @@ interface AdBannerProps {
 }
 
 export default function AdBanner({ position, className = '', inHeader = false }: AdBannerProps) {
-  const { isVip, loading: vipLoading } = useVipStatus();
+  const { noAds: isVip, loading: vipLoading } = useVipStatus();
   const [banners, setBanners] = useState<AdBannerData[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [error, setError] = useState(false);

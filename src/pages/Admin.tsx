@@ -15,6 +15,7 @@ import { createPopupAd, updatePopupAd, deletePopupAd, PopupAdData } from '../com
 import { subscribeTVChannels, saveTVChannel, deleteTVChannel, TVChannel, TV_CATEGORIES } from '../lib/liveTV';
 import { getClickAdConfig, saveClickAdConfig, ClickAdConfig, DEFAULT_CLICK_AD } from '../lib/clickAd';
 import { getPopunderConfig, savePopunderConfig, PopunderConfig, DEFAULT_POPUNDER } from '../lib/popunder';
+import { getVipGiftConfig, saveVipGiftConfig, VipGiftConfig, DEFAULT_VIP_GIFT, toVnInput, fromVnInput, giftPhase, fmtVn } from '../lib/vipGift';
 import { getVipPrices, saveVipPrices, VipPrices, DEFAULT_VIP_PRICES, VIP_META, VIP_DAYS, VipTier } from '../lib/vip';
 import { collection, query, orderBy, deleteField } from '../lib/firestore-compat';
 import { fetchSiteSettings, saveSiteSettings as saveSiteSettingsFirestore } from '../lib/siteSettings';
@@ -1172,6 +1173,75 @@ function TVChannelsAdminSection({ onToast }: { onToast: (msg: string, t: 'succes
 }
 
 
+function VipGiftPanel({ onToast }: { onToast: (msg: string, t: 'success' | 'error') => void }) {
+  const [cfg, setCfg] = useState<VipGiftConfig>({ ...DEFAULT_VIP_GIFT });
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { getVipGiftConfig().then(setCfg); }, []);
+  const set = (p: Partial<VipGiftConfig>) => setCfg(c => ({ ...c, ...p }));
+  const ph = giftPhase(cfg);
+  const save = async () => {
+    if (cfg.endAt <= cfg.startAt) { onToast('Giờ kết thúc phải sau giờ bắt đầu', 'error'); return; }
+    setSaving(true);
+    try { await saveVipGiftConfig(cfg); onToast('Đã lưu quà tặng VIP!', 'success'); }
+    catch { onToast('Lỗi khi lưu! (cần đăng nhập tài khoản admin)', 'error'); }
+    setSaving(false);
+  };
+  const dt = (k: 'announceFrom' | 'startAt' | 'endAt', label: string, hint: string) => (
+    <div className="flex flex-col gap-1.5">
+      <label className="text-sm font-semibold text-slate-300">{label}</label>
+      <input type="datetime-local" value={toVnInput(cfg[k])} onChange={e => { const v = fromVnInput(e.target.value); if (Number.isFinite(v)) set({ [k]: v } as any); }} className="admin-input w-full" />
+      <p className="text-xs text-slate-500">{hint}</p>
+    </div>
+  );
+  const statusText = !cfg.enabled ? 'Đang tắt' : ph === 'live' ? `Đang tặng — tới ${fmtVn(cfg.endAt)}` : ph === 'soon' ? `Đang báo trước — bắt đầu ${fmtVn(cfg.startAt)}` : Date.now() >= cfg.endAt ? 'Đợt này đã kết thúc' : `Chưa tới giờ báo trước (${fmtVn(cfg.announceFrom)})`;
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-sm text-slate-400">
+        Trong khung giờ dưới đây, web <b className="text-slate-200">không hiện quảng cáo</b> (banner, popup, Click QC, Popunder, QC trong video) cho người được tặng,
+        và hiện thông báo <b className="text-amber-300">&ldquo;Admin Đảo Phim tặng VIP chặn quảng cáo&rdquo;</b> khi vào web (mỗi người tối đa 1 lần/ngày).
+        Quà chỉ chặn quảng cáo — không đổi gói VIP, huy hiệu hay số dư của ai, hết giờ tự trở lại bình thường.
+      </p>
+      <div className={`text-sm font-bold rounded-xl px-4 py-3 border ${ph === 'live' && cfg.enabled ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : 'bg-slate-800/60 border-slate-700/40 text-slate-300'}`}>
+        Trạng thái: {statusText}
+      </div>
+      <PuToggle on={cfg.enabled} onClick={() => set({ enabled: !cfg.enabled })} label="Bật quà tặng VIP chặn QC" hint="Tắt để dừng ngay (quảng cáo hiện lại, thông báo ẩn)" />
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold text-slate-300">Tiêu đề thông báo</label>
+        <input value={cfg.title} maxLength={120} onChange={e => set({ title: e.target.value })} className="admin-input w-full" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold text-slate-300">Lời nhắn</label>
+        <textarea rows={3} value={cfg.message} maxLength={600} onChange={e => set({ message: e.target.value })} className="admin-input w-full" />
+      </div>
+      <div className="grid sm:grid-cols-3 gap-4">
+        {dt('announceFrom', 'Báo trước từ (giờ VN)', 'Từ lúc này hiện thông báo kèm đếm ngược tới giờ bắt đầu.')}
+        {dt('startAt', 'Bắt đầu miễn QC (giờ VN)', 'Quảng cáo tắt từ lúc này.')}
+        {dt('endAt', 'Kết thúc (giờ VN)', 'Quảng cáo hiện lại từ lúc này.')}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold text-slate-300">Tặng cho</label>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {([['members', '👥 Mọi thành viên đã đăng nhập', 'Khách được mời đăng nhập để nhận'], ['everyone', '🌍 Tất cả mọi người', 'Cả khách chưa đăng nhập cũng không thấy QC']] as const).map(([v, l, h]) => (
+            <button key={v} type="button" onClick={() => set({ audience: v })}
+              className={`text-left px-4 py-3 rounded-xl border transition-all ${cfg.audience === v ? 'bg-orange-500/15 border-orange-500/60' : 'bg-slate-800/60 border-slate-700/40 hover:border-slate-600'}`}>
+              <span className={`block text-sm font-bold ${cfg.audience === v ? 'text-orange-300' : 'text-slate-300'}`}>{l}</span>
+              <span className="block text-xs text-slate-500 mt-0.5">{h}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <PuToggle on={cfg.showPopup} onClick={() => set({ showPopup: !cfg.showPopup })} label="Hiện thông báo khi vào web" hint="Tắt thì vẫn tặng miễn QC nhưng không hiện popup" />
+      <div className="flex flex-wrap gap-3 items-center">
+        <button onClick={save} disabled={saving}
+          className="flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-white font-bold rounded-xl transition-colors w-fit">
+          <Save size={15} /> {saving ? 'Đang lưu...' : 'Lưu quà tặng VIP'}
+        </button>
+        <span className="text-xs text-slate-500">Xem thử đúng như người xem: mở web bằng tài khoản thành viên thường hoặc cửa sổ ẩn danh.</span>
+      </div>
+    </div>
+  );
+}
+
 function PuToggle({ on, onClick, label, hint }: { on: boolean; onClick: () => void; label: string; hint?: string }) {
   return (
     <div className="flex items-center justify-between gap-3 bg-slate-800/60 border border-slate-700/40 rounded-xl px-4 py-3">
@@ -1301,7 +1371,7 @@ function PopunderPanel({ cfg, setCfg, links, setLinks, saving, onSave, onReset }
 function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error') => void }) {
   const [banners, setBanners] = useState<AdBannerData[]>([]);
   const [popups, setPopups] = useState<PopupAdData[]>([]);
-  const [tab, setTab] = useState<'banner' | 'popup' | 'click' | 'popunder'>('banner');
+  const [tab, setTab] = useState<'banner' | 'popup' | 'click' | 'popunder' | 'gift'>('banner');
 
   // Click-ad config
   const [clickCfg, setClickCfg] = useState<ClickAdConfig>({ ...DEFAULT_CLICK_AD });
@@ -1472,7 +1542,15 @@ function AdsSection({ onToast }: { onToast: (msg: string, t: 'success' | 'error'
         >
           🗂️ Popunder
         </button>
+        <button
+          onClick={() => setTab('gift')}
+          className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-all ${tab === 'gift' ? 'bg-orange-500/20 border-orange-500/60 text-orange-300' : 'bg-slate-800/60 border-slate-700/40 text-slate-400 hover:border-slate-600'}`}
+        >
+          🎁 Tặng VIP
+        </button>
       </div>
+
+      {tab === 'gift' && <VipGiftPanel onToast={onToast} />}
 
       {/* ── POPUNDER TAB ──────────────────────────────────────────────────────── */}
       {tab === 'popunder' && (

@@ -48,7 +48,7 @@ let claimed = false; // chỉ 1 nơi trên trang được hiện popup (Header +
 type Item = { id: string; title: string; mediaUrl: string; mediaType: string; linkUrl: string };
 
 export default function PopupAd(_props: { movieKey?: string }) {
-  const { isVip, loading: vipLoading } = useVipStatus();
+  const { noAds: isVip, loading: vipLoading } = useVipStatus();
   const [items, setItems] = useState<Item[]>([]);
   const [show, setShow] = useState(false);
   const [mine] = useState(() => {

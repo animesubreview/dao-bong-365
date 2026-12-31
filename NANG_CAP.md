@@ -12,6 +12,33 @@ Khi chưa chạy file này, web vẫn hoạt động bình thường. Trang Đo�
 
 ---
 
+## 1.27 Quà Năm Mới 2027: Admin tặng VIP chặn quảng cáo 1 ngày cho mọi thành viên
+- **Mặc định chạy sẵn, không cần cài:**
+  - Báo trước từ 00:00 31/12/2026.
+  - **Miễn quảng cáo 00:00 01/01/2027 → 00:00 02/01/2027 (giờ VN)** cho mọi thành viên đã đăng nhập.
+- **Cách hoạt động** (`src/lib/vipGift.ts`):
+  - Không ghi VIP vào từng tài khoản. Trong khung giờ, `useVipStatus()` trả thêm `giftActive` / `noAds`.
+  - Banner (top / header / catfish / 2 bên / trong trang), Popup QC, Click QC, Popunder, QC video trong trình phát đều tắt.
+  - Chỉ chặn quảng cáo, không đổi gói VIP, huy hiệu, số dư.
+  - Tới giờ bắt đầu / kết thúc, quảng cáo tự tắt / bật lại, không cần tải lại trang.
+- **Thông báo khi vào web** (`VipGiftNotice.tsx`):
+  - Trước giờ: "Bắt đầu lúc 00:00 · 01/01/2027" + đếm ngược.
+  - Trong ngày, thành viên: "Đã kích hoạt cho <tên>" + đếm ngược tới lúc hết. Sau khi đóng có nút nhỏ góc màn hình "🎁 Miễn QC 13:59:55" để mở lại.
+  - Trong ngày, khách: "Đăng nhập để nhận quà" + nút đăng nhập.
+  - VIP thật: lời cảm ơn.
+  - Mỗi trạng thái hiện tối đa 1 lần/ngày/trình duyệt. Không hiện ở trang xem phim / admin / đăng nhập. Đợi popup đếm ngược Năm Mới đóng rồi mới hiện.
+- **Admin → Quảng cáo → tab "🎁 Tặng VIP"** (`site_config/vip_gift`, chỉ admin ghi được):
+  - Bật/tắt; tiêu đề, lời nhắn.
+  - Giờ báo trước / bắt đầu / kết thúc (giờ VN).
+  - Tặng cho "thành viên đã đăng nhập" hoặc "tất cả mọi người"; bật/tắt popup.
+  - Dòng trạng thái hiện tại.
+- **Kiểm thử:** 11 trường hợp, đều đúng:
+  - khách / thành viên / VIP thật;
+  - trước giờ, trong ngày, sau đợt;
+  - tua đúng lúc 00:00 (QC tự tắt, tự bật lại);
+  - admin tắt; chế độ tất cả mọi người;
+  - xếp hàng sau popup Năm Mới; điện thoại.
+
 ## 1.26 Catfish điện thoại trả về kiểu cũ (chỉ máy tính dùng bố cục mới)
 - **Điện thoại (< 768px):** đúng như trước 1.22 — mọi banner xếp chồng dọc, mỗi banner rộng hết màn hình (cao tối đa 64px), hiện tất cả, không chuyển lượt, không chia cột. Có nút X đóng tất cả.
 - **Máy tính:** giữ bố cục mới của 1.22–1.24 (ô cùng tỉ lệ, banner lẻ nằm giữa hàng trên, tối đa ~1/4 màn hình, tự chuyển lượt khi quá nhiều).

@@ -9,13 +9,13 @@ const LAST_CLICK_KEY_2 = 'click_ad_last_ts_2';   // mốc thời gian mở gần
 
 export default function ClickAd() {
   const cfg = useClickAdConfig();
-  const { profile } = useVipStatus();
+  const { profile, noAds } = useVipStatus();
 
   useEffect(() => {
     if (!cfg.enabled || (!cfg.link && !cfg.link2)) return;
     const handleClick = () => {
       if (profile?.role === 'admin') return;
-      if (isVipActive(profile?.vipExpiry)) return; // VIP: miễn QC
+      if (noAds || isVipActive(profile?.vipExpiry)) return; // VIP / đang được tặng miễn QC
       const now = Date.now();
       // Popunder vừa mở tab trong chính cú bấm này → không mở thêm tab nữa
       if (now - ((window as any).__dpAdOpenedAt || 0) < 1500) return;
@@ -40,7 +40,7 @@ export default function ClickAd() {
     };
     document.addEventListener('click', handleClick);
     return () => document.removeEventListener('click', handleClick);
-  }, [cfg, profile]);
+  }, [cfg, profile, noAds]);
 
   return null;
 }

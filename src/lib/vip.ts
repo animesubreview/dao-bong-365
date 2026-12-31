@@ -10,6 +10,7 @@ import { saveDoc } from './firebaseUtils';
 import { useEffect, useState } from 'react';
 import { onAuthChange, getUserProfile, UserProfile } from './auth';
 import { callRpc } from './rpc';
+import { giftState, subscribeGift, giftActiveFor, nextGiftBoundary } from './vipGift';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -109,6 +110,10 @@ export interface VipStatus {
   profile: UserProfile | null;
   isVip: boolean;
   loading: boolean;
+  /** Đang được tặng miễn quảng cáo theo đợt (vd: Năm Mới 2027) — xem lib/vipGift.ts */
+  giftActive: boolean;
+  /** Không hiện quảng cáo: VIP thật / admin / đang được tặng */
+  noAds: boolean;
 }
 
 // Store dùng chung: chỉ 1 lần đăng ký auth + 1 lần đọc profile cho TOÀN BỘ web
@@ -147,12 +152,24 @@ export function useVipStatus(): VipStatus {
     initVipStore();
     const fn = () => force(n => n + 1);
     vipListeners.add(fn);
+    const unGift = subscribeGift(fn);
     fn();
-    return () => { vipListeners.delete(fn); };
+    return () => { vipListeners.delete(fn); unGift(); };
   }, []);
+  // Hẹn giờ cập nhật đúng lúc đợt quà bắt đầu / kết thúc (không cần tải lại trang)
+  const gift = giftState();
+  const boundary = nextGiftBoundary(gift.cfg);
+  useEffect(() => {
+    if (!boundary) return;
+    const ms = boundary - Date.now();
+    if (ms > 2 ** 31 - 1) return;
+    const t = setTimeout(() => force(n => n + 1), Math.max(0, ms) + 50);
+    return () => clearTimeout(t);
+  }, [boundary]);
   const { profile, loading } = vipState;
   const isVip = !loading && (profile?.role === 'admin' || isVipActive(profile?.vipExpiry));
-  return { profile, isVip, loading };
+  const giftActive = !loading && giftActiveFor(gift.cfg, !!profile);
+  return { profile, isVip, loading, giftActive, noAds: isVip || giftActive };
 }
 
 export function getVipTierFromExpiry(
